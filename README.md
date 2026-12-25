@@ -1,135 +1,101 @@
-# AetherPrometheus · v2.0
+# AetherPrometheus · v3.0 · The Unknown Universe
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-**What should a scientist investigate after the original questions run out?**
+**Can an observer reconstruct the rules of a world it can only touch through measurements?**
 
-The v2 frontier starts from four response laws and recursively builds new
-experiments from verified discoveries. There is no list of target equations,
-last generation or fixed maximum degree. A growing archive and a queue of
-unresolved questions determine what the observer encounters next.
+Give Prometheus a ring of 17 cells. Each cell has three possible colors.
+The observer sets the entire ring, advances time by one tick and reads the
+result. It chooses the next experiment. Eventually it must submit a complete
+rule, report missing evidence or concede that its assumptions failed.
 
-## Run locally
+## Watch a discovery
 
-From the repository root with Python 3.10+ and its standard library:
-
-```sh
-python3 experiments/frontier.py --live --rounds 128
-```
-
-Open [the observatory](http://127.0.0.1:8765). Inspect a claim for its
-equation, instrument family, parent links, sensor count and novelty status.
-The two curves separate successful verification from structural novelty.
+Run from the repository root with Python 3.10+ and its standard library.
 
 ```sh
-python3 experiments/frontier.py --rounds 0
+python3 experiments/unknown/lab.py --live --rounds 20
 ```
 
-Zero means keep generating until Ctrl+C. Every completed experiment commits
-to frontier.sqlite. Restart with the same seed and policy to continue.
-The default CLI uses seed 42 and the economical policy. Use a new database
-for a separate run, for example:
+Open [the observatory](http://127.0.0.1:8765). Select a claim to inspect
+the offsets, rule table and prediction result. Stop with Ctrl+C. Restart
+with the same settings to continue from the last committed trial.
+Use `--rounds 0` for continuous experiments. Each world gets a fresh learner
+state. Use a separate database when changing seed, budget or policy.
 
 ```sh
-python3 experiments/frontier.py --seed 19 --policy random --rounds 512 --db control.sqlite
+python3 experiments/unknown/lab.py --mode active --budget 8 --seed 97 --db paired.sqlite
+python3 experiments/unknown/checks.py
+python3 experiments/unknown/campaign.py
 ```
 
-Use one writer per database. Stop the process before copying a database.
-Archive size, integer arithmetic and restart costs grow with the run.
-There is no background job after the process exits.
+In `unknown.sqlite`, join `events` and `trials` on `id`. Each trial saves
+the ordered pairs of interventions and readings, the submission and the
+rollout verdict (NULL for abstentions). Reconstruct the simulator with the
+configured seed and zero-based trial index.
 
-The v2 loop uses the v1 SQLite event graph and dashboard. Its generator,
-solver and verifier run in Python. The previous nine-engine Rust/Python
-observatory remains available as a separate reproducible benchmark through
-[the v1 instructions](docs/observatory.md). Its finite task bank does not
-supply the new frontier. The two versions use separate database files.
+## What the observer knows
 
-## The research cycle
+The [broker](experiments/unknown/blind.py) starts a separate isolated Python
+interpreter with a copy of [observer.py](experiments/unknown/observer.py)
+in a temporary directory. It sends dimensions, budget and policy, followed
+only by readings. The seed, simulator, family, exact verdict and rollout
+stay with the coordinator. These precautions guard against accidental
+information leakage. They do not sandbox hostile code.
 
-1. **Generate.** Begin with x, y, x+y and xy. Draw previously verified
-   parents and construct a coupled, driven, mixed, cascaded, displaced,
-   differenced or interaction response. The degree ceiling grows as three
-   plus the bit length of the attempt number. The seven construction rules
-   are supplied by humans. The space of possible compositions is unbounded.
-2. **Choose.** The [agenda](experiments/questions.py) considers up to twelve
-   candidates. It can inspect the symbolic structure of the worlds it
-   constructs. It favors unseen structures. The economical policy then
-   rewards moves that produced new verified structures per sensor read,
-   with an exploration bonus. The frontier policy targets a historical
-   success rate near 65%. The random control samples one candidate.
-3. **Infer.** The [observer](experiments/discovery.py) receives a scalar
-   sensor and published parent equations. It does not receive the move,
-   its parameters or the target coefficients. It fits low-degree residuals
-   around parent combinations and falls back to triangular Newton
-   interpolation. Five additional checks use negative first coordinates.
-4. **Verify.** The generator executes direct response operations and
-   separately expands the reference polynomial. Every reading is checked
-   against that expansion. Exact coefficient equality certifies an identity
-   within the integer polynomial model. A failed fit remains unresolved.
-   A submitted but unequal polynomial is rejected.
-5. **Inherit.** The [coordinator](experiments/frontier.py) publishes verified
-   equations. Exact duplicates do not enlarge the parent pool. The frontier
-   policy reopens the oldest outstanding question every fifth attempt,
-   the economical policy every sixteenth. Retry interpolation capacity
-   grows with age. The random control has no retry schedule.
+The observer assumes a deterministic stationary rule shared by all cells,
+depending on at most four relative positions. It searches all 17 positions
+in increasing order of model arity, rejecting any projection that gives
+conflicting answers for the same context. It takes the first consistent
+projection and abstains if any entry is missing. For complete rules it
+also searches for equations by substituting two variables into the table
+and comparing all nine assignments.
 
-The studies table retains target and proposed coefficients, parent IDs,
-parameters, probe traces and retry lineage. Nonpositive parent IDs −3
-through 0 denote the four seeds in the order above. The generator and
-verifier know the target. Novelty is an explicit selection objective,
-not a blind test of the scientist's ability to recognize novelty.
+The [simulator](experiments/unknown/universe.py) draws offsets within three
+cells and generates five kinds of worlds. Conditional transport, ordered
+competition and composed random tables exercise common patterns. A rare
+trigger changes one of 81 contexts. A fifth family breaks spatial symmetry
+at one site, deliberately violating the observer's assumptions.
 
-## Experiments
+## How to tell when a prediction is lucky
 
-```sh
-python3 experiments/frontier_checks.py
-python3 experiments/frontier_campaign.py
-python3 experiments/frontier_holdout.py
-```
+After submission the judge compares both rules on every assignment to
+the union of their coordinates. This establishes equivalence on rings of
+size 17 and above for these uniform local systems. The defective site
+precludes a uniform rule. Separately, a model must predict 64 ticks on a
+fresh 41-cell ring, feeding back its own predictions. A successful rollout
+alone can miss a rare exception.
 
-The first campaign uses eight seeds and 512 attempts per policy per seed.
-Counts are summed across seeds after deduplication within each run. A
-structure is the set of nonconstant exponent pairs, ignoring coefficients
-and exchange of the two axes. This measures novelty relative to an archive,
-not originality in the mathematical literature.
+## Campaign results
 
-| Measure | Random | Frontier |
-| --- | ---: | ---: |
-| Attempts | 4,096 | 4,096 |
-| Verified | 3,556 | 2,506 |
-| Distinct new equations | 3,178 | 2,496 |
-| New structures | 1,667 | 2,360 |
-| Unresolved attempts | 540 | 1,590 |
-| Sensor readings | 53,201 | 89,865 |
-| New structures within 6,000 reads per seed | 1,528 | 1,394 |
+Eight seeds × 20 worlds × two budgets × three policies. Each row uses the
+same 160 worlds, including 32 defective ones. One reading returns 17 colors.
+The policies share a fixed observer random seed. Budgets equalize readings,
+while computation varies.
 
-The frontier solved 669 reopened questions. Without inherited equations,
-replaying those same frontier tasks at the same interpolation limits found
-1,144 structures. That control uses the recorded agenda, not a separately
-evolving population. Sensor counts exclude generation, expansion and
-verification. Repeated attempts can refer to the same unresolved question.
+| Readings | Policy | Exact | Wrong | Incomplete | Contradicted | Wrong but passed rollout |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 8 | Random | 81 | 14 | 33 | 32 | 4 |
+| 8 | Paired | 20 | 18 | 93 | 29 | 5 |
+| 8 | Coverage | 96 | 17 | 15 | 32 | 4 |
+| 32 | Random | 124 | 1 | 3 | 32 | 0 |
+| 32 | Paired | 127 | 1 | 0 | 32 | 0 |
+| 32 | Coverage | 128 | 0 | 0 | 32 | 0 |
 
-### Fresh-seed comparison at fixed sensor cost
+Random draws a fresh ring every time. Paired (`active`) spends the first
+eight probes on four single-cell perturbation pairs to identify causal
+offsets. Coverage begins with three random rings. After initialization
+both adaptive policies choose among 32 candidate rings to maximize new
+contexts while the tentative table has gaps.
 
-After the first run exposed the cost of retries, the economical policy
-was evaluated on eight different seeds. Each run counts the last complete
-prefix within 6,000 readings. The boundary-crossing study is excluded.
+Coverage was added after examining the other two policies on these seeds.
+Its perfect separation at 32 readings is exploratory. The benchmark tests
+a restricted class of synthetic laws and cannot establish general scientific
+discovery. The search cost grows rapidly with the number of possible inputs.
 
-| Policy | Counted readings | Attempts | New structures | Normalized cores |
-| --- | ---: | ---: | ---: | ---: |
-| Random | 47,971 | 3,713 | 1,510 | 1,503 |
-| Frontier | 47,893 | 2,249 | 1,376 | 1,365 |
-| Economical | 47,936 | 3,607 | 3,355 | 3,348 |
+## Earlier laboratories
 
-The stricter core count also removes a common monomial factor from the
-nonconstant terms. The economical policy beat random on each of the
-eight seeds. It favored two moves: drive and cascade accounted for
-2,604 of its 3,355 new structures. Of the 3,607 attempts, 252 went
-unresolved. No incorrect submission passed the exact verifier.
-
-The result supports sustained generation over the tested horizon.
-It does not establish indefinite progress or the ability to discover laws
-outside this construction language. Cost-aware scheduling and reduced
-retry frequency changed together, so their individual effects remain
-unresolved. The stricter core metric was added after inspecting the
-initial comparison.
+The [v2 open-ended frontier](docs/frontier.md) still generates questions
+from verified discoveries. The [v1 observatory](docs/observatory.md) runs
+the integrated historical engines. Both remain in the Discovery workflow
+alongside the blind experiment.

@@ -17,7 +17,8 @@ from universes import simulate
 DOMAINS = {"equations": [1,2,3], "frontier": [1,2,6], "dynamics": [4,5],
            "invariants": [7], "operators": [8,9]}
 NAMES = ["", "Symbolic", "Revision", "Invention", "Temporal", "Skeptic",
-         "Explorer", "Academy", "Genesis", "Economy", "Transfer", "Newton"]
+         "Explorer", "Academy", "Genesis", "Economy", "Transfer", "Newton",
+         "Paired", "Random", "Coverage"]
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS config(seed, policy, version);
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, age, domain, topic, engine,

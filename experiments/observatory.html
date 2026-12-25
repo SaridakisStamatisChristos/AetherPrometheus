@@ -42,18 +42,24 @@ function claims(){
  el('detail').innerHTML=c?'<p><small>GEN '+c.age+' / '+c.status.toUpperCase()+'</small><br><strong>'+escapeText(c.topic)+'</strong></p><code>'+escapeText(c.reply)+'</code><p>'+escapeText(c.institution)+' · '+escapeText(c.engine)+'</p>'+(c.measurement?'<p>'+c.measurement.reads+' probes · '+c.measurement.method+(c.measurement.novel?' · New structure':'')+'</p>':'')+(c.witness===null?'':'<p class="bad">Mismatch at index '+c.witness+' · '+c.predicted+' predicted, '+c.actual+' measured</p>')+'<small>GRAPH CONNECTIONS</small><p>'+c.links.map(x=>escapeText(x.join(' → '))).join('<br>')+'</p>':'<p>No matching claims in the last 200.</p>';
 }
 function draw(){
- const frontier=data.version===2;
+ const frontier=data.version===2,blind=data.version===3;
+ if(blind){
+ el('heading').textContent='Blind rule recovery';
+ el('legend').innerHTML='● Verified &nbsp; <span>● Rejected</span>';
+ el('plot').setAttribute('aria-label','Verified and rejected rule totals');
+ el('note').textContent='Each generation tests a fresh world. Abstentions are excluded from both curves.';
+ }
  el('brand').textContent='AETHERPROMETHEUS / '+data.version+'.0';
  if(frontier){
  el('heading').textContent='Discovery and novelty';
  el('legend').innerHTML='● Verified &nbsp; <span>● New structures</span>';
  el('note').textContent='Cumulative counts. A new structure ignores coefficients, offsets and axis swaps.';
  }
- const a=data.ages,total=k=>a.reduce((s,o)=>s+o[k],0),v=total('verified'),r=total('retracted');
- el('metrics').innerHTML=['Generations','Verified',frontier?'Unresolved':'Retracted','Graph edges'].map((k,i)=>'<article><small>'+k+'</small><b>'+[a.length,v,frontier?total('abstained'):r,data.edges][i].toLocaleString()+'</b></article>').join('');
+ const a=data.ages,total=k=>a.reduce((s,o)=>s+o[k],0),v=total('verified'),r=total(blind?'rejected':'retracted');
+ el('metrics').innerHTML=['Generations','Verified',frontier?'Unresolved':blind?'Rejected':'Retracted','Graph edges'].map((k,i)=>'<article><small>'+k+'</small><b>'+[a.length,v,frontier?total('abstained'):r,data.edges][i].toLocaleString()+'</b></article>').join('');
  let svg='',max=Math.max(1,v,r);
  for(let i=0;i<5;i++){const y=170-38*i;svg+='<path stroke="#28414b" d="M56 '+y+'H916"/><text x="0" y="'+(y+4)+'">'+Math.round(max*i/4)+'</text>'}
- for(const [k,color] of [['verified','#73e1bd'],[frontier?'structures':'retracted','#ffa789']]){
+ for(const [k,color] of [['verified','#73e1bd'],[frontier?'structures':blind?'rejected':'retracted','#ffa789']]){
  let sum=0;svg+='<polyline stroke-width="3" stroke="'+color+'" fill="none" points="56,170 '+a.map((o,i)=>(56+(i+1)*860/a.length)+','+(170-152*(sum+=o[k])/max)).join(' ')+'"/>'}
  el('plot').innerHTML=svg+'<text x="56" y="194">0</text><text x="910" text-anchor="end" y="194">Generation '+a.length+'</text>';
  el('groups').textContent=data.schools.map(s=>s.name+' · G'+s.founded).join('   /   ');claims();
