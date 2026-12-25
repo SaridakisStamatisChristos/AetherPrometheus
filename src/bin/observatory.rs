@@ -80,7 +80,13 @@ fn main() {
                 let mut rng = seed;
                 if engine==8 { for _ in 0..3 { c.evolve(&mut rng,true); } }
                 let pool = c.hypotheses();
-                if let Some(t) = genesis::identify(&pool,5,|i| v[i] as usize) {
+                let answer = if engine==8 {
+                    genesis::identify(&pool,5,|i| v[i] as usize).map(|a| a.to_vec())
+                } else {
+                    let dictionary = pool.iter().map(|a| a.to_vec()).collect();
+                    aether_prometheus::civilization::identify(&dictionary,13,|i|v[i] as usize)
+                };
+                if let Some(t) = answer {
                     emit(&format!("{} operators",c.symbols.len()),t.iter().map(|&x|x as i64));
                 } else { println!("?"); }
             }

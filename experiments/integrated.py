@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
 from observatory import Observatory, snapshot
+from dashboard_check import check
 
 
 def run(path,seed,policy,rounds):
@@ -40,7 +41,9 @@ with TemporaryDirectory() as folder:
             rows,summary=run(db,seed,policy,96)
             assert len(rows)==640
             if seed==7:
+                check(db)
                 assert rows==run(Path(folder)/f"{policy}-continuous.sqlite",seed,policy,128)[0]
             assert {r[4] for r in rows}==set(range(1,10))
             total.update(summary)
         print("V10",policy,dict(total),flush=True)
+    print("V10 HTTP and deterministic restart checks passed")

@@ -204,8 +204,19 @@ def snapshot(db):
         sum(status='retracted') retracted,sum(status='rejected') rejected,
         sum(status='abstained') abstained FROM events GROUP BY age ORDER BY age""")]
     claims = [dict(row) for row in db.execute("""SELECT id,age,domain,topic,engine,status,witness,
-        institution,reply FROM events ORDER BY id DESC LIMIT 200""")]
+        institution,reply,truth FROM events ORDER BY id DESC LIMIT 200""")]
+    links=defaultdict(list)
+    for edge in db.execute("SELECT * FROM edges ORDER BY rowid DESC LIMIT 2000"):
+        for node in (edge[0],edge[2]):
+            if node.startswith("claim:"):
+                links[node].append(list(edge))
     for item in claims:
+        item["links"]=links[f"claim:{item['id']}"][:7]
+        truth=json.loads(item.pop("truth"))
+        if item["witness"] is not None:
+            i=item["witness"]
+            item["actual"]=truth[i]
+            item["predicted"]=int(item["reply"].split("\t")[1].split()[i])
         item["engine"] = NAMES[item["engine"]]
         item["reply"] = item["reply"].split("\t")[0]
     return dict(ages=ages,claims=claims,edges=db.execute("SELECT count(*) FROM edges").fetchone()[0],

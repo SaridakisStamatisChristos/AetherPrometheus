@@ -196,3 +196,4 @@ pub mod laboratory;
 pub mod explorer;
 pub mod academy;
 pub mod genesis;
+pub mod civilization;
