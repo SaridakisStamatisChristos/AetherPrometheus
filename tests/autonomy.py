@@ -53,3 +53,4 @@ for name, row in totals.items():
     print("SUMMARY", name, *(f"{k}={row[k]}" for k in metrics))
 assert totals["active"]["composed"] > 0
 assert totals["fresh"]["composed"] == 0
+assert totals["strict"]["false_accept"] == 0 and totals["strict"]["solved"] > 0

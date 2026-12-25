@@ -32,7 +32,7 @@ cargo run --release --example campaign -- 56 42 lab-state
 
 Each policy saves its next round and support counts by mathematical expression
 at the end of its run. A single process should own the directory. Saves are
-atomic per policy, not across the three policies. Check the printed start
+atomic per policy, not across the four policies. Check the printed start
 rounds match before comparing recovered runs. Without a directory every run
 starts empty. The default executable still runs the v0.2 journal experiment.
 
@@ -54,8 +54,10 @@ starts empty. The default executable still runs the v0.2 journal experiment.
    size then index. Within an instrument choose the unused history whose
    largest prediction class is smallest. The rotation control changes
    the instrument schedule only.
-4. **Try to falsify.** A single remaining candidate needs two more
-   consistent interventions. Empty pools mean the current library cannot
+4. **Try to falsify.** The standard policy requires two more
+   consistent interventions after one candidate remains. Strict mode instead
+   requires all seven inputs with zero history plus two isolated memory
+   impulses at current input zero. Empty pools mean the current library cannot
    explain those observations. A budget cutoff leaves an unfinished
    question. Neither outcome is counted as a discovery.
 5. **Update the library.** After a batch, two accepted uses of a base
@@ -86,3 +88,46 @@ the primitive enumerator and promotes whole unary expressions.
 | [v0.1 · Active discovery](docs/baseline.md) | `cargo run --release --example baseline` |
 | [v0.2 · Revision and persistent memory](docs/revision.md) | `cargo run --release -- lab.memory` |
 | [v0.3 · Operator induction](docs/invention.md) | `cargo run --release --example invent` |
+
+## Results · 0.4.0
+
+[Reference run](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/runs/51767457986)
+· [Reproduction and restart checks](tests/autonomy.py)
+
+Eight seeds × 64 rounds × 32 instruments gave 16,384 paired episodes per
+policy. The cap was 57,344 interventions per policy. The fresh control often
+exhausted its hypotheses early. One intervention costs three input steps.
+
+| Policy | Spent | Solved | False acceptances | Refuted | Unfinished |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Active with memory | 57,212 | 11,868 | 169 | 1,473 | 2,874 |
+| Active without memory | 50,178 | 8,171 | 187 | 7,969 | 57 |
+| Rotation with memory | 57,202 | 8,280 | 2 | 1,519 | 6,583 |
+| Strict with memory | 57,344 | 3,898 | 0 | 2,882 | 9,604 |
+
+The active observer solved 72.44% of episodes, including 5,143 composed
+systems and 7,363 systems with delayed effects. The groups overlap. It
+solved 20.74 episodes per 100 interventions against 16.28 without memory.
+It rejected 1,348 of 1,663 modular worlds. Other rejections can include
+compositions the current vocabulary cannot express yet.
+
+Strict mode was added after examining the provisional policy's failures and
+retested on the same seeds. Its zero observed false acceptances came at a
+cost of 7,970 fewer solutions. It left most episodes unfinished. This is
+an exploratory comparison, not a guarantee of reliability on other worlds.
+
+### Solved episodes by seed
+
+| Seed | Active | Fresh | Rotation | Strict |
+| --- | ---: | ---: | ---: | ---: |
+| 7 | 1496 | 960 | 1083 | 510 |
+| 42 | 1483 | 1074 | 989 | 467 |
+| 97 | 1496 | 1055 | 1051 | 487 |
+| 251 | 1486 | 1012 | 1035 | 476 |
+| 809 | 1490 | 970 | 1073 | 513 |
+| 2026 | 1474 | 1048 | 1017 | 493 |
+| 8128 | 1478 | 1017 | 1039 | 459 |
+| 65537 | 1465 | 1035 | 993 | 493 |
+
+Every run restarted from disk after eight rounds. For seed 7 the harness
+also checked that all aggregate counts matched an uninterrupted run.
