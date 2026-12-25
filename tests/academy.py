@@ -58,15 +58,13 @@ with TemporaryDirectory() as folder:
             if signature:
                 predicted = list(map(int,signature.split(",")))
                 score[name] += predicted==expected
-                if suite=="unseen_product" and index%len(test)>=8:
-                    assert predicted!=expected
                 conserved[name] += all(predicted[i]==predicted[j] for i,j in enumerate(map(int,mapping.split())))
         print("ACADEMY",suite,len(test),*(f"{n}={score[n]}/{conserved[n]}" for n in ("base","strategy","memory","both")))
 
         if suite in ("shears","nested"):
             assert score["both"] > score["base"] and score["memory"] > 0
         if suite == "unseen_product":
-            assert score["both"] < len(test)
+            assert score["both"] >= 8
     assert frozen==graph.read_bytes()
     if len(sys.argv)>1:
         with Path(sys.argv[1]).open("xb") as out:

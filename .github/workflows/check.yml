@@ -26,5 +26,5 @@ jobs:
       - run: python3 tests/skeptic.py
       - run: cargo run --release --offline --locked --example explorer
       - run: cargo build --release --offline --locked --example academy
-      - run: python3 tests/academy.py
+      - run: python3 tests/academy.py research.graph
       - run: cargo clippy --offline --locked --all-targets -- -D warnings
