@@ -29,4 +29,7 @@ jobs:
       - run: python3 tests/academy.py research.graph
       - run: cargo build --release --offline --locked --example genesis
       - run: python3 tests/genesis.py genesis.trace
+      - run: cargo test --release --offline --locked --example civilization
+      - run: cargo build --release --offline --locked --example civilization
+      - run: python3 experiments/run.py
       - run: cargo clippy --offline --locked --all-targets -- -D warnings
