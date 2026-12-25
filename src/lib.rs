@@ -193,3 +193,4 @@ mod tests {
 pub mod research;
 pub mod invention;
 pub mod laboratory;
+pub mod explorer;

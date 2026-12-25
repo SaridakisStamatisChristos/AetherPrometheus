@@ -24,4 +24,5 @@ jobs:
       - run: python3 tests/autonomy.py
       - run: cargo build --release --offline --locked --example skeptic
       - run: python3 tests/skeptic.py
+      - run: cargo run --release --offline --locked --example explorer
       - run: cargo clippy --offline --locked --all-targets -- -D warnings
