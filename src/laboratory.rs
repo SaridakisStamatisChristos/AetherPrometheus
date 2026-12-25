@@ -93,12 +93,12 @@ impl Laboratory {
         let values: Vec<Vec<_>> = questions.iter().map(|&h| {
             laws.iter().map(|&law| self.predict(law, h)).collect()
         }).collect();
-        let mut tasks: Vec<_> = (0..count).map(|_| Task::new(laws.len())).collect();
+        let mut tasks: Vec<_> = (0..count).map(|_| Task::new(laws.len(), matches!(policy, Policy::Strict))).collect();
         let mut experiments = Vec::new();
         let mut cursor = 0;
         for _ in 0..budget {
             let selected = match policy {
-                Policy::Active => (0..count).filter(|&i| tasks[i].open())
+                Policy::Active | Policy::Strict => (0..count).filter(|&i| tasks[i].open())
                     .max_by_key(|&i| tasks[i].priority()),
                 Policy::Rotation => (0..count).map(|i| (cursor+i)%count).find(|&i| tasks[i].open()),
             };
@@ -166,7 +166,7 @@ impl Laboratory {
 }
 
 #[derive(Clone, Copy)]
-pub enum Policy { Active, Rotation }
+pub enum Policy { Active, Rotation, Strict }
 
 fn questions() -> Vec<History> {
     let mut list = vec![[2,-3,3], [-3,1,-2], [1,-2,0], [3,0,-3]];
@@ -184,14 +184,27 @@ struct Task {
     next: usize,
     worst: usize,
     confirmations: usize,
+    strict: bool,
 }
 
 impl Task {
-    fn new(n: usize) -> Self {
-        Self { live: (0..n).collect(), used: BTreeSet::new(), next: 0, worst: 0, confirmations: 0 }
+    fn new(n: usize, strict: bool) -> Self {
+        Self { strict, live: (0..n).collect(), used: BTreeSet::new(), next: 0, worst: 0, confirmations: 0 }
     }
 
-    fn open(&self) -> bool { !self.live.is_empty() && self.confirmations < 2 }
+    // Seven zero-history readings isolate the input response. The two
+    // impulses at x=0 separately test both possible memory positions.
+    fn outstanding(&self) -> Option<usize> {
+        [4, 8, 12, 16, 20, 24, 28, 17, 18].into_iter().find(|i| !self.used.contains(i))
+    }
+
+    fn open(&self) -> bool {
+        !self.live.is_empty() && (self.live.len() > 1 || if self.strict {
+            self.outstanding().is_some()
+        } else {
+            self.confirmations < 2
+        })
+    }
 
     fn priority(&self) -> (bool, usize, usize) {
         // Finish a falsification check first. Otherwise prefer the largest
@@ -207,7 +220,7 @@ impl Task {
         if !self.open() { return; }
         let available = (0..values.len()).filter(|i| !self.used.contains(i));
         if self.live.len() == 1 {
-            self.next = available.min().unwrap();
+            self.next = if self.strict { self.outstanding().unwrap() } else { available.min().unwrap() };
             self.worst = 1;
             return;
         }

@@ -24,7 +24,7 @@ def run(seed, rounds, folder=None):
         assert r["outside_rejected"] <= r["outside"]
         assert r["seed"] == seed
         records[name] = r
-    assert set(records) == {"active", "rotation", "fresh"}
+    assert set(records) == {"active", "rotation", "fresh", "strict"}
     assert len({r["outside"] for r in records.values()}) == 1
     assert records["fresh"]["final"] == 0
     return records
@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as folder:
             if mode != "fresh":
                 assert b["initial"] > 0
         print("PAIR", seed, *(first[m]["solved"] + second[m]["solved"]
-                              for m in ("active", "fresh", "rotation")), flush=True)
+                              for m in ("active", "fresh", "rotation", "strict")), flush=True)
 
 for name, row in totals.items():
     print("SUMMARY", name, *(f"{k}={row[k]}" for k in metrics))

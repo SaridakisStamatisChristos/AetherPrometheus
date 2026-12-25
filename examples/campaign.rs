@@ -76,6 +76,7 @@ fn main() -> io::Result<()> {
         ("active", Policy::Active, true),
         ("fresh", Policy::Active, false),
         ("rotation", Policy::Rotation, true),
+        ("strict", Policy::Strict, true),
     ] {
         let path = dir.as_ref().map(|p| p.join(format!("{seed}-{name}.memory")));
         let mut lab = match &path {

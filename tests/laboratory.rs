@@ -40,3 +40,17 @@ fn learns_lag_and_reloads_executable_vocabulary() {
     assert!(Laboratory::load(&path).is_err());
     std::fs::remove_file(path).unwrap();
 }
+
+#[test]
+fn strict_checks_full_response_and_both_delays() {
+    let lab = Laboratory::default();
+    let r = lab.run(1, 32, Policy::Strict, |_, h| h[2]*h[2]+1+h[1]);
+    assert!(matches!(r.outcomes[0], Outcome::Accepted(_)));
+    for history in (-3..=3).map(|x| [0,0,x]).chain([[1,0,0],[0,1,0]]) {
+        assert!(r.experiments.iter().any(|e| e.1 == history));
+    }
+    for phase in 0..5 {
+        let r = lab.run(1, 32, Policy::Strict, |_,h| (h[2]+phase).rem_euclid(5)-2+h[0]);
+        assert_eq!(r.outcomes, [Outcome::Refuted]);
+    }
+}
