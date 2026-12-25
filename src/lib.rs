@@ -190,3 +190,4 @@ mod tests {
         assert_eq!(histogram, [0, 13, 373, 578, 129, 8]);
     }
 }
+pub mod research;

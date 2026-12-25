@@ -6,9 +6,16 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: cargo test --offline --locked --release
-      - run: cargo run --offline --locked --release | tee discovery.trace
+      - run: cargo run --offline --locked --release --example baseline | tee discovery.trace
       - run: python3 tests/oracle.py discovery.trace
       - run: python3 tests/benchmark.py
+      - name: Cold campaign and process restart
+        run: |
+          set -eo pipefail
+          cargo run --offline --locked --release -- lab.memory | tee cold.trace
+          cargo run --offline --locked --release -- lab.memory | tee warm.trace
+          grep 'changes=6 recalls=2 ' cold.trace
+          grep 'changes=6 recalls=7 ' warm.trace
       - run: cargo clippy --offline --locked --all-targets -- -D warnings

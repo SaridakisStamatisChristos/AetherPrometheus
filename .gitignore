@@ -1,3 +1,4 @@
 /target/
 *.trace
 __pycache__/
+*.memory
