@@ -105,8 +105,11 @@ for seed in range(1,17):
             status = "unknown" if out=="?" else "hit" if read(out)==target else "wrong"
             scores[key,suite][status]+=1
     assert sizes["matched"]==sizes["shared"]
-    assert set(cursor)=={"base","selected","random","matched","shared"}
+    assert set(cursor)=={"base","selected","random","matched","random_shared","shared","checked"}
     assert set(cursor.values())=={len(cases)}
+    for suite in ("local","mixed","nonlinear"):
+        assert scores["checked",suite]["hit"] == scores["shared",suite]["hit"]
+        assert scores["checked",suite]["wrong"] <= scores["shared",suite]["wrong"]
 print("GENESIS",dict(counts),"new_effects",len(distinct),"identity_effects",len(all_proofs))
 for key,tally in scores.items():
     print("GENESIS",*key,tally["hit"],tally["wrong"],tally["unknown"])

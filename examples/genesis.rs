@@ -9,6 +9,12 @@ fn encode(v: Effect) -> String {
     v.map(|x| x.to_string()).join(",")
 }
 
+fn uncovered(used: &[usize]) -> usize {
+    (0..N).filter(|x| !used.contains(x)).max_by_key(|x|
+        used.iter().map(|y| x.abs_diff(*y)).min().unwrap_or(N)
+    ).unwrap()
+}
+
 fn main() {
     let mut input = String::new();
     io::stdin().read_to_string(&mut input).unwrap();
@@ -30,6 +36,7 @@ fn main() {
         c
     };
     let base = cultures.remove(0);
+    let mut random_b = train(cultures[0].clone(),seed ^ 0xabcdef,false,8);
     let b = train(cultures.remove(0),seed ^ 0xabcdef,true,8);
     let a = train(base.clone(),seed,true,8);
     let random = train(base.clone(),seed,false,8);
@@ -46,6 +53,7 @@ fn main() {
             println!("translate {} {target}",s.name);
         }
     }
+    random_b.exchange(&random);
     let mut shared = a.clone();
     shared.exchange(&b);
     let mut matched = a.clone();
@@ -54,12 +62,25 @@ fn main() {
         if matched.evolve(&mut rng,true)==0 { break; }
     }
     matched.symbols.truncate(shared.symbols.len());
-    for (name,c) in [("base",base),("random",random),("selected",a),("matched",matched),("shared",shared)] {
+    for (name,c) in [("base",base),("random",random),("selected",a),("matched",matched),("random_shared",random_b),("shared",shared.clone()),("checked",shared)] {
         let pool = c.hypotheses();
         println!("size {name} {} {}",c.symbols.len(),pool.len());
         for v in &worlds {
-            let mut reads = 0;
-            let answer = identify(&pool,5,|x| {reads+=1; v[x]});
+            let mut used = Vec::new();
+            let mut answer = identify(&pool,5,|x| {used.push(x); v[x]});
+            if name == "checked" {
+                if let Some(prediction) = answer {
+                    while used.len() < 5 {
+                        let x = uncovered(&used);
+                        used.push(x);
+                        if prediction[x] != v[x] {
+                            answer = None;
+                            break;
+                        }
+                    }
+                }
+            }
+            let reads = used.len();
             println!("forecast {name} {reads} {}",answer.map(encode).unwrap_or_else(|| "?".into()));
         }
     }
