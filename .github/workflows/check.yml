@@ -18,4 +18,5 @@ jobs:
           cargo run --offline --locked --release -- lab.memory | tee warm.trace
           grep 'changes=6 recalls=2 ' cold.trace
           grep 'changes=6 recalls=7 ' warm.trace
+      - run: python3 tests/campaign.py
       - run: cargo clippy --offline --locked --all-targets -- -D warnings
