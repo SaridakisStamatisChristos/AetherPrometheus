@@ -19,4 +19,5 @@ jobs:
           grep 'changes=6 recalls=2 ' cold.trace
           grep 'changes=6 recalls=7 ' warm.trace
       - run: python3 tests/campaign.py
+      - run: cargo run --release --offline --locked --example invent
       - run: cargo clippy --offline --locked --all-targets -- -D warnings
