@@ -32,6 +32,7 @@ pub struct Discovery {
     pub missing: usize,
     pub alternatives: usize,
     pub calls: usize,
+    pub evidence: Vec<(Point, i64)>,
     candidate: Candidate,
     operator: Option<Operator>,
 }
@@ -132,12 +133,24 @@ impl Inventor {
         all
     }
 
+    /// Give a control observer exactly the same denoised interventions.
+    pub fn compatible(&self, evidence: &[(Point, i64)]) -> usize {
+        let indexed: Vec<_> = evidence.iter().map(|&(p, v)| {
+            let i = (0..SIZE).find(|&i| point(i) == p).expect("intervention outside grid");
+            (i, v)
+        }).collect();
+        self.candidates().iter().filter(|c| {
+            indexed.iter().all(|&(i, v)| c.values[i] == v)
+        }).count()
+    }
+
     /// Five usable samples per intervention, at most nine attempts. A median
     /// tolerates two arbitrarily corrupted readings per five usable samples.
     pub fn study(&self, mut sense: impl FnMut(Point) -> Option<i64>) -> Option<Discovery> {
         let mut pool = self.candidates();
         let mut used = BTreeSet::new();
         let mut missing = 0;
+        let mut evidence = Vec::new();
         let mut alternatives = 0;
         loop {
             let i = if used.is_empty() {
@@ -170,6 +183,7 @@ impl Inventor {
                 return None;
             }
             readings.sort_unstable();
+            evidence.push((point(i), readings[2]));
             pool.retain(|c| c.values[i] == readings[2]);
             if pool.is_empty() {
                 return None;
@@ -188,7 +202,7 @@ impl Inventor {
         }
         Some(Discovery {
             formula, cost: c.cost, probes: used.len(), missing, alternatives,
-            calls: c.depth, candidate: c, operator: self.operator.clone(),
+            calls: c.depth, evidence, candidate: c, operator: self.operator.clone(),
         })
     }
 }
