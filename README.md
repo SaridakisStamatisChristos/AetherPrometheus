@@ -1,113 +1,109 @@
-# AetherPrometheus · v3.0 · The Unknown Universe
+# AetherPrometheus · v4.0 · Inventing a scientific language
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-**Can an observer reconstruct the rules of a world it can only touch through measurements?**
+**What if the measurements make sense only after inventing a new variable?**
 
-Give Prometheus a ring of 17 cells. Each cell has three possible colors.
-The observer sets the entire ring, advances time by one tick and reads the
-result. It chooses the next experiment. Eventually it must submit a complete
-rule, report missing evidence or concede that its assumptions failed.
+Prometheus observes eight binary sensors and one outcome. Its original vocabulary
+can express any table over four sensors. When this fails it searches for an
+intermediate quantity, defines a symbol for it and tries again. A symbol can
+take another symbol as an argument.
 
-## Watch a discovery
+Here is a verified law from the first nested experiment, seed 0.
 
-Run from the repository root with Python 3.10+ and its standard library.
-
-```sh
-python3 experiments/unknown/lab.py --live --rounds 20
+```text
+T[1110101110010010](C150(C174(x0, x4, x5), x6, x7), x1, x2, x3)
 ```
 
-Open [the observatory](http://127.0.0.1:8765). Select a claim to inspect
-the offsets, rule table and prediction result. Stop with Ctrl+C. Restart
-with the same settings to continue from the last committed trial.
-Use `--rounds 0` for continuous experiments. Each world gets a fresh learner
-state. Use a separate database when changing seed, budget or policy.
+C174 maps the eight possible input triples to the bits of 174, least significant
+first. C150 combines that result with two more measurements. The final table
+uses the resulting bit and three raw sensors. In every table the first argument
+has weight one, the second two and so on. The three tables occupy 32 output
+bits plus wiring, versus 256 output bits for an exhaustive raw table.
+
+## Reproduce the experiments
+
+Run with Python 3.10+ and its standard library from the repository root.
 
 ```sh
-python3 experiments/unknown/lab.py --mode active --budget 8 --seed 97 --db paired.sqlite
-python3 experiments/unknown/checks.py
-python3 experiments/unknown/campaign.py
+python3 experiments/language/checks.py
+python3 experiments/language/campaign.py --log main.jsonl
+python3 experiments/language/campaign.py --holdout --log replication.jsonl
 ```
 
-In `unknown.sqlite`, join `events` and `trials` on `id`. Each trial saves
-the ordered pairs of interventions and readings, the submission and the
-rollout verdict (NULL for abstentions). Reconstruct the simulator with the
-configured seed and zero-based trial index.
-
-## What the observer knows
-
-The [broker](experiments/unknown/blind.py) starts a separate isolated Python
-interpreter with a copy of [observer.py](experiments/unknown/observer.py)
-in a temporary directory. It sends dimensions, budget and policy, followed
-only by readings. The seed, simulator, family, exact verdict and rollout
-stay with the coordinator. These precautions guard against accidental
-information leakage. They do not sandbox hostile code.
-
-The observer assumes a deterministic stationary rule shared by all cells,
-depending on at most four relative positions. It searches all 17 positions
-in increasing order of model arity, rejecting any projection that gives
-conflicting answers for the same context. It takes the first consistent
-projection and abstains if any entry is missing. For complete rules it
-also searches for equations by substituting two variables into the table
-and comparing all nine assignments.
-
-The [simulator](experiments/unknown/universe.py) draws offsets within three
-cells and generates five kinds of worlds. Conditional transport, ordered
-competition and composed random tables exercise common patterns. A rare
-trigger changes one of 81 contexts. A fifth family breaks spatial symmetry
-at one site, deliberately violating the observer's assumptions.
-
-## How to tell when a prediction is lucky
-
-After submission the judge compares both rules on every assignment to
-the union of their coordinates. This establishes equivalence on rings of
-size 17 and above for these uniform local systems. The defective site
-precludes a uniform rule. Separately, a model must predict 64 ticks on a
-fresh 41-cell ring, feeding back its own predictions. A successful rollout
-alone can miss a rare exception.
-
-## Campaign results
-
-Eight seeds × 20 worlds × two budgets × three policies. Each row uses the
-same 160 worlds, including 32 defective ones. One reading returns 17 colors.
-The policies share a fixed observer random seed. Budgets equalize readings,
-while computation varies.
-
-| Readings | Policy | Exact | Wrong | Incomplete | Contradicted | Wrong but passed rollout |
-| ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 8 | Random | 81 | 14 | 33 | 32 | 4 |
-| 8 | Paired | 20 | 18 | 93 | 29 | 5 |
-| 8 | Coverage | 96 | 17 | 15 | 32 | 4 |
-| 32 | Random | 124 | 1 | 3 | 32 | 0 |
-| 32 | Paired | 127 | 1 | 0 | 32 | 0 |
-| 32 | Coverage | 128 | 0 | 0 | 32 | 0 |
-
-Random draws a fresh ring every time. Paired (`active`) spends the first
-eight probes on four single-cell perturbation pairs to identify causal
-offsets. Coverage begins with three random rings. After initialization
-both adaptive policies choose among 32 candidate rings to maximize new
-contexts while the tentative table has gaps.
-
-Coverage was added after examining the other two policies on these seeds.
-Its perfect separation at 32 readings is exploratory. The benchmark tests
-a restricted class of synthetic laws and cannot establish general scientific
-discovery. The search cost grows rapidly with the number of possible inputs.
-
-### Fresh-seed replication
-
-After fixing all three strategies, I repeated the 32-reading comparison
-on seeds 1301 through 1308. Of 128 uniform worlds, random recovered 123,
-paired recovered 127 and coverage recovered 128. All three abstained
-on all 32 defective worlds. This tests new instances of the same families.
-The observer random seed remained fixed.
+Each JSON line records a trial's samples, available definitions, an example
+conflict for the first four sensors when present, executable expression tree,
+verdict and first failed input. Replay a law using the independent evaluator.
 
 ```sh
-python3 experiments/unknown/campaign.py --holdout
+cd experiments/language
+python3 - <<'PY'
+import json
+from campaign import predict, instrument
+with open("../../main.jsonl") as stream:
+    trial = next(t for t in map(json.loads, stream)
+                 if t["family"] == "nested" and t["mode"] == "invent" and t["tree"])
+print(trial["expression"])
+print([predict(trial["tree"], x) for x in range(256)] ==
+      instrument(trial["seed"], trial["family"]))
+PY
 ```
+
+## How definitions emerge
+
+1. The [coordinator](experiments/language/campaign.py) sends observed pairs,
+   mode and any prior definitions through the v3 process boundary. The learner
+   receives no family, seed, hidden tables or verdicts.
+2. The [learner](experiments/language/lexicon.py) tests every subset of up
+   to four terms, requiring consistent observations and complete coverage.
+3. For each triple it builds a graph on the eight local patterns. Two patterns
+   must have opposite labels if they give different answers in the same
+   surrounding context. A connected bipartite graph fixes a binary partition
+   up to swapping labels. The all-zero pattern anchors label zero.
+4. Prometheus substitutes the resulting operator for the triple and recursively
+   searches the smaller vocabulary. It favors compression and backtracks on
+   failure. When the partition is ambiguous it can try earlier definitions
+   under argument permutations. Every substitution must fit all observations.
+5. The judge evaluates the submitted expression on all 256 inputs. A single
+   mismatch is a wrong submission. An incomplete search is an abstention.
+
+## Results across 1,536 trials
+
+Each cell gives **exact / wrong / abstained** across 64 worlds. Main seeds
+were 0–63 and replication seeds 10000–10063. Each method sees identical
+samples for a given world. Sampling is uniform without replacement.
+
+| World and method | Observations | Main | Replication |
+| --- | ---: | ---: | ---: |
+| Two parallel concepts, fixed | 160 | 0 / 0 / 64 | 0 / 0 / 64 |
+| Two parallel concepts, invention | 160 | 59 / 1 / 4 | 60 / 0 / 4 |
+| Nested concepts, fixed | 160 | 0 / 0 / 64 | 0 / 0 / 64 |
+| Nested concepts, invention | 160 | 56 / 0 / 8 | 58 / 0 / 6 |
+| Transfer, fixed | 64 | 0 / 0 / 64 | 0 / 1 / 63 |
+| Transfer, invention alone | 64 | 31 / 2 / 31 | 22 / 4 / 38 |
+| Transfer, unrelated vocabulary | 64 | 32 / 7 / 25 | 22 / 7 / 35 |
+| Transfer, related vocabulary | 64 | 39 / 8 / 17 | 30 / 6 / 28 |
+| Simple, each of fixed and invention | 160 | 64 / 0 / 0 | 64 / 0 / 0 |
+| Random table, each of fixed and invention | 160 | 0 / 0 / 64 | 0 / 0 / 64 |
+
+Transfer worlds reuse the source's two hidden operations with shuffled
+sensors and a newly drawn outer law. The related library comes from the
+source submission regardless of verdict. The unrelated library comes from
+the previous seed or an independent bootstrap if empty. Prior learning
+costs 160 extra source observations. The related library supplied at least
+one otherwise unresolved definition in 19 exact main trials and 13 exact
+replication trials. It improved exact recovery while increasing wrong
+submissions relative to invention alone.
+
+**Limits.** The grammar supplies binary values, ternary operators and a
+four-input root. The learner invents operator semantics and compositions
+within those constraints. The structured worlds were designed to admit
+such decompositions. Exact recovery means functional equivalence and does
+not establish that the internal concepts are unique or physically causal.
+The experiment uses static measurements and a fixed sampling schedule.
 
 ## Earlier laboratories
 
-The [v2 open-ended frontier](docs/frontier.md) still generates questions
-from verified discoveries. The [v1 observatory](docs/observatory.md) runs
-the integrated historical engines. Both remain in the Discovery workflow
-alongside the blind experiment.
+The [v3 blind observer](docs/unknown.md), [v2 open frontier](docs/frontier.md)
+and [v1 integrated observatory](docs/observatory.md) remain available and run
+in CI. Use v3 for interactive ring interventions and the live dashboard.

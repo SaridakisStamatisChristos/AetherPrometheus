@@ -7,10 +7,11 @@ import tempfile
 
 
 class Observer:
-    def __init__(self):
+    def __init__(self, source=None):
         self.home = tempfile.TemporaryDirectory()
         src = Path(self.home.name)/"observer.py"
-        src.write_bytes(Path(__file__).with_name("observer.py").read_bytes())
+        source = source or Path(__file__).with_name("observer.py")
+        src.write_bytes(source.read_bytes())
         self.proc = subprocess.Popen([sys.executable,"-I","-S","-B",str(src)],
             cwd=self.home.name,env={},close_fds=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
 

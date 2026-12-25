@@ -41,4 +41,7 @@ jobs:
       - run: python3 experiments/unknown/checks.py
       - run: python3 experiments/unknown/campaign.py
       - run: python3 experiments/unknown/campaign.py --holdout
+      - run: python3 experiments/language/checks.py
+      - run: python3 experiments/language/campaign.py
+      - run: python3 experiments/language/campaign.py --holdout
       - run: cargo clippy --offline --locked --all-targets -- -D warnings
