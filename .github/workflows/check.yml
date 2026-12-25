@@ -25,4 +25,6 @@ jobs:
       - run: cargo build --release --offline --locked --example skeptic
       - run: python3 tests/skeptic.py
       - run: cargo run --release --offline --locked --example explorer
+      - run: cargo build --release --offline --locked --example academy
+      - run: python3 tests/academy.py
       - run: cargo clippy --offline --locked --all-targets -- -D warnings
