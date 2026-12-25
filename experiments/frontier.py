@@ -36,17 +36,19 @@ class Frontier:
         self.published = dict(self.archive)
         self.seen = {shape(p) for p in START}
         self.exact = {tuple(sorted(p.items())) for p in START}
-        self.performance = defaultdict(lambda:[0,0])
+        self.performance = defaultdict(lambda:[0,0,0,0])
         self.pending = {}
         self.age = 0
-        for row in self.db.execute("""SELECT id,move,parent_a,parent_b,h,k,target,method,retry
+        for row in self.db.execute("""SELECT id,move,parent_a,parent_b,h,k,target,method,retry,json_array_length(readings),novel
                                       FROM studies ORDER BY id"""):
             self.record(*row)
 
-    def record(self,i,move,a,b,h,k,target,method,retry):
+    def record(self,i,move,a,b,h,k,target,method,retry,spent,novel):
         p = unpack(json.loads(target))
         self.age = i
         self.performance[move][1] += 1
+        self.performance[move][2] += spent
+        self.performance[move][3] += novel
         if retry:
             self.pending.pop(retry,None)
         if method in ("transfer","interpolation"):
@@ -64,7 +66,7 @@ class Frontier:
         i = self.age+1
         retry = 0
         level = 4
-        if self.policy=="frontier" and self.pending and i%5==0:
+        if self.policy!="random" and self.pending and i%(16 if self.policy=="economical" else 5)==0:
             retry = next(iter(self.pending))
             move,a,b,h,k,target = self.pending[retry]
             level = 4+i.bit_length()//2
@@ -107,7 +109,7 @@ class Frontier:
             if novel:
                 edges.append((claim,"establishes","new monomial support"))
             db.executemany("INSERT INTO edges VALUES(?,?,?)",edges)
-        self.record(i,move,a,b,h,k,target_data,method,retry)
+        self.record(i,move,a,b,h,k,target_data,method,retry,len(probes),novel)
         return status
 
     def summary(self):
@@ -124,7 +126,7 @@ class Frontier:
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--db",default="frontier.sqlite")
-    parser.add_argument("--policy",choices=["frontier","random"],default="frontier")
+    parser.add_argument("--policy",choices=["frontier","random","economical"],default="economical")
     parser.add_argument("--seed",type=int,default=42)
     parser.add_argument("--rounds",type=int,default=128,help="additional questions, 0 to continue until interrupted")
     parser.add_argument("--live",action="store_true")

@@ -61,17 +61,22 @@ def propose(seed,age,archive,seen,performance,policy):
     # Increasing computational envelope, no last generation or fixed degree.
     ceiling = 3+age.bit_length()
     best = None
-    for _ in range(12 if policy=="frontier" else 1):
+    for _ in range(1 if policy=="random" else 12):
         left,right = [rng.choice(archive) for _ in range(2)]
         move = rng.choice(MOVES)
         h,k = rng.choices([-2,-1,1,2],k=2)
         p = construct(move,left[1],right[1],h,k)
         if degree(p)>ceiling or not shape(p):
             continue
-        win,n = performance[move]
+        win,n,cost,unique = performance[move]
         rate = (win+1)/(n+2)
         score = (shape(p) not in seen, -abs(rate-.65)+1/(n+1)+rng.random()*.2,
                  degree(p))
+        if policy=="economical":
+            # Use only past discovery yield and expenditure, never the answer
+            # from an attempted fit on this candidate.
+            efficiency = 12*(unique+1)/(cost+20)
+            score = (shape(p) not in seen, efficiency+0.4/(n+1)**0.5+rng.random()*.12, degree(p))
         if best is None or score>best[0]:
             best = score,(move,left,right,h,k,p)
     if best:

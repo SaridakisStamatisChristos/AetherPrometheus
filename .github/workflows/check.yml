@@ -37,4 +37,5 @@ jobs:
       - run: python3 experiments/integrated.py
       - run: python3 experiments/frontier_checks.py
       - run: python3 experiments/frontier_campaign.py
+      - run: python3 experiments/frontier_holdout.py
       - run: cargo clippy --offline --locked --all-targets -- -D warnings

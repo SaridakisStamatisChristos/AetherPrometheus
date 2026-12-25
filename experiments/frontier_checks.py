@@ -29,6 +29,30 @@ class Checks(unittest.TestCase):
         self.assertEqual(shape({(2,1):2}),shape({(1,2):7,(0,0):3}))
         self.assertNotEqual(shape(X),shape(multiply(X,Y)))
 
+    def test_live(self):
+        import json, shutil, subprocess
+        from urllib.request import urlopen
+        from observatory import serve
+        with TemporaryDirectory() as d:
+            path=Path(d)/"live.sqlite"
+            a=Frontier(path,42,"economical")
+            for _ in range(24):
+                a.advance()
+            server=serve(path,0)
+            try:
+                root=f"http://127.0.0.1:{server.server_port}"
+                with urlopen(root+"/data",timeout=5) as response:
+                    self.assertEqual(len(json.load(response)["ages"]),24)
+                if shutil.which("google-chrome"):
+                    page=subprocess.check_output(["google-chrome","--headless","--disable-gpu",
+                        "--virtual-time-budget=5000","--dump-dom",root],text=True,timeout=30)
+                    self.assertIn('data-id="24"',page)
+                    self.assertIn('>Discovery and novelty</h2>',page)
+            finally:
+                server.shutdown()
+                server.server_close()
+                a.db.close()
+
     def test_restart(self):
         with TemporaryDirectory() as d:
             p=Path(d)/"state.sqlite"
