@@ -46,4 +46,6 @@ jobs:
       - run: python3 experiments/language/campaign.py --holdout
       - run: python3 experiments/language/inquiry_checks.py
       - run: python3 experiments/language/epistemology.py --certify
+      - run: python3 experiments/language/revision_checks.py
+      - run: python3 experiments/language/paradigms.py
       - run: cargo clippy --offline --locked --all-targets -- -D warnings

@@ -1,6 +1,6 @@
 [package]
 name = "aether-prometheus"
-version = "5.0.0"
+version = "6.0.0"
 edition = "2021"
 default-run = "aether-prometheus"
 description = "An offline laboratory for active symbolic discovery"
