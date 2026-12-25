@@ -54,3 +54,12 @@ jobs:
       - run: python3 experiments/language/ecology.py --holdout --log holdout.jsonl
       - run: python3 experiments/language/lineage.py holdout.jsonl
       - run: cargo clippy --offline --locked --all-targets -- -D warnings
+  civilization:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/language/society_checks.py
+      - run: python3 experiments/language/civilization8.py --log main.jsonl
+      - run: python3 experiments/language/journal_audit.py main.jsonl
+      - run: python3 experiments/language/civilization8.py --holdout --log holdout.jsonl
+      - run: python3 experiments/language/journal_audit.py holdout.jsonl

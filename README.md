@@ -1,93 +1,106 @@
-# AetherPrometheus · v7.0 · Scientific evolution
+# AetherPrometheus · v8.0 · A civilization of scientists
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-**When does a scientific vocabulary deserve to survive?**
+**What survives when every scientist is replaced?**
 
-Eight small languages compete to predict a sequence of binary instruments.
-Each has room for three concepts. Their descendants inherit useful definitions,
-induce new ones from measurements and fill spare slots through random mutation.
-A language can disappear after repeated predictive losses.
+Four simulated researchers work in two institutes. Each keeps a notebook,
+conducts independent experiments, and proposes laws in the v7 language.
+Collaborators can pool evidence. The other institute reviews their work.
+After twelve rounds the scientist process exits. Four successors start
+with empty notebooks. One experimental condition preserves a journal of
+six operator definitions across those restarts.
 
 ## Reproduce the study
 
-Run from the repository root with Python 3.10+ and its standard library.
+Run from the repository root using Python 3.10+ and its standard library.
 
 ```sh
-python3 experiments/language/evolution_checks.py
-python3 experiments/language/ecology.py --log main.jsonl
-python3 experiments/language/lineage.py main.jsonl
-python3 experiments/language/ecology.py --holdout --log holdout.jsonl
-python3 experiments/language/lineage.py holdout.jsonl
+python3 experiments/language/society_checks.py
+python3 experiments/language/civilization8.py --log main.jsonl
+python3 experiments/language/journal_audit.py main.jsonl
+python3 experiments/language/civilization8.py --holdout --log holdout.jsonl
+python3 experiments/language/journal_audit.py holdout.jsonl
 ```
 
-The [campaign](experiments/language/ecology.py) prints environment, policy,
-round count, exact recoveries, hidden accuracy (%) and replacements.
-The [lineage audit](experiments/language/lineage.py) reconstructs the living
-population and traces operator inheritance. Each log records the founders,
-proposals, selected representative, retirements, parents, offspring and scores.
-Seed, environment and step reproduce the inputs through `world()`.
+The [campaign](experiments/language/civilization8.py) reports training
+budget per person, environment, policy, rounds, exact laws, hidden accuracy
+(%), accepted papers, false acceptances and exact selections citing an
+earlier cohort. Each JSON line records a round including input assignments,
+papers, review errors, journal contents and scores. The [audit](experiments/language/journal_audit.py)
+reconstructs the journal, checks citations and compares preservation with reset.
 
-## One generation
+## One research cycle
 
-1. A separate [observer](experiments/language/evolution.py) receives 20
-   measurements. Every language fits the best law it can express. The
-   representative is chosen by historical validation performance before
-   any new validation answers are revealed. All submissions are frozen.
-2. The observer sees 32 new answers. The coordinator keeps the remaining
-   204 inputs hidden for scoring. Exact recovery requires all 256 outputs.
-3. Each language updates its accuracy estimate with weight 0.35 on the
-   latest validation score. Its chosen word earns credit equal to accuracy
-   minus 0.5. After three consecutive rounds more than five percentage
-   points behind the round winner, a language becomes eligible for
-   retirement. At most one retires per round, the lowest rated eligible one.
-4. The two highest rated survivors each pass on their most credited word.
-   The child can also induce a word from all 52 revealed examples by
-   grouping residuals after removing one sensor and taking majority votes.
-   Random distinct words fill remaining slots. Newborn scores start at 0.5.
-
-A word maps three sorted sensor positions to one bit. A law combines that
-bit with a fourth sensor by XOR and optionally reverses the output. The
-109 available words depend on all three arguments and have zero in their
-first entry, since output reversal covers complements. Each method shares
-cached fits for the comparison. The universal baseline can use all words.
-The experiment measures predictive differences, not runtime savings.
+1. The coordinator randomly partitions 256 possible inputs into four
+   disjoint pools. Each [scientist](experiments/language/society.py)
+   independently samples 8 or 16 training inputs and reserves another 8
+   for replication. All policies share these assignments. Only the
+   coordinator has access to the simulator.
+2. Each scientist maintains four private operators and can induce a new
+   one from the current readings. Each pair can fit a joint law using both
+   notebooks' current observations and vocabularies. Privacy is enforced
+   by the experiment's data flow within a shared cohort process.
+3. Papers are submitted before replication answers are revealed. Individuals
+   receive eight self or external checks. Joint papers receive sixteen
+   checks from two external reviewers. Lowest review error wins, with
+   training error and submission order breaking ties.
+4. Zero review errors are required for admission. A journal stores the six
+   most recently accepted distinct operators, preferring them when training
+   errors tie. It stores neither raw answers nor complete fitted laws.
+5. The judge scores the selected paper even if reviewers reject it.
+   Exact recovery requires all 256 outputs. Hidden accuracy uses the 192
+   or 160 inputs unseen by all scientists.
 
 ## Results
 
-The main and replication campaigns each use eight seeds, 72 rounds per
-environment and six methods. The streams share layouts and some initial
-worlds, so these 20,736 scored submissions are paired observations.
-Each cell shows exact laws out of 576, **main / replication**.
+Main seeds 90000–90007 and replication seeds 100000–100007 each run for
+72 rounds per environment and training budget. The 6,912 round records
+contain 34,560 paired policy outcomes. The streams share some worlds.
+Each cell gives **main / replication** exact recoveries out of 576.
 
-| Policy | Stable | Change and return | Fresh each round |
+### Eight training observations per scientist
+
+| Selection policy | Stable concepts | Change and return | Fresh concepts |
 | --- | ---: | ---: | ---: |
-| Frozen population | 51 / 76 | 54 / 61 | 13 / 12 |
-| Random replacement | 132 / 143 | 82 / 107 | 13 / 12 |
-| Inheritance and mutation | 143 / 199 | 106 / 100 | 11 / 14 |
-| Induction and mutation | 220 / 238 | 164 / 186 | 16 / 12 |
-| Full evolution | 350 / 378 | 225 / 240 | 8 / 11 |
-| Universal search | 304 / 343 | 316 / 319 | 323 / 347 |
+| Individual, self review | 5 / 5 | 3 / 6 | 7 / 7 |
+| Individual, external review | 5 / 6 | 4 / 7 | 7 / 6 |
+| Joint, external review | 296 / 279 | 317 / 273 | 294 / 265 |
+| Joint, journal erased at turnover | 432 / 400 | 455 / 396 | 286 / 271 |
+| Joint, persistent journal | 526 / 490 | 514 / 467 | 280 / 265 |
 
-**Stable concepts rewarded specialization.** On replication seeds 80000–80007
-the evolving population recovered 87, 139 and 152 exact laws over successive
-24-round periods. Of its 378 exact laws, 216 used a word passed directly
-from a parent. Universal search still achieved higher hidden accuracy
-(91.24% versus 90.47%). A smaller vocabulary can break ties beneficially
-even while making larger mistakes when it fails.
+On stable replication worlds, preserving the journal gained 95 exact
+recoveries and lost five relative to erasing it. Of 117 selections citing
+a previous cohort, 105 were exact. When concepts changed every round,
+the same preservation policy gained nine and lost fifteen.
 
-**Rapid change penalized specialization.** When a new pool replaced the
-original for rounds 25–48, exact recoveries went from 87 to 69 and then
-84 on its return. With fresh pools every round, evolution reached 66.73%
-hidden accuracy against universal search at 92.38%. The three replication
-streams recorded 847 retirements and lineages up to 11 generations deep.
+Peer review alone had little effect on individual recovery. In stable
+replication worlds, external reviewers accepted 57 individual papers,
+51 of which were wrong somewhere on the full domain. The persistent
+journal condition accepted 506 joint papers, including 16 errors.
+Pooling evidence and changing the number of proposals and reviewers
+happen together in the joint condition. The journal comparison holds
+all three factors fixed.
 
-The generator draws from a supplied grammar. What evolves is the selection
-and transmission of operator definitions. The study does not demonstrate
-open-ended syntax invention or a universal advantage for evolution.
+### Sixteen training observations per scientist
+
+| Selection policy | Stable concepts | Change and return | Fresh concepts |
+| --- | ---: | ---: | ---: |
+| Individual, self review | 367 / 361 | 369 / 349 | 385 / 353 |
+| Individual, external review | 351 / 361 | 357 / 341 | 384 / 362 |
+| Joint, external review | 568 / 565 | 567 / 566 | 571 / 570 |
+| Joint, journal erased at turnover | 572 / 572 | 571 / 573 | 571 / 571 |
+| Joint, persistent journal | 575 / 574 | 575 / 574 | 570 / 571 |
+
+With more observations, joint fits already approach the ceiling and the
+archive adds little. These results concern a finite family of binary
+instruments. Research roles, institutional rules and turnover schedules
+are supplied by the experiment. Learned definitions and the content of
+the journal depend on the evidence.
 
 ## Earlier laboratories
 
-[Paradigm change](docs/paradigms.md) · [Epistemology](docs/epistemology.md) ·
-[Language invention](docs/language.md) · [Blind observer](docs/unknown.md) ·
-[Open frontier](docs/frontier.md) · [Integrated observatory](docs/observatory.md)
+[Scientific evolution](docs/evolution.md) · [Paradigm change](docs/paradigms.md) ·
+[Epistemology](docs/epistemology.md) · [Language invention](docs/language.md) ·
+[Blind observer](docs/unknown.md) · [Open frontier](docs/frontier.md) ·
+[Integrated observatory](docs/observatory.md)
