@@ -33,4 +33,5 @@ jobs:
       - run: cargo build --release --offline --locked --example civilization
       - run: python3 experiments/checks.py
       - run: python3 experiments/run.py
+      - run: cargo build --release --offline --locked --bin observatory
       - run: cargo clippy --offline --locked --all-targets -- -D warnings
