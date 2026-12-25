@@ -78,3 +78,20 @@ fn complete_grid_oracle_checks_every_claim_and_prediction_set() {
         }
     }
 }
+
+#[test]
+fn fixed_and_pooled_start_with_the_same_correction_families() {
+    let r = explore(Mode::Fixed,21,|x| x*x+1);
+    assert_eq!(r.remaining(),289);
+    assert_eq!(r.reach,3);
+}
+
+#[test]
+fn exchange_spends_no_extra_reads_on_the_shared_record() {
+    let law = |x: i64| x*x+1-2*(x-5).max(0).pow(3);
+    let r = explore(Mode::Exchange,21,law);
+    assert_eq!(r.status,Status::Identified);
+    assert_eq!(r.counterfactual(13,0),[law(13)].into());
+    let xs: std::collections::BTreeSet<_> = r.readings.iter().map(|p| p.0).collect();
+    assert_eq!(xs.len(), r.readings.len());
+}

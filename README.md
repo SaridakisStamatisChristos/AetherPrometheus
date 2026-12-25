@@ -1,129 +1,92 @@
-# AetherPrometheus · v0.5
+# AetherPrometheus · v0.6
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-**When should an artificial scientist doubt its own explanation?**
+**When does a scientist need a better instrument?**
 
-Prometheus is an offline, CPU-only Rust laboratory. Version 0.5 studies
-how to divide a fixed measurement budget between discovery, replication
-and reopening accepted claims.
+In [v0.5](docs/skeptic.md), a familiar law survived every test inside the
+lab and failed outside it. The new observer distinguishes an exhausted
+budget, a contradiction, a unique explanation and a set of explanations
+that no permitted experiment can separate.
 
-## Reproduce
+## Run
 
-Use stable Rust and Cargo. The engine has no external crates. Python 3.10+
-with its standard library aggregates and checks the paired experiments.
+Stable Rust, CPU only, no external crates. Python 3.10+ is used by earlier
+campaign audits in CI.
 
 ```sh
-cargo test --release --locked --offline
-cargo build --release --locked --offline --example skeptic
-python3 tests/skeptic.py
+cargo run --release --offline --locked --example explorer
+cargo test --release --offline --locked --test explorer
 ```
 
-Run `cargo run --release --example skeptic` to see per-seed rows. The
-[column names](tests/skeptic.py) follow the seed, mode and phase. The
-default executable remains the v0.2 journal runner.
+The [experiment](examples/explorer.rs) supplies a scalar sensor. The
+[observer](src/explorer.rs) sees the response at previous input zero.
+The known reference is x² + 1 − previous. Only its correction is unknown.
 
-## Decision procedure
+## How exploration works
 
-The [observer](src/laboratory/epistemic.rs) has 112 interventions for 32
-instruments in each round. Each intervention resets the system and supplies
-three inputs. Only the final reading is visible.
+- Start at radius three. If reachable measurements cannot distinguish
+  surviving laws, expand the range until a distinguishing experiment
+  becomes possible or the instrument reaches ten.
+- Synthesize a shortest actuator program by breadth-first search over
+  shifts of at most three units and doubling. Every intermediate position
+  stays inside the current range. Count actuator operations separately
+  from sensor reads. This is simulated instrument design from supplied
+  components.
+- Begin with linear corrections. Form the positive part of z − k and
+  multiply it by itself to build quadratic and cubic alternatives when
+  evidence contradicts the current language or before declaring a result.
+  Replay previous evidence against every new expression.
+- In exchange mode one observer uses z = abs(x). Its peer considers z = x
+  and z = −x. They maintain separate candidate lists, share readings and
+  can request a probe where their leading predictions differ. Otherwise,
+  choose a probe minimizing the largest remaining prediction group.
+- Freeze the result. A counterfactual query changes x and the previous
+  input and returns every distinct predicted value without using a sensor.
+  The previous-input effect is supplied by the reference equation.
 
-1. Survey the instruments. Prefer unresolved small pools involving disputed
-   expressions, then prioritize worst-case hypothesis elimination.
-2. When one explanation survives, reserve a new intervention on an unused
-   history. A separate replication callback lets the caller supply a second
-   instrument. The benchmark uses a second implementation of the same deterministic
-   simulator. There is no independent physical laboratory.
-3. Forecast the probability of passing replication from earlier successes
-   and failures for that base expression and composition flag. The estimate
-   is (passes + 1)/(trials + 2). Below 95% reserve one additional check.
-   Below 80% reserve two. Lower-confidence claims receive spare credits first.
-   These thresholds are design choices.
-4. An upper-confidence-bound bandit explores three challenges. It can cover
-   gaps in the current input, separate memory effects with impulses, or
-   maximize distance from earlier histories. A contradiction earns one
-   reward. It learns which supplied strategy to use, not new strategy code.
-5. A failed replication retracts provisional support. Adaptive policies
-   spend up to two credits per later round revisiting prior accepted claims,
-   starting with low confidence. Each archived claim is eligible once.
-   A contradiction withdraws its vote, flags the root as disputed and
-   disables composition when support falls below two. Existing descendants
-   do not undergo automatic recursive invalidation.
-6. Score each acceptance at decision time on 64 unseen steps. Retractions
-   never rewrite those scores. No scoring answers enter learning. The
-   v0.5 archive, bandit and confidence records live for one seed and mode
-   across all three phases, in memory only.
+## The limit of the instrument
 
-## Campaign design
+At threshold 9 the largest possible excess is one. Its first, second
+and third powers coincide. At threshold 10 the excess is always zero,
+so even the unmodified reference is possible. For an absolute correction
+with threshold 9 and unit scale, the possible responses at x = 12 and
+previous input zero are **148, 154 and 172**. Reporting a single value
+would conceal the uncertainty.
 
-Each policy receives eight paired seeds, 48 rounds per seed and 32 worlds
-per round. Each 16-round phase contains 4,096 episodes per policy. Early
-and late phases sample the v0.4 mechanisms on new seeds. The final phase
-switches to six new instrument rules, including clipping, interaction
-between past inputs and two laws that change beyond different thresholds.
-Learning continues during this shift. These are repeated synthetic families.
+The [complete-grid check](tests/explorer.rs) independently enumerates the
+288 corrections plus the unmodified reference. It groups rows by every
+reading from −10 through 10 and compares the observer's surviving counts
+and prediction sets with those groups. The search space is finite and
+human-designed. Uniqueness is conditional on that space.
 
-| Mode | Verification policy |
-| --- | --- |
-| Active | v0.4, two confirmations |
-| Strict | v0.4, full central response and two memory impulses |
-| Fixed | One additional input-gap challenge per provisional claim |
-| Adaptive | Learned challenge selection, extra checks and archive review |
-| Boundary | Adaptive with the first check at current input +4 or −4 |
+## Results
 
-All ordinary discovery inputs lie in −3 through 3. Boundary has a wider
-experimental range at the same per-probe cost. All policies are scored on
-inputs of magnitude 5–10. This comparison separates the value of a wider
-instrument from the value of skepticism within the same range.
+The campaign crosses three directions, eight thresholds (3–10), three
+powers and four nonzero scales (±1, ±2). The 288 simulated worlds each
+receive up to 21 readings. A correct identification must predict all 36
+held-out combinations of magnitudes 11–16, both signs and previous inputs
+−5, 0 and 5.
 
-## Results · 0.5.0
+| Observer | Correct | Wrong | Ambiguous | Unsupported | Sensor reads |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fixed radius 3, full vocabulary | 0 | 0 | 288 | 0 | 864 |
+| Expanding, symmetric only | 72 | 0 | 144 | 72 | 2,904 |
+| Expanding, pooled vocabulary | 216 | 0 | 72 | 0 | 4,320 |
+| Expanding, two scientists | 216 | 0 | 72 | 0 | 4,320 |
 
-[Reference campaign](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/runs/51768596461)
-· [Instruments and scoring](examples/skeptic.rs) · [Budget checks](tests/skeptic.py)
+The expanding full-vocabulary observers reached the complete-grid result
+with 15 readings per world on average, versus 21 for a full sweep. The
+two scientists logged 168 challenges and 168 rejected leading proposals.
+They used the same number of readings and actuator operations (9,360)
+as the pooled observer. The experiment supports a benefit from broader
+hypotheses and experimental reach. It shows no incremental benefit from
+splitting the hypotheses between researchers.
 
-Each cell lists **correct acceptances / incorrect acceptances**. Remaining
-episodes were rejected or left unresolved. Accuracy among accepted claims
-and the number accepted both matter.
-
-| Strategy | Early | Late | New mechanisms |
-| --- | ---: | ---: | ---: |
-| Active | 2,939 / 48 | 2,998 / 51 | 791 / 1,395 |
-| Strict | 949 / 0 | 1,006 / 0 | 2 / 687 |
-| Fixed | 3,585 / 43 | 3,679 / 53 | 1,349 / 1,395 |
-| Adaptive | 3,089 / 0 | 3,674 / 0 | 1,267 / 1,395 |
-| Boundary | 3,085 / 0 | 3,674 / 0 | 664 / 716 |
-
-### What changed over time
-
-Adaptive extra checks fell from 2,188 to 101 between the familiar blocks.
-The observer retracted 426 provisional claims, crossed below the support
-threshold 46 times and revisited 496 accepted claims, withdrawing one.
-An acceptance can pass the outer test sequence but fail a later interior
-check. Passing the test sequence is a limited operational definition of success.
-
-The Brier score for forecasting **replication success** fell from 0.03642
-to 0.00353. The corresponding ten-bin absolute calibration gap fell from
-0.10069 to 0.03094. Bin gaps are computed within seed and phase, then
-weighted by the number of forecasts. Confidence estimates predict the
-local replication event, not correctness beyond the probe range.
-
-### Why the new mechanisms matter
-
-Two instruments respond as x² + 1 − b plus max(0, |x| − k), where b
-is the previous input and k is 3 or 5. For |x| ≤ 3 no experiment can
-distinguish them from the simpler law. Both passed local replication.
-The adaptive observer's replication Brier score was still only 0.00809
-while it made 1,395 incorrect extrapolations. Testing at magnitude 4
-exposed the first threshold but missed the second. The wider probe also
-reduced the number of correct discoveries. No single policy dominated.
-
-The wider policy was motivated by a separate pilot on different seeds.
-The final comparison used fresh seeds and included the second threshold.
-The current replication channel uses a separately coded closed-form
-instrument with the same underlying world parameters. Diagnostic readings
-for simulator agreement are excluded from research budgets and never shown
-to the observer.
+[The initial run](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/runs/51770474571)
+made 24 incorrect identifications in exchange mode. A linear candidate
+could survive before higher powers entered the search. The final algorithm
+checks for these alternatives before accepting or declaring ambiguity.
 
 ## Earlier experiments
 
@@ -133,3 +96,7 @@ to the observer.
 | [v0.2 · Revision and persistent memory](docs/revision.md) | `cargo run --release -- lab.memory` |
 | [v0.3 · Operator induction](docs/invention.md) | `cargo run --release --example invent` |
 | [v0.4 · Autonomous campaigns](docs/autonomy.md) | `cargo run --release --example campaign` |
+| [v0.5 · Replication and skepticism](docs/skeptic.md) | `cargo run --release --example skeptic` |
+
+The default binary remains the v0.2 journal runner. The explorer is a
+separate in-memory experiment and leaves existing journals unchanged.

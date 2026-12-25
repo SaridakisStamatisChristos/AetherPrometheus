@@ -139,7 +139,7 @@ fn split(laws: &[Law], reach: i64, seen: &BTreeSet<i64>) -> Option<i64> {
 /// The sensor reports the response at previous input zero. The known
 /// reference is x² + 1 - previous. Only its correction is unknown.
 pub fn explore(mode: Mode, budget: usize, mut sensor: impl FnMut(i64) -> i64) -> Report {
-    let mut a = Researcher::new(if mode == Mode::Pooled { vec![0,1,-1] } else { vec![0] });
+    let mut a = Researcher::new(if matches!(mode, Mode::Pooled | Mode::Fixed) { vec![0,1,-1] } else { vec![0] });
     let mut b = Researcher::new(vec![1,-1]);
     let mut seen = BTreeSet::new();
     let mut r = Report { status: Status::Budget, readings: vec![], reach: 3, expansions: 0,
