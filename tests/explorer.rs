@@ -35,3 +35,46 @@ fn admits_ignorance_and_accounts_for_every_read() {
     assert_eq!(r.status,Status::Unsupported);
     assert!(r.counterfactual(14,0).is_empty());
 }
+
+#[test]
+fn ambiguity_includes_higher_degrees_at_the_frontier() {
+    let r = explore(Mode::Exchange,21,|x| x*x+1+(x.abs()-9).max(0));
+    assert_eq!(r.status,Status::Indistinguishable);
+    assert_eq!(r.remaining(),3);
+    assert_eq!(r.counterfactual(12,0),[148,154,172].into());
+}
+
+#[test]
+fn complete_grid_oracle_checks_every_claim_and_prediction_set() {
+    use std::collections::{BTreeMap, BTreeSet};
+    // Build complete signatures independently via repeated multiplication.
+    let mut classes = BTreeMap::<Vec<i64>,Vec<Vec<i64>>>::new();
+    for side in [-1,0,1] {
+        for edge in 3..=10 {
+            for degree in 1..=3 {
+                for scale in [-2,-1,1,2] {
+                    let row: Vec<_> = (-16_i64..=16).map(|x| {
+                        let z = if side == 0 { x.abs() } else { side*x };
+                        let mut v = scale;
+                        for _ in 0..degree { v *= (z-edge).max(0); }
+                        v+x*x+1
+                    }).collect();
+                    classes.entry(row[6..=26].to_vec()).or_default().push(row);
+                }
+            }
+        }
+    }
+    let base: Vec<_> = (-16_i64..=16).map(|x| x*x+1).collect();
+    classes.get_mut(&base[6..=26]).unwrap().push(base);
+    for (signature, rows) in classes {
+        for mode in [Mode::Pooled,Mode::Exchange] {
+            let r = explore(mode,21,|x| signature[(x+10) as usize]);
+            assert_eq!(r.remaining(),rows.len());
+            assert_eq!(r.status,if rows.len()==1 {Status::Identified} else {Status::Indistinguishable});
+            for x in -16..=16 {
+                let possible: BTreeSet<_> = rows.iter().map(|row| row[(x+16) as usize]-2).collect();
+                assert_eq!(r.counterfactual(x,2),possible);
+            }
+        }
+    }
+}

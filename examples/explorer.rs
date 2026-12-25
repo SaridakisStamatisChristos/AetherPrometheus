@@ -1,7 +1,7 @@
 use aether_prometheus::explorer::{explore, Mode, Status};
 
 fn main() {
-    for mode in [Mode::Fixed, Mode::Solo, Mode::Exchange] {
+    for mode in [Mode::Fixed, Mode::Solo, Mode::Pooled, Mode::Exchange] {
         let mut totals = [0usize; 9];
         for side in [-1_i64,0,1] {
             for edge in 3..=10 {
@@ -20,7 +20,7 @@ fn main() {
                         totals[4] += r.challenges;
                         totals[5] += r.refutations;
                         totals[6] += r.actuator_steps;
-                        totals[7] += usize::from(r.degree > 1);
+                        totals[7] += r.expansions;
                         match r.status {
                             Status::Identified => {
                                 let ok = (-16_i64..=16).filter(|x| x.abs()>10).all(|x|
@@ -38,7 +38,7 @@ fn main() {
                 }
             }
         }
-        println!("EXPLORER {mode:?} correct={} wrong={} ambiguous={} probes={} challenges={} refutations={} steps={} expanded={} unsupported={}",
+        println!("EXPLORER {mode:?} correct={} wrong={} ambiguous={} probes={} challenges={} refutations={} steps={} expansions={} unsupported={}",
             totals[0],totals[1],totals[2],totals[3],totals[4],totals[5],totals[6],totals[7],totals[8]);
     }
 }

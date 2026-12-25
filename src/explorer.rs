@@ -2,7 +2,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Mode { Fixed, Solo, Exchange }
+pub enum Mode { Fixed, Solo, Pooled, Exchange }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Status { Identified, Indistinguishable, Budget, Unsupported }
@@ -112,6 +112,15 @@ impl Researcher {
         }
     }
 
+    // Ask for a witness against the other scientist's leading proposal.
+    fn challenge(&self, rival: &Self, reach: i64, seen: &BTreeSet<i64>) -> Option<i64> {
+        let own = self.laws.first()?;
+        let other = rival.laws.first()?;
+        (-reach..=reach).filter(|x| !seen.contains(x))
+            .max_by_key(|&x| (own.residual(x)-other.residual(x)).abs())
+            .filter(|&x| own.residual(x) != other.residual(x))
+    }
+
     fn observe(&mut self, x: i64, y: i64) {
         self.evidence.push((x,y));
         self.laws.retain(|l| l.residual(x) == y);
@@ -130,7 +139,7 @@ fn split(laws: &[Law], reach: i64, seen: &BTreeSet<i64>) -> Option<i64> {
 /// The sensor reports the response at previous input zero. The known
 /// reference is x² + 1 - previous. Only its correction is unknown.
 pub fn explore(mode: Mode, budget: usize, mut sensor: impl FnMut(i64) -> i64) -> Report {
-    let mut a = Researcher::new(vec![0]);
+    let mut a = Researcher::new(if mode == Mode::Pooled { vec![0,1,-1] } else { vec![0] });
     let mut b = Researcher::new(vec![1,-1]);
     let mut seen = BTreeSet::new();
     let mut r = Report { status: Status::Budget, readings: vec![], reach: 3, expansions: 0,
@@ -143,12 +152,22 @@ pub fn explore(mode: Mode, budget: usize, mut sensor: impl FnMut(i64) -> i64) ->
             r.degree = r.degree.max(b.degree);
         }
         if r.laws.is_empty() { r.status = Status::Unsupported; break; }
-        if r.readings.len() >= budget { break; }
+
+        let request = if mode == Mode::Exchange {
+            if seen.len() & 1 == 0 { a.challenge(&b,r.reach,&seen) }
+            else { b.challenge(&a,r.reach,&seen) }
+        } else { None };
         let mut contested = false;
         let target = if let Some(&x) = [-3,0,3].get(r.readings.len()) {
             x
-        } else if let Some(x) = split(&r.laws, r.reach, &seen) {
+        } else if let Some(x) = request.or_else(|| split(&r.laws, r.reach, &seen)) {
             x
+        } else if (r.laws.len() == 1 || r.reach == 10 || mode == Mode::Fixed)
+            && (a.degree < 3 || (mode == Mode::Exchange && b.degree < 3)) {
+            // Search for observational aliases before claiming uniqueness.
+            if a.degree < 3 { a.extend(); }
+            if mode == Mode::Exchange && b.degree < 3 { b.extend(); }
+            continue;
         } else if r.laws.len() > 1 {
             if mode == Mode::Fixed || r.reach == 10 {
                 r.status = Status::Indistinguishable;
@@ -168,6 +187,7 @@ pub fn explore(mode: Mode, budget: usize, mut sensor: impl FnMut(i64) -> i64) ->
             if r.reach < cap { r.reach = cap; r.expansions += 1; }
             x
         };
+        if r.readings.len() >= budget { break; }
         if mode == Mode::Exchange {
             if let (Some(left), Some(right)) = (a.laws.first(), b.laws.first()) {
                 contested = left.residual(target) != right.residual(target);
