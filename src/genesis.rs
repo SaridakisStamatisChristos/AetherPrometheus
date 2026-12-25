@@ -73,7 +73,7 @@ impl Culture {
             for (j,b) in self.symbols.iter().enumerate() {
                 let v = compose(a.effect,b.effect);
                 let key = [v[0],v[4],v[8],v[12]];
-                let &(p,q,w) = representatives.entry(key).or_insert((i,j,v));
+                let (p,q,w) = *representatives.entry(key).or_insert((i,j,v));
                 if (p,q) != (i,j) {
                     claims.push(Claim {
                         left: format!("{}.{}",a.name,b.name),
