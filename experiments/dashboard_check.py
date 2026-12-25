@@ -21,7 +21,7 @@ def check(path):
         if shutil.which("google-chrome"):
             page = subprocess.check_output(["google-chrome","--headless","--disable-gpu",
                 "--virtual-time-budget=5000","--dump-dom",root],text=True,timeout=30)
-            assert 'data-id="' in page and '<polyline' in page and 'Connected · local' in page
+            assert 'data-id="640"' in page and '<polyline stroke-width="3"' in page and '>Connected · local</span>' in page
             print("V10 browser rendered live data")
     finally:
         server.shutdown()

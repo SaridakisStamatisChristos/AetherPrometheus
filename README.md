@@ -92,3 +92,48 @@ also compares every event against an uninterrupted run. All three
 policies see the same seeded tasks. Each policy submits 2,560 studies.
 Engine-specific measurement costs differ. This is a fixed study-count
 comparison. The full CI suite also runs the earlier experiments.
+
+## Results · 1.0.0
+
+[Reference run](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/runs/51817738285)
+
+| Policy | Verified | Rejected | Retracted | Abstained | Provisional | Distinct verified |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fixed rotation | 1,854 | 416 | 91 | 182 | 17 | 219 |
+| Adaptive without transfers | 2,159 | 105 | 24 | 253 | 19 | 215 |
+| Adaptive with transfers | 2,190 | 124 | 24 | 203 | 19 | 223 |
+
+The adaptive policy verified 336 more submissions than rotation and
+retracted 67 fewer. Compared with adaptive routing alone, offering
+cross-domain operators added 31 verified submissions and 19 initial
+rejections. An abstention can turn into either outcome.
+
+| Adaptive submissions | First 32 generations | All 128 generations |
+| --- | ---: | ---: |
+| Verified | 538 | 2,190 |
+| Distinct verified | 193 | 223 |
+| Rejected during review | 32 | 124 |
+| Retracted after review | 13 | 24 |
+
+Distinct counts deduplicate by domain and reference response vector within
+each seed, then sum across seeds. Early counts use final statuses for
+submissions in the first 32 generations. Pending final-generation claims
+are excluded from verified totals. Over the remaining 96 generations the
+adaptive policy added 30 distinct results and 11 retractions, while initial
+review caught 92 additional errors. Most later confirmations repeated
+known results. The experiment demonstrates better screening and limited
+new coverage on a finite task bank. It does not show open-ended growth.
+
+## Earlier experiments
+
+[Version 0.9 and the archive of previous engines](docs/civilization.md)
+| Study | Command |
+| --- | --- |
+| [v0.1 · Active discovery](docs/baseline.md) | `cargo run --release --example baseline` |
+| [v0.2 · Revision](docs/revision.md) | `cargo run --release -- lab.memory` |
+| [v0.3 · Operator induction](docs/invention.md) | `cargo run --release --example invent` |
+| [v0.4 · Autonomous campaigns](docs/autonomy.md) | `cargo run --release --example campaign` |
+| [v0.5 · Replication](docs/skeptic.md) | `cargo run --release --example skeptic` |
+| [v0.6 · Exploration](docs/explorer.md) | `cargo run --release --example explorer` |
+| [v0.7 · Inheritance](docs/academy.md) | `cargo build --release --example academy && python3 tests/academy.py` |
+| [v0.8 · Mathematical cultures](docs/genesis.md) | `cargo build --release --example genesis && python3 tests/genesis.py` |
