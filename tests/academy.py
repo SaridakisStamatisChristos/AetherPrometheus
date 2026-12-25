@@ -38,7 +38,7 @@ with TemporaryDirectory() as folder:
     print(invoke("train",graph,train))
     edges = Counter(line.split()[0] for line in graph.read_text().splitlines())
     print("GRAPH",dict(edges))
-    assert edges["derived"] and edges["refutes"] and edges["supports"]
+    assert edges["derived"] and edges["refutes"] and edges["supports"] and edges["disagrees"]
     frozen = graph.read_bytes()
     for suite, families, transforms in [
         ("replication",range(3),[[]]),
@@ -60,3 +60,8 @@ with TemporaryDirectory() as folder:
                 conserved[name] += all(predicted[i]==predicted[j] for i,j in enumerate(map(int,mapping.split())))
         print("ACADEMY",suite,len(test),*(f"{n}={score[n]}/{conserved[n]}" for n in ("base","strategy","memory","both")))
     assert frozen==graph.read_bytes()
+
+        if suite in ("shears","nested"):
+            assert score["both"] > score["base"] and score["memory"] > 0
+        if suite == "unseen_product":
+            assert score["both"] < len(test)

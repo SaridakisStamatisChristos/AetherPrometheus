@@ -131,3 +131,23 @@ impl Academy {
         }).sum()
     }
 }
+
+impl Academy {
+    /// Find a pair whose proposed state equivalence is most contested.
+    /// Following one full orbit of the first state tests reachability of the second.
+    pub fn objective(&self, claims: &BTreeSet<usize>) -> Option<(usize, usize)> {
+        if claims.len() < 2 { return None; }
+        let mut best = None;
+        for i in 0..SIZE {
+            for j in 0..i {
+                let votes = claims.iter().filter(|&&id| {
+                    let c = &self.concepts[id];
+                    c.levels[i] == c.levels[j]
+                }).count();
+                let disagreement = votes.min(claims.len()-votes);
+                if disagreement > 0 { best = best.max(Some((disagreement,i,j))); }
+            }
+        }
+        best.map(|(_,i,j)| (i,j))
+    }
+}

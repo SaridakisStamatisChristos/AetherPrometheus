@@ -25,10 +25,13 @@ fn main() {
         for (generation, batch) in maps.chunks(12).enumerate() {
             let mut ranked: Vec<_> = population.iter().enumerate()
                 .map(|(i,&g)| (a.fitness(g,batch), i, g)).collect();
-            ranked.sort_by(|x,y| y.0.cmp(&x.0));
+            ranked.sort_by_key(|r| std::cmp::Reverse(r.0));
             let (score, winner, g) = ranked[0];
             println!("GEN {generation} score={score} baseline={} strategy={g:?} concepts={}", a.fitness(BASE,batch), a.concepts.len());
             graph.push_str(&format!("winner {generation} {winner} {} {} {} {}\n",g[0],g[1],g[2],g[3]));
+            for (i,strategy) in population.iter().enumerate() {
+                graph.push_str(&format!("school G{generation}S{i} {strategy:?}\n"));
+            }
             let mut promote = Vec::new();
             for (slot,world) in batch.iter().enumerate() {
                 let mut claims = std::collections::BTreeSet::new();
@@ -37,6 +40,22 @@ fn main() {
                     if let Some(id) = f.id {
                         graph.push_str(&format!("claims G{generation}S{school} W{generation}.{slot} C{id}\n"));
                         claims.insert(id);
+                    }
+                }
+                if let Some((i,j)) = a.objective(&claims) {
+                    let mut current = i;
+                    let mut reached = false;
+                    for _ in 0..world.len() {
+                        current = world[current];
+                        if current == j { reached = true; break; }
+                        if current == i { break; }
+                    }
+                    graph.push_str(&format!("question W{generation}.{slot} {i} {j} {reached}\n"));
+                    for &id in &claims {
+                        let c = &a.concepts[id];
+                        if reached != (c.levels[i] == c.levels[j]) {
+                            graph.push_str(&format!("disagrees W{generation}.{slot} C{id} {i} {j}\n"));
+                        }
                     }
                 }
                 for id in claims {
