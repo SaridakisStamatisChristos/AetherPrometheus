@@ -1,127 +1,118 @@
-# AetherPrometheus · v0.8
+# AetherPrometheus · v0.9
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-**Can two researchers develop different mathematical vocabularies and still understand each other?**
+**Does learning what to keep make a scientist better at prediction?**
 
-In a simulated tank, one control adds a unit of liquid and another removes
-one. Add then remove looks like an identity until the tank starts full.
-Prometheus proposes equations from partial evidence and searches the
-whole finite domain for exceptions.
+Two simulated schools build small mathematical dictionaries. They can
+learn procedures, revise their selection rules and trade with each other.
+The benchmark measures both compression and exact prediction because
+success on one task need not transfer to the other.
 
-## Run locally
+## Run or resume
 
-Use stable Rust and Python 3.10+ with its standard library. The engine is
-CPU-only, offline and free of external crates.
+Use stable Rust and Python 3.10+ with its standard library. The project is
+CPU-only and offline. No external Python packages or crates are required.
 
 ```sh
-cargo test --release --offline --locked
-cargo build --release --offline --locked --example genesis
-python3 tests/genesis.py genesis.trace
+cargo build --release --locked --offline --example civilization
+python3 experiments/checks.py
+python3 experiments/run.py results
+python3 experiments/continue_run.py results/market-1.json next.json --rounds 64
 ```
 
-Choose a new trace filename or omit it to print the summary alone. Each
-lineage exports named operations, their definitions and effects, conjectures,
-counterexamples, translations and predictions. The default executable
-continues to run the v0.2 journal experiment.
+Choose a new results directory. It contains scores.csv and JSON snapshots
+for every policy, seed and measurement age. Without a directory argument
+the harness uses temporary storage. Resuming a snapshot continues learning
+without rerunning the benchmark. The default Rust executable retains the
+v0.2 journal interface.
 
-## How a vocabulary develops
+## Design
 
-1. **Representation.** The [generator](tests/genesis.py) gives each culture
-   an independently shuffled alphabet and an unordered collection of directed
-   neighbor pairs. The [research engine](src/genesis.rs) identifies the
-   unique source and assigns integer distances along the chain. This
-   supplies a common coordinate system without matching raw labels.
-2. **Operations.** Five control tables per culture seed the vocabulary.
-   A can add or remove one unit. B can add or remove three. Both can
-   complement, halve with rounding down, and double with saturation.
-   The order of controls is shuffled. A dot means perform the left action
-   first, then the right.
-3. **Selection.** Each generation forms all distinct unrecorded two-action
-   effects, samples two tournaments of up to eight contenders and names
-   the winners. Fitness counts additional effects reachable with one
-   further action. Repeating this process creates the next curriculum.
-   It can run until the finite frontier is empty. The experiment stops
-   after eight generations. The random control ignores fitness.
-4. **Conjecture and check.** Two programs agreeing at levels 0, 4, 8
-   and 12 suggest an identity. Compare all 13 levels and return either
-   the first differing input or sentinel 13 for a verified identity.
-   The Python verifier reconstructs each definition independently.
-5. **Communication.** Match symbols by equality of all 13 outputs in
-   inferred coordinates. Import unmatched operations under local names.
-   The matched local control continues evolving until its dictionary
-   is as large as the shared dictionary.
-6. **Test.** Freeze each dictionary. Candidates are individual actions
-   and their pairwise compositions. Select inputs minimizing the largest
-   surviving class. The observer has at most five measurements per task.
-   The scorer checks all 13 outputs, including unobserved inputs.
+1. **Numerical primitives.** From two 13-entry tables, the schools infer
+   short rules of the form floor((a x + b) / d), clipped to tank capacity.
+   The search varies integer coefficients and selects the cheapest exact
+   fit. One school starts with A, the other with B. Both also know five
+   basic tank operations. The rule family and arithmetic semantics are
+   supplied. The rules and their compositions execute on different domains.
+2. **Abstraction.** Each round supplies ten five-action lessons per school.
+   Recurrent subsequences compete for dictionary positions. Dynamic
+   programming computes the minimum number of calls needed to describe
+   a procedure. The maximum dictionary size is 16 including the six
+   original instruments.
+3. **Evolving fitness.** Five one-weight mutations compete with the incumbent.
+   The weights score effect distance, compression gain, number of distinct
+   outputs and description length. The winner's proposed operator saves
+   the most calls on a second ten-lesson batch. This outer objective is
+   fixed. The weights governing candidate selection evolve.
+4. **Stagnation.** Exploratory sampling starts at 8% and increases by
+   17 percentage points per consecutive zero-gain round, capped at 85%.
+   Four such rounds with a full library cause random macro eviction.
+   Other evictions favor retaining frequently used macros.
+5. **Economy.** The market condition adds two-credit grants to the school
+   that best compresses the joint batch, with ties going to the first
+   school. Each school can spend two credits for a missing procedure.
+   The seller retains the source. Initial balances are 20 per school.
+   The harness checks the total after every checkpoint.
+6. **Adversary.** A separate [generator](experiments/universes.py) produces
+   48 ordinary procedures and 24 variants that alter one input response.
+   It never reads the learned dictionaries. The same ordinary procedures
+   are evaluated at capacities 12 and 20 (13 and 21 states). The separate
+   simulator checks every exported operator at both capacities.
+7. **Prediction.** The [Rust evaluator](examples/civilization.rs) tests
+   individual operators and ordered pairs. Each question minimizes the
+   worst remaining class, preferring uncovered inputs on ties. Even a
+   singleton is challenged until five readings have been taken. Empty or
+   ambiguous pools abstain. A hit requires equality at every state.
 
-The [runner](examples/genesis.rs) receives target tables for simulation.
-Only a query callback reaches the identification routine. No target is
-used for operator selection.
+## Controls
 
-## What counts as new?
+[The campaign](experiments/run.py) starts 12 paired seeds per policy.
+Each population has two schools. The four checkpoints are generations 0,
+8, 32 and 64. Random and novelty use the same candidate source and storage
+limit as evolved fitness. Novelty maximizes minimum Hamming distance from
+the current library. This differs from v0.8's one-step expansion score.
+The market condition combines grants and trade, so their separate effects
+cannot be identified here.
 
-Novelty here means a distinct 13-entry effect table absent from the seven
-supplied controls. Two different programs with the same effect count once.
-Across 16 paired lineages the cultures produced **303 distinct additional
-effects**. The verifier confirmed 1,482 candidate equalities and refuted
-5,584 with a witness. The confirmed equalities involved 558 distinct
-result tables. The cultures found 54 exact symbol matches, including
-the three shared controls in every pair.
+The learning layer is [standard-library Python](experiments/civilization.py).
+The Rust evaluator receives frozen tables. The ordinary programs use even
+lengths absent from the lesson generator, although effects can coincide.
+Repeated evaluations share procedures. They are not independent samples
+of new physical systems.
 
-These are finite-domain discoveries. The controls, directed order,
-composition rule and naming convention are human-supplied. Researchers
-choose what receives a symbol, rather than inventing the syntax. No claim
-of historical mathematical novelty follows from the count.
+## Results · generation 64
 
-## Evaluation design
+[Reference run](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/runs/51804782153)
+covered 55,296 predictions including abstentions across all four ages.
 
-Each lineage faces the same 161 targets. Sixty-four use compositions of
-A's controls, 64 use the mixed alphabet, and 33 use clipped quadratic
-responses with integer rounding. The first two suites exclude the primitive
-controls and A's depth-two baseline. They are new relative to that baseline
-by construction. Composed effects may already be expressible in a learned
-dictionary. The nonlinear suite probes a change of mechanism. Repeated
-lineages do not create 2,576 independent physical laws.
+| Policy | Description calls ↓ | Exact ordinary | Wrong ordinary | Abstained ordinary | Wrong adversarial |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Random | 877 | 143 | 218 | 1,943 | 159 |
+| Novelty | 925 | 156 | 189 | 1,959 | 137 |
+| Evolved | 738 | 145 | 164 | 1,995 | 148 |
+| Market | 750 | 194 | 171 | 1,939 | 169 |
 
-The checked variant keeps the shared dictionary and uses spare measurements
-after a singleton to challenge its prediction at an input maximally distant
-from the ones already measured. A failed challenge leads to abstention.
-All variants have the same maximum of five readings, although they may
-consume different numbers of readings.
+Each row covers 2,304 ordinary evaluations and 1,152 adversarial ones.
+No policy recovered a complete adversarial response table. All remaining
+adversarial cases were abstentions. Description calls count the encoding
+of 240 procedures sampled from the lesson distribution. They exclude the
+cost of storing the dictionary. The initial count was 1,200.
 
-## Results
+| Generation | Evolved calls | Evolved exact | Market calls | Market exact |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 1,200 | 96 | 1,200 | 96 |
+| 8 | 878 | 144 | 899 | 160 |
+| 32 | 756 | 152 | 777 | 183 |
+| 64 | 738 | 145 | 750 | 194 |
 
-[Reference run](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/runs/51780949593)
-
-| Dictionary and strategy | Exact | Wrong | Abstained |
-| --- | ---: | ---: | ---: |
-| Five initial controls | 0 | 1,392 | 1,184 |
-| Random local | 357 | 1,082 | 1,137 |
-| Novelty-selected local | 249 | 1,097 | 1,230 |
-| Size-matched local | 411 | 1,073 | 1,092 |
-| Random shared | 745 | 1,038 | 793 |
-| Novelty-selected shared | 603 | 996 | 977 |
-| Novelty-selected shared with challenges | 603 | 443 | 1,530 |
-
-**Exchange helped.** The selected shared dictionary recovered 192 more
-effects than the size-matched local control. The difference was especially
-large on mixed compositions (303 versus 158). Exchange imports both
-learned effects and controls unavailable to the receiving culture.
-
-**Novelty was a poor proxy for prediction.** Random selection recovered
-more effects in both local and shared conditions. In the shared condition,
-the two selection methods can yield different numbers of overlapping symbols.
-
-**Extra checks caught 553 wrong predictions** without discarding any exact
-match. The random shared and checked variants were added after an initial
-run on these tasks, so treat these comparisons as exploratory.
-
-**Transfer remains limited.** Out of 528 nonlinear evaluations, the
-checked observer recovered zero, made 122 incorrect predictions and
-abstained on 406. The random shared dictionary recovered two. The next
-experiment needs a new mechanism and fresh evaluation targets.
+The evolved schools changed weights 347 times and used 38.5% fewer
+description calls than at initialization. Their exact recovery count
+fell between generations 32 and 64 despite better compression. The market
+schools exchanged 1,486 licenses and scored 97 exact matches at each tank
+size, with 125 errors on the smaller domain and 46 on the larger one.
+They also made the most adversarial errors. This run supports a distinction
+between compression, prediction and robustness.
 
 ## Earlier experiments
 
@@ -134,3 +125,4 @@ experiment needs a new mechanism and fresh evaluation targets.
 | [v0.5 · Replication](docs/skeptic.md) | `cargo run --release --example skeptic` |
 | [v0.6 · Exploration](docs/explorer.md) | `cargo run --release --example explorer` |
 | [v0.7 · Inheritance](docs/academy.md) | `cargo build --release --example academy && python3 tests/academy.py` |
+| [v0.8 · Mathematical cultures](docs/genesis.md) | `cargo build --release --example genesis && python3 tests/genesis.py` |
