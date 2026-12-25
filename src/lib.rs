@@ -195,3 +195,4 @@ pub mod invention;
 pub mod laboratory;
 pub mod explorer;
 pub mod academy;
+pub mod genesis;
