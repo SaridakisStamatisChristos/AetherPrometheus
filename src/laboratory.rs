@@ -86,7 +86,7 @@ impl Laboratory {
 
     /// The budget counts complete interventions. Each resets the hidden state,
     /// applies three inputs and reads the last output only.
-    pub fn run(&mut self, count: usize, budget: usize, policy: Policy,
+    pub fn run(&self, count: usize, budget: usize, policy: Policy,
                mut instrument: impl FnMut(usize, History) -> i64) -> ResultSet {
         let laws = self.theories();
         let questions = questions();

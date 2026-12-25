@@ -1,94 +1,88 @@
-# AetherPrometheus · v0.3
+# AetherPrometheus · v0.4
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-**Can an observer turn part of an old explanation into a mathematical tool?**
+**Which experiment deserves the next measurement?**
 
-Two instruments follow different rules. One returns |1 − x²| + y, the other
-|1 − y²| + x. The observer can discover both with primitive arithmetic. It
-finds a repeated subtree, replaces its input with a parameter and calls
-the resulting operator F. A later system requires F(F(x − y)) + x.
-The compressed expression costs seven nodes. Expanding it directly would
-exceed the eight-node search budget.
+A CPU-only Rust laboratory for studying symbolic discovery. In v0.4 the
+researcher faces 32 unlabeled instruments at once. There are only 112
+interventions to spend across the entire batch. Some instruments react to
+the current input. Others remember an earlier one. Some obey rules outside
+the observer's language.
 
-## Reproduce the experiments
+## Run locally
 
-Stable Rust, CPU only, no external crates. Run these commands from the repository root.
+Use stable Rust with Cargo. There are no external Rust crates. Python 3 is
+needed only for the comparison harness and independent checks.
 
 ```sh
-cargo run --release --locked --offline --example invent
-cargo test --release --locked --offline
+cargo run --release --offline --locked --example campaign -- 64 42
+cargo test --release --offline --locked
+cargo build --release --offline --locked --example campaign
+python3 tests/autonomy.py
 ```
 
-| Experiment | Entry point |
+The example accepts a round count, a seed and optionally a directory. To
+continue a campaign in a second process, reuse the directory and seed.
+
+```sh
+cargo run --release --example campaign -- 8 42 lab-state
+cargo run --release --example campaign -- 56 42 lab-state
+```
+
+Each policy saves its next round and support counts by mathematical expression
+at the end of its run. A single process should own the directory. Saves are
+atomic per policy, not across the three policies. Check the printed start
+rounds match before comparing recovered runs. Without a directory every run
+starts empty. The default executable still runs the v0.2 journal experiment.
+
+## Research protocol
+
+1. **Generate worlds.** The [instrument generator](examples/campaign.rs)
+   uses a seeded sequence to draw the mechanism, delay and gain. Each reset
+   accepts three inputs, oldest first, and returns only the final reading.
+   Generation is separate from the [observer](src/laboratory.rs). No labels,
+   internal state or validation answers enter its callback.
+2. **Form theories.** A primitive tree search through six nodes supplies
+   unary functions f. Candidates combine f(x) or a learned f(f(x)) with
+   an optional delayed input multiplied by −2, −1, 1 or 2. Delays of one
+   and two compete with an instantaneous explanation. Equivalent central
+   signatures share one representative.
+3. **Choose a question.** Survey each instrument once. Then prioritize
+   confirming single survivors. Among other problems, choose the one with
+   the largest guaranteed fractional elimination, breaking ties by pool
+   size then index. Within an instrument choose the unused history whose
+   largest prediction class is smallest. The rotation control changes
+   the instrument schedule only.
+4. **Try to falsify.** A single remaining candidate needs two more
+   consistent interventions. Empty pools mean the current library cannot
+   explain those observations. A budget cutoff leaves an unfinished
+   question. Neither outcome is counted as a discovery.
+5. **Update the library.** After a batch, two accepted uses of a base
+   expression unlock its self-composition in later rounds. This happens
+   before scoring. A mistaken acceptance could therefore propagate.
+   The fresh control discards all such evidence.
+6. **Score independently.** A candidate must identify the correct delay
+   and predict every reading on a continuous 64-step sequence with input
+   magnitudes 4–10. Training inputs have magnitudes 0–3. Each mode faces
+   the same worlds and the same per-world validation sequence. Evaluation
+   calls are separate from discovery costs.
+
+## Scope
+
+World generation samples six base mechanisms, their compositions and
+five phases of a modular response outside the grammar. The generated
+episodes can repeat. The temporal state is a short delay line. The agent
+infers which past input matters within a supplied family of explanations.
+The campaign does not discover arbitrary latent state or invent its own
+scientific objectives. It autonomously chooses which uncertainty to resolve
+within that family. The v0.4 library is a separate experiment that reuses
+the primitive enumerator and promotes whole unary expressions.
+
+## Earlier experiments
+
+| Study | Command |
 | --- | --- |
 | [v0.1 · Active discovery](docs/baseline.md) | `cargo run --release --example baseline` |
 | [v0.2 · Revision and persistent memory](docs/revision.md) | `cargo run --release -- lab.memory` |
-| [v0.3 · Operator induction](examples/invent.rs) | `cargo run --release --example invent` |
-
-The default binary retains the v0.2 journal interface. The v0.3 experiment
-learns its operator in memory from two lessons on every invocation. It does
-not change existing journals.
-
-## From measurement to prediction
-
-- **Measurement.** The observer first sees (−3, −3). It then sets the state
-  and control independently on a 7 × 7 grid, minimizing the largest remaining
-  group of competing predictions. After a singleton it checks additional
-  points until it has at least seven interventions.
-- **Sensor failures.** The instrument rotates a six-slot sequence with one
-  missing reading, two outliers (+37 and −13) and three correct readings.
-  The observer takes the median of five available readings, allowing nine
-  attempts. It abstains on insufficient data or an empty candidate set.
-  This design tests sparse gross errors. Continuous bias can defeat it.
-- **Induction.** The [inventor](src/invention.rs) collects unary subtrees
-  of size 3–6, normalizes variable names and counts lesson submissions in
-  which each occurs. After two occurrences it selects the largest estimated
-  saving, occurrence count times nodes saved per call. This heuristic
-  excludes the cost of storing the operator definition.
-- **Composition.** Primitive expressions have at most eight nodes. Learned
-  calls can wrap an input of up to four nodes once or twice, optionally
-  followed by adding or subtracting x or y. Calls cost one node. For identical
-  grid predictions the shortest candidate wins. The two observers have
-  the same compressed cost ceiling. A learned operator enlarges the search
-  space and permits greater expanded complexity.
-- **Dynamics.** The [instrument](examples/invent.rs) generates three
-  mechanism families with eight input and feedback combinations each.
-  State updates wrap to the integers −10 through 10. During a rollout the
-  observer feeds its own last prediction into the next transition under
-  the same external control as the real system. Each world starts four
-  trajectories of 32 steps each.
-
-## What this tests
-
-The target formulas are hidden from the observer, but the benchmark designer
-chose systems that admit repeated composition. The observer learns the body
-of F. Humans supplied the primitives, the calling convention, the intervention
-interface and the target family. This experiment measures transfer inside that
-design. It does not establish unrestricted operator invention or identification
-of causal structure from passive data.
-
-## Results
-
-[Reference campaign](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/runs/51766620633)
-
-The three learned operators were |1 − t²|, t³ and 1 + t². Across the 24
-target systems, the trained observers made 168 distinct within-world
-interventions in total. Obtaining 840 usable readings required 1,001
-sensor calls including 161 dropouts. These counts exclude lessons and evaluation.
-
-| Vocabulary | Worlds with a candidate consistent with the same seven measurements |
-| --- | ---: |
-| Primitive arithmetic only | 0/24 |
-| Operator learned from a different family | 0/24 |
-| Operator learned from the matching family | 24/24 |
-
-For each world the trained observer chose the interventions. The two controls
-received the identical denoised evidence for the comparison above. The fresh
-observer also ran its own search and solved zero worlds. No trained prediction
-failed on the 392 points per world outside the training grid (9,408 checks).
-All 96 controlled trajectories matched for 32 steps (3,072 state comparisons).
-These counts include correlated predictions, not independent statistical trials.
-
-CI reruns the three campaigns, the cross-process journal audit, the original
-Python oracle and benchmark, the Rust tests and Clippy on every push.
+| [v0.3 · Operator induction](docs/invention.md) | `cargo run --release --example invent` |
