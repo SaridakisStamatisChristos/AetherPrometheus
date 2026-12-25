@@ -20,7 +20,7 @@ CREATE INDEX IF NOT EXISTS status_age ON events(status,age);
 
 
 class Frontier:
-    def __init__(self,path,seed=42,policy="frontier"):
+    def __init__(self,path,seed=42,policy="economical"):
         self.db = sqlite3.connect(path)
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript(SCHEMA+SCHEMA2)

@@ -1,139 +1,135 @@
-# AetherPrometheus · v1.0
+# AetherPrometheus · v2.0
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-**Do discoveries accumulate faster than errors?**
+**What should a scientist investigate after the original questions run out?**
 
-A local scientific simulation with nine discovery strategies, five
-experimental domains and a live research record. Each generation runs
-five studies, reviews the preceding generation and passes its evidence
-and mathematical vocabulary forward.
+The v2 frontier starts from four response laws and recursively builds new
+experiments from verified discoveries. There is no list of target equations,
+last generation or fixed maximum degree. A growing archive and a queue of
+unresolved questions determine what the observer encounters next.
 
-## Start the observatory
+## Run locally
 
-Run from the repository root with stable Rust, Cargo and Python 3.10+.
-There are no external crates, Python packages, model weights or API keys.
-
-```sh
-cargo build --release --offline --locked --bin observatory
-python3 experiments/observatory.py --live --rounds 128
-```
-
-Open [the local dashboard](http://127.0.0.1:8765). Select a claim to
-inspect its engine, graph connections and any disagreement between
-prediction and measurement. Filter by status or pause the display.
-The simulation continues while the display is paused. After the last
-generation the server stays open until Ctrl+C.
-
-Run the same command again to append generations. Use `--rounds 0 --live`
-to inspect a saved run. Omit `--live` for full-speed batch execution.
-Use `--db another.sqlite --seed 97` to start another lineage. A database
-belongs to one seed and policy. Use one writer per file. Keep the SQLite
-WAL with the database while live. Stop the writer before copying it.
-
-## What is connected
-
-A [Python coordinator](experiments/observatory.py) drives a [persistent
-Rust worker](src/bin/observatory.rs). The worker keeps specialized models
-and receives sensor tables through a local process pipe. The models select
-measurements through callbacks. The coordinator handles external scoring,
-routing, the mathematical economy and SQLite.
-
-| Study | Competing discovery strategies | Review |
-| --- | --- | --- |
-| Equations | v0.1 symbolic, v0.2 revision, v0.3 operator induction | 63 input pairs |
-| Frontier | v0.1 symbolic, v0.2 revision, v0.6 range expansion | 63 counterfactual responses |
-| Dynamics | v0.4 delayed response, v0.5 skeptical replication | 63 histories |
-| Invariants | v0.7 academy with alternating research policies | Exact partition of 49 states |
-| Operators | v0.8 composition, v0.9 portable evaluator | Complete 13-level table |
-
-The v0.9 economy advances two schools every generation. They induce
-operators, optimize descriptions and trade procedures. Their dictionaries
-feed both operator strategies. The coordinator also offers up to three
-distinct response tables drawn from the 12 most recent verified equation
-and frontier studies. It samples the zero-history slice at −6 through 6
-and clips outputs to tank levels 0 through 12. An offer records availability,
-not proof that the winning formula needed it.
-
-### Institutions, review and inheritance
-
-- The coordinator creates a group on the first study of a domain. A
-  retraction founds a replication group for that domain. Its later reviews
-  sample nine outputs instead of three. These are simulated institutional
-  roles with programmed rules.
-- A separate reference calculation or generator label supplies the expected
-  outputs. A failed sample rejects the submission. A passing result is
-  provisional until the next generation checks its full scoring vector.
-  A mismatch retracts it and records the first differing index.
-- Only fully verified responses enter the cross-domain dictionary. The
-  individual historical algorithms still keep their own experimental state.
-  A retraction does not automatically undo every internal update.
-- The router tries all eligible engines, then scores their domain-specific
-  histories using an exploration bonus. Verified results earn one point,
-  rejection costs one and retraction costs two. Pending claims and
-  abstentions earn zero. The controls rotate strategies or disable transfer.
-- The graph records institutions, claims, experiments, strategy choices,
-  review outcomes, vocabulary definitions, school ancestry and transfers.
-  At restart, the coordinator restores the economic population and
-  reconstructs the worker by replaying previous requests. It stops on
-  any response discrepancy. Replay time grows with the history.
-
-### Reproduce the comparison
+From the repository root with Python 3.10+ and its standard library:
 
 ```sh
-cargo test --release --offline --locked
-cargo build --release --offline --locked --bin observatory
-python3 experiments/integrated.py
+python3 experiments/frontier.py --live --rounds 128
 ```
 
-[The harness](experiments/integrated.py) runs four paired seeds per policy.
-It stops after 32 generations, restarts and runs 96 more. For seed 7 it
-also compares every event against an uninterrupted run. All three
-policies see the same seeded tasks. Each policy submits 2,560 studies.
-Engine-specific measurement costs differ. This is a fixed study-count
-comparison. The full CI suite also runs the earlier experiments.
+Open [the observatory](http://127.0.0.1:8765). Inspect a claim for its
+equation, instrument family, parent links, sensor count and novelty status.
+The two curves separate successful verification from structural novelty.
 
-## Results · 1.0.0
+```sh
+python3 experiments/frontier.py --rounds 0
+```
 
-[Reference run](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/runs/51817738285)
+Zero means keep generating until Ctrl+C. Every completed experiment commits
+to frontier.sqlite. Restart with the same seed and policy to continue.
+The default CLI uses seed 42 and the economical policy. Use a new database
+for a separate run, for example:
 
-| Policy | Verified | Rejected | Retracted | Abstained | Provisional | Distinct verified |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Fixed rotation | 1,854 | 416 | 91 | 182 | 17 | 219 |
-| Adaptive without transfers | 2,159 | 105 | 24 | 253 | 19 | 215 |
-| Adaptive with transfers | 2,190 | 124 | 24 | 203 | 19 | 223 |
+```sh
+python3 experiments/frontier.py --seed 19 --policy random --rounds 512 --db control.sqlite
+```
 
-The adaptive policy verified 336 more submissions than rotation and
-retracted 67 fewer. Compared with adaptive routing alone, offering
-cross-domain operators added 31 verified submissions and 19 initial
-rejections. An abstention can turn into either outcome.
+Use one writer per database. Stop the process before copying a database.
+Archive size, integer arithmetic and restart costs grow with the run.
+There is no background job after the process exits.
 
-| Adaptive submissions | First 32 generations | All 128 generations |
+The v2 loop uses the v1 SQLite event graph and dashboard. Its generator,
+solver and verifier run in Python. The previous nine-engine Rust/Python
+observatory remains available as a separate reproducible benchmark through
+[the v1 instructions](docs/observatory.md). Its finite task bank does not
+supply the new frontier. The two versions use separate database files.
+
+## The research cycle
+
+1. **Generate.** Begin with x, y, x+y and xy. Draw previously verified
+   parents and construct a coupled, driven, mixed, cascaded, displaced,
+   differenced or interaction response. The degree ceiling grows as three
+   plus the bit length of the attempt number. The seven construction rules
+   are supplied by humans. The space of possible compositions is unbounded.
+2. **Choose.** The [agenda](experiments/questions.py) considers up to twelve
+   candidates. It can inspect the symbolic structure of the worlds it
+   constructs. It favors unseen structures. The economical policy then
+   rewards moves that produced new verified structures per sensor read,
+   with an exploration bonus. The frontier policy targets a historical
+   success rate near 65%. The random control samples one candidate.
+3. **Infer.** The [observer](experiments/discovery.py) receives a scalar
+   sensor and published parent equations. It does not receive the move,
+   its parameters or the target coefficients. It fits low-degree residuals
+   around parent combinations and falls back to triangular Newton
+   interpolation. Five additional checks use negative first coordinates.
+4. **Verify.** The generator executes direct response operations and
+   separately expands the reference polynomial. Every reading is checked
+   against that expansion. Exact coefficient equality certifies an identity
+   within the integer polynomial model. A failed fit remains unresolved.
+   A submitted but unequal polynomial is rejected.
+5. **Inherit.** The [coordinator](experiments/frontier.py) publishes verified
+   equations. Exact duplicates do not enlarge the parent pool. The frontier
+   policy reopens the oldest outstanding question every fifth attempt,
+   the economical policy every sixteenth. Retry interpolation capacity
+   grows with age. The random control has no retry schedule.
+
+The studies table retains target and proposed coefficients, parent IDs,
+parameters, probe traces and retry lineage. Nonpositive parent IDs −3
+through 0 denote the four seeds in the order above. The generator and
+verifier know the target. Novelty is an explicit selection objective,
+not a blind test of the scientist's ability to recognize novelty.
+
+## Experiments
+
+```sh
+python3 experiments/frontier_checks.py
+python3 experiments/frontier_campaign.py
+python3 experiments/frontier_holdout.py
+```
+
+The first campaign uses eight seeds and 512 attempts per policy per seed.
+Counts are summed across seeds after deduplication within each run. A
+structure is the set of nonconstant exponent pairs, ignoring coefficients
+and exchange of the two axes. This measures novelty relative to an archive,
+not originality in the mathematical literature.
+
+| Measure | Random | Frontier |
 | --- | ---: | ---: |
-| Verified | 538 | 2,190 |
-| Distinct verified | 193 | 223 |
-| Rejected during review | 32 | 124 |
-| Retracted after review | 13 | 24 |
+| Attempts | 4,096 | 4,096 |
+| Verified | 3,556 | 2,506 |
+| Distinct new equations | 3,178 | 2,496 |
+| New structures | 1,667 | 2,360 |
+| Unresolved attempts | 540 | 1,590 |
+| Sensor readings | 53,201 | 89,865 |
+| New structures within 6,000 reads per seed | 1,528 | 1,394 |
 
-Distinct counts deduplicate by domain and reference response vector within
-each seed, then sum across seeds. Early counts use final statuses for
-submissions in the first 32 generations. Pending final-generation claims
-are excluded from verified totals. Over the remaining 96 generations the
-adaptive policy added 30 distinct results and 11 retractions, while initial
-review caught 92 additional errors. Most later confirmations repeated
-known results. The experiment demonstrates better screening and limited
-new coverage on a finite task bank. It does not show open-ended growth.
+The frontier solved 669 reopened questions. Without inherited equations,
+replaying those same frontier tasks at the same interpolation limits found
+1,144 structures. That control uses the recorded agenda, not a separately
+evolving population. Sensor counts exclude generation, expansion and
+verification. Repeated attempts can refer to the same unresolved question.
 
-## Earlier experiments
+### Fresh-seed comparison at fixed sensor cost
 
-[Version 0.9 and the archive of previous engines](docs/civilization.md)
-| Study | Command |
-| --- | --- |
-| [v0.1 · Active discovery](docs/baseline.md) | `cargo run --release --example baseline` |
-| [v0.2 · Revision](docs/revision.md) | `cargo run --release -- lab.memory` |
-| [v0.3 · Operator induction](docs/invention.md) | `cargo run --release --example invent` |
-| [v0.4 · Autonomous campaigns](docs/autonomy.md) | `cargo run --release --example campaign` |
-| [v0.5 · Replication](docs/skeptic.md) | `cargo run --release --example skeptic` |
-| [v0.6 · Exploration](docs/explorer.md) | `cargo run --release --example explorer` |
-| [v0.7 · Inheritance](docs/academy.md) | `cargo build --release --example academy && python3 tests/academy.py` |
-| [v0.8 · Mathematical cultures](docs/genesis.md) | `cargo build --release --example genesis && python3 tests/genesis.py` |
+After the first run exposed the cost of retries, the economical policy
+was evaluated on eight different seeds. Each run counts the last complete
+prefix within 6,000 readings. The boundary-crossing study is excluded.
+
+| Policy | Counted readings | Attempts | New structures | Normalized cores |
+| --- | ---: | ---: | ---: | ---: |
+| Random | 47,971 | 3,713 | 1,510 | 1,503 |
+| Frontier | 47,893 | 2,249 | 1,376 | 1,365 |
+| Economical | 47,936 | 3,607 | 3,355 | 3,348 |
+
+The stricter core count also removes a common monomial factor from the
+nonconstant terms. The economical policy beat random on each of the
+eight seeds. It favored two moves: drive and cascade accounted for
+2,604 of its 3,355 new structures. Of the 3,607 attempts, 252 went
+unresolved. No incorrect submission passed the exact verifier.
+
+The result supports sustained generation over the tested horizon.
+It does not establish indefinite progress or the ability to discover laws
+outside this construction language. Cost-aware scheduling and reduced
+retry frequency changed together, so their individual effects remain
+unresolved. The stricter core metric was added after inspecting the
+initial comparison.
