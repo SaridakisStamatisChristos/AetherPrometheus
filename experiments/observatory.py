@@ -17,7 +17,7 @@ from universes import simulate
 DOMAINS = {"equations": [1,2,3], "frontier": [1,2,6], "dynamics": [4,5],
            "invariants": [7], "operators": [8,9]}
 NAMES = ["", "Symbolic", "Revision", "Invention", "Temporal", "Skeptic",
-         "Explorer", "Academy", "Genesis", "Economy"]
+         "Explorer", "Academy", "Genesis", "Economy", "Transfer", "Newton"]
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS config(seed, policy, version);
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, age, domain, topic, engine,
@@ -227,7 +227,16 @@ def snapshot(db):
             item["predicted"]=int(item["reply"].split("\t")[1].split()[i])
         item["engine"] = NAMES[item["engine"]]
         item["reply"] = item["reply"].split("\t")[0]
-    return dict(ages=ages,claims=claims,edges=db.execute("SELECT count(*) FROM edges").fetchone()[0],
+    version=db.execute("SELECT version FROM config").fetchone()[0]
+    if version==2:
+        for record in ages:
+            record["structures"]=0
+        for row in db.execute("SELECT id,novel FROM studies WHERE novel=1"):
+            ages[row[0]-1]["structures"]=1
+        for item in claims:
+            study=db.execute("SELECT method,level,novel,readings,proposal FROM studies WHERE id=?",(item["id"],)).fetchone()
+            item["measurement"]=dict(method=study[0],degree=study[1],novel=study[2],reads=len(json.loads(study[3])))
+    return dict(version=version,ages=ages,claims=claims,edges=db.execute("SELECT count(*) FROM edges").fetchone()[0],
                 schools=[dict(r) for r in db.execute("SELECT * FROM institutes")])
 
 

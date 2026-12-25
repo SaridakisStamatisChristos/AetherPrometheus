@@ -17,16 +17,16 @@ b{display:block;font:500 32px monospace;margin-top:8px}
 #list{max-height:350px;overflow:auto;margin-top:10px}
 #list button{display:grid;grid-template-columns:50px 1fr auto;width:100%;text-align:left;border:0;border-bottom:1px solid #243b45;border-radius:0;background:none;gap:8px;padding:14px 6px}
 #list button:hover,#list .picked{background:#1d343b}#detail{overflow-wrap:anywhere;line-height:1.6}
-p{color:#bbced5}strong{font-weight:550;color:#fff}code{color:#8de2d1}footer{margin-top:16px}
+p{color:#bbced5}strong{font-weight:550;color:#fff}code{overflow-wrap:anywhere;color:#8de2d1}footer{margin-top:16px}
 @media(max-width:720px){.grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}section,article{padding:12px}main{margin:16px auto}#plot{min-height:145px}}
 </style>
 <main>
-<header><div><small>AETHERPROMETHEUS / 1.0</small><h1>Research observatory</h1></div>
+<header><div><small id="brand">AETHERPROMETHEUS</small><h1>Research observatory</h1></div>
 <div class="row"><span id="state" class="tag">Connecting</span><button id="pause">Pause view</button></div></header>
 <div id="metrics" class="grid"></div>
-<section><div class="row"><h2>Claims by generation</h2><div id="legend">● Verified &nbsp; <span>● Retracted</span></div>
+<section><div class="row"><h2 id="heading">Claims by generation</h2><div id="legend">● Verified &nbsp; <span>● Retracted</span></div>
 <svg id="plot" viewBox="0 0 930 200" role="img" aria-label="Cumulative verified and retracted claims by generation"></svg>
-<small>Running totals include repeated findings. Review finishes one generation after submission.</small></section>
+<small id="note">Running totals include repeated findings. Review finishes one generation after submission.</small></section>
 <div class="split"><section><div class="row"><h2>Recent claims</h2><select id="filter" aria-label="Claim status"><option value="">All statuses</option></select></div><div id="list"></div></section>
 <article><h2>Evidence</h2><div id="detail"></div></article></div>
 <footer><small id="groups"></small></footer></main>
@@ -39,14 +39,21 @@ function claims(){
  const items=data.claims.filter(c=>!el('filter').value||el('filter').value===c.status);
  const c=items.find(c=>c.id===selected)||items[0];
  el('list').innerHTML=items.map(o=>'<button data-id="'+o.id+'" class="'+(o.id===c.id?'picked':'')+'"><span>#'+o.id+'</span><span>'+escapeText(o.engine)+'</span><span class="'+(o.status==='verified'?'tag':['rejected','retracted'].includes(o.status)?'bad':'')+'">'+o.status+'</span></button>').join('');
- el('detail').innerHTML=c?'<p><small>GEN '+c.age+' / '+c.status.toUpperCase()+'</small><br><strong>'+escapeText(c.topic)+'</strong></p><code>'+escapeText(c.reply)+'</code><p>'+escapeText(c.institution)+' · '+escapeText(c.engine)+'</p>'+(c.witness===null?'':'<p class="bad">Mismatch at index '+c.witness+' · '+c.predicted+' predicted, '+c.actual+' measured</p>')+'<small>GRAPH CONNECTIONS</small><p>'+c.links.map(x=>escapeText(x.join(' → '))).join('<br>')+'</p>':'<p>No matching claims in the last 200.</p>';
+ el('detail').innerHTML=c?'<p><small>GEN '+c.age+' / '+c.status.toUpperCase()+'</small><br><strong>'+escapeText(c.topic)+'</strong></p><code>'+escapeText(c.reply)+'</code><p>'+escapeText(c.institution)+' · '+escapeText(c.engine)+'</p>'+(c.measurement?'<p>'+c.measurement.reads+' probes · '+c.measurement.method+(c.measurement.novel?' · New structure':'')+'</p>':'')+(c.witness===null?'':'<p class="bad">Mismatch at index '+c.witness+' · '+c.predicted+' predicted, '+c.actual+' measured</p>')+'<small>GRAPH CONNECTIONS</small><p>'+c.links.map(x=>escapeText(x.join(' → '))).join('<br>')+'</p>':'<p>No matching claims in the last 200.</p>';
 }
 function draw(){
+ const frontier=data.version===2;
+ el('brand').textContent='AETHERPROMETHEUS / '+data.version+'.0';
+ if(frontier){
+ el('heading').textContent='Discovery and novelty';
+ el('legend').innerHTML='● Verified &nbsp; <span>● New structures</span>';
+ el('note').textContent='Cumulative counts. A new structure ignores coefficients, offsets and axis swaps.';
+ }
  const a=data.ages,total=k=>a.reduce((s,o)=>s+o[k],0),v=total('verified'),r=total('retracted');
- el('metrics').innerHTML=['Generations','Verified','Retracted','Graph edges'].map((k,i)=>'<article><small>'+k+'</small><b>'+[a.length,v,r,data.edges][i].toLocaleString()+'</b></article>').join('');
+ el('metrics').innerHTML=['Generations','Verified',frontier?'Unresolved':'Retracted','Graph edges'].map((k,i)=>'<article><small>'+k+'</small><b>'+[a.length,v,frontier?total('abstained'):r,data.edges][i].toLocaleString()+'</b></article>').join('');
  let svg='',max=Math.max(1,v,r);
  for(let i=0;i<5;i++){const y=170-38*i;svg+='<path stroke="#28414b" d="M56 '+y+'H916"/><text x="0" y="'+(y+4)+'">'+Math.round(max*i/4)+'</text>'}
- for(const [k,color] of [['verified','#73e1bd'],['retracted','#ffa789']]){
+ for(const [k,color] of [['verified','#73e1bd'],[frontier?'structures':'retracted','#ffa789']]){
  let sum=0;svg+='<polyline stroke-width="3" stroke="'+color+'" fill="none" points="56,170 '+a.map((o,i)=>(56+(i+1)*860/a.length)+','+(170-152*(sum+=o[k])/max)).join(' ')+'"/>'}
  el('plot').innerHTML=svg+'<text x="56" y="194">0</text><text x="910" text-anchor="end" y="194">Generation '+a.length+'</text>';
  el('groups').textContent=data.schools.map(s=>s.name+' · G'+s.founded).join('   /   ');claims();
