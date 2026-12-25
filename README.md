@@ -93,6 +93,18 @@ Its perfect separation at 32 readings is exploratory. The benchmark tests
 a restricted class of synthetic laws and cannot establish general scientific
 discovery. The search cost grows rapidly with the number of possible inputs.
 
+### Fresh-seed replication
+
+After fixing all three strategies, I repeated the 32-reading comparison
+on seeds 1301 through 1308. Of 128 uniform worlds, random recovered 123,
+paired recovered 127 and coverage recovered 128. All three abstained
+on all 32 defective worlds. This tests new instances of the same families.
+The observer random seed remained fixed.
+
+```sh
+python3 experiments/unknown/campaign.py --holdout
+```
+
 ## Earlier laboratories
 
 The [v2 open-ended frontier](docs/frontier.md) still generates questions

@@ -1,5 +1,5 @@
 from blind import Observer
-from universe import Universe
+from universe import Universe, rollout
 import unittest
 
 
@@ -51,6 +51,12 @@ class Checks(unittest.TestCase):
         self.learner.exchange=log
         _,trace=self.learner.study(Universe(9999,3).step)
         self.assertEqual(sent,[[17,3,16,"active"]]+[v for _,v in trace])
+
+    def test_rare_exception_survives_rollout(self):
+        world = Universe(42, 3)
+        copy = {"status": "proposed", "offsets": [world.axes[0]], "outputs": [0, 1, 2]}
+        self.assertTrue(rollout(world, copy, 4203))
+        self.assertFalse(world.audit(copy))
 
     def test_false_prediction_detected(self):
         w=Universe(20,0)

@@ -1,5 +1,6 @@
 """Reproducible blind comparison. No scoring data are sent to the learner."""
 from collections import Counter
+import argparse
 import json
 from itertools import product
 from blind import Observer
@@ -17,13 +18,15 @@ def check_terms(m):
     return len(m["identities"])
 
 
-def campaign():
+def campaign(holdout=False):
+    seeds = range(1301, 1309) if holdout else (7,42,97,251,809,2026,8128,65537)
+    budgets = (32,) if holdout else (8,32)
     learner=Observer()
     try:
-        for budget in (8,32):
+        for budget in budgets:
             for mode in ("random","active","coverage"):
                 metrics=Counter()
-                for seed in (7,42,97,251,809,2026,8128,65537):
+                for seed in seeds:
                     for i in range(20):
                         world=Universe(seed,i)
                         m,trace=learner.study(world.step,mode,budget)
@@ -46,9 +49,16 @@ def campaign():
                 print("V30",budget,mode,dict(metrics),flush=True)
                 assert metrics["attempts"]==160 and metrics["exact"]>0
                 assert metrics["inhomogeneous"]==0
+                if budget == 32:
+                    assert metrics["contradicted"] == 32
+                    assert metrics["exact"] >= 120
+                    if mode == "coverage":
+                        assert metrics["exact"] == 128
     finally:
         learner.close()
 
 
 if __name__=="__main__":
-    campaign()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--holdout", action="store_true", help="Run the fresh 32-reading comparison")
+    campaign(parser.parse_args().holdout)
