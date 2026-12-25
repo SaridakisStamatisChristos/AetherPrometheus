@@ -166,3 +166,27 @@ impl Observer<'_> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn identify_every_signature_and_match_independent_probe_counts() {
+        let lib = Library::new(7);
+        let mut histogram = [0; 6];
+        for (id, model) in lib.0.iter().enumerate() {
+            let mut observer = lib.observer();
+            let mut probes = 0;
+            while let Some(i) = observer.propose() {
+                let before = observer.remaining();
+                observer.observe(i, model.values[i]);
+                assert!(observer.remaining() < before);
+                probes += 1;
+            }
+            assert_eq!(observer.live, [id]);
+            histogram[probes] += 1;
+        }
+        assert_eq!(histogram, [0, 13, 373, 578, 129, 8]);
+    }
+}

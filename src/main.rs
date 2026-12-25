@@ -12,7 +12,10 @@ const WORLDS: [(&str, World); 6] = [
 
 fn main() {
     let lib = Library::new(7);
-    println!("AetherPrometheus | {} distinct predictions on 49 probes", lib.count());
+    println!(
+        "AetherPrometheus | {} distinct predictions on 49 probes",
+        lib.count()
+    );
     for (name, world) in WORLDS {
         let mut mind = lib.observer();
         println!("\n{name}");

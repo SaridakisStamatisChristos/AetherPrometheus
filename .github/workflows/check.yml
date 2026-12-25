@@ -8,5 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cargo test --offline --locked --release
-      - run: cargo run --offline --locked --release
+      - run: cargo run --offline --locked --release | tee discovery.trace
+      - run: python3 tests/oracle.py discovery.trace
+      - run: python3 tests/benchmark.py
       - run: cargo clippy --offline --locked --all-targets -- -D warnings

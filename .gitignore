@@ -1,2 +1,3 @@
 /target/
 *.trace
+__pycache__/
