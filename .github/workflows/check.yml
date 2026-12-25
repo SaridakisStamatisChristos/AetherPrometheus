@@ -48,4 +48,9 @@ jobs:
       - run: python3 experiments/language/epistemology.py --certify
       - run: python3 experiments/language/revision_checks.py
       - run: python3 experiments/language/paradigms.py
+      - run: python3 experiments/language/evolution_checks.py
+      - run: python3 experiments/language/ecology.py --log main.jsonl
+      - run: python3 experiments/language/lineage.py main.jsonl
+      - run: python3 experiments/language/ecology.py --holdout --log holdout.jsonl
+      - run: python3 experiments/language/lineage.py holdout.jsonl
       - run: cargo clippy --offline --locked --all-targets -- -D warnings
