@@ -3,7 +3,7 @@ use std::io;
 use std::path::PathBuf;
 
 const WORLDS: usize = 32;
-const BUDGET: usize = 128;
+const BUDGET: usize = 112;
 
 struct Random(u64);
 impl Random {
@@ -40,7 +40,7 @@ impl World {
         let response = match self.kind {
             0 => f(x),
             1 => f(f(x)),
-            _ => (x + self.offset).rem_euclid(5) + 71,
+            _ => (x + self.offset).rem_euclid(5) - 2,
         };
         let echo = if self.delay == 0 { 0 } else { self.gain * memory[self.delay-1] };
         *memory = [x, memory[0]];
@@ -92,7 +92,8 @@ fn main() -> io::Result<()> {
             assert!(result.experiments.len() <= BUDGET);
             s.probes += result.experiments.len();
             lab.advance(&result, retain);
-            for (w, outcome) in worlds.iter().zip(result.outcomes) {
+            for (i, (w, outcome)) in worlds.iter().zip(result.outcomes).enumerate() {
+                let mut validation = Random(rng.0.wrapping_add(i as u64));
                 s.outside += usize::from(w.kind == 2);
                 match outcome {
                     Outcome::Refuted => {
@@ -102,10 +103,13 @@ fn main() -> io::Result<()> {
                     Outcome::Unfinished => s.unfinished += 1,
                     Outcome::Accepted(law) => {
                         let mut state = [0; 2];
+                        let mut history = [0; 3];
                         let mut correct = true;
                         for _ in 0..64 {
-                            let x = [-10,-9,-8,-7,-6,-5,-4,4,5,6,7,8,9,10][rng.draw(14)];
-                            let prediction = lab.predict(law, [state[1], state[0], x]);
+                            let x = [-10,-9,-8,-7,-6,-5,-4,4,5,6,7,8,9,10][validation.draw(14)];
+                            history.rotate_left(1);
+                            history[2] = x;
+                            let prediction = lab.predict(law, history);
                             correct &= prediction == w.step(&mut state, x);
                         }
                         if correct && law.lag == w.delay {

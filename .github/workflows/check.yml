@@ -20,5 +20,6 @@ jobs:
           grep 'changes=6 recalls=7 ' warm.trace
       - run: python3 tests/campaign.py
       - run: cargo run --release --offline --locked --example invent
-      - run: cargo run --release --offline --locked --example campaign -- 16 42
+      - run: cargo build --release --offline --locked --example campaign
+      - run: python3 tests/autonomy.py
       - run: cargo clippy --offline --locked --all-targets -- -D warnings
