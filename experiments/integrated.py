@@ -16,6 +16,8 @@ def run(path,seed,policy,rounds):
         summary=Counter()
         for _,age,domain,topic,e,request,reply,status,truth,witness,name in rows:
             summary[status]+=1
+            if age<=32:
+                summary["initial_"+status]+=1
             if status in ("verified","retracted","rejected"):
                 prediction=list(map(int,reply.split("\t")[1].split()))
                 assert (prediction==json.loads(truth))==(status=="verified")
@@ -23,6 +25,7 @@ def run(path,seed,policy,rounds):
                     assert prediction[witness]!=json.loads(truth)[witness]
             if status=="verified":
                 summary[domain]+=1
+        summary["initial_unique"]=o.db.execute("SELECT count(*) FROM (SELECT DISTINCT domain,truth FROM events WHERE status='verified' AND age<=32)").fetchone()[0]
         summary["unique"]=o.db.execute("SELECT count(*) FROM (SELECT DISTINCT domain,truth FROM events WHERE status='verified')").fetchone()[0]
         summary["transfers"]=o.db.execute("SELECT count(*) FROM edges WHERE relation='offered'").fetchone()[0]
         summary["institutes"]=o.db.execute("SELECT count(*) FROM institutes").fetchone()[0]

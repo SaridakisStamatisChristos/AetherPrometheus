@@ -1,5 +1,7 @@
 """Smoke-test the local HTTP surface with a real campaign snapshot."""
 import json
+import shutil
+import subprocess
 from urllib.request import urlopen
 from observatory import serve
 
@@ -16,6 +18,11 @@ def check(path):
             assert snapshot["edges"]>640
             assert any(r["links"] for r in snapshot["claims"])
             assert any(r["actual"]!=r["predicted"] for r in snapshot["claims"] if r["witness"] is not None)
+        if shutil.which("google-chrome"):
+            page = subprocess.check_output(["google-chrome","--headless","--disable-gpu",
+                "--virtual-time-budget=5000","--dump-dom",root],text=True,timeout=30)
+            assert 'data-id="' in page and '<polyline' in page and 'Connected · local' in page
+            print("V10 browser rendered live data")
     finally:
         server.shutdown()
         server.server_close()
