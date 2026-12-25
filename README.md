@@ -1,112 +1,94 @@
-# AetherPrometheus · v0.2
+# AetherPrometheus · v0.3
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-**What does a machine do when its best explanation fails?**
+**Can an observer turn part of an old explanation into a mathematical tool?**
 
-In [the first experiment](docs/baseline.md), two worlds agreed at every point the
-observer could reach. It predicted x + y in both. One prediction failed on 294 of
-392 unseen inputs. In v0.2 the observer decides where to challenge its conclusion,
-retains the evidence and can use a correction in a different world.
+Two instruments follow different rules. One returns |1 − x²| + y, the other
+|1 − y²| + x. The observer can discover both with primitive arithmetic. It
+finds a repeated subtree, replaces its input with a parameter and calls
+the resulting operator F. A later system requires F(F(x − y)) + x.
+The compressed expression costs seven nodes. Expanding it directly would
+exceed the eight-node search budget.
 
-## Run the experiment
+## Reproduce the experiments
 
-Use stable Rust and Cargo. The engine is CPU-only and has no external crates.
-Python 3 is only needed for independent baseline checks.
+Stable Rust, CPU only, no external crates. Run these commands from the repository root.
 
 ```sh
-cargo test --release --offline --locked
-cargo run --release --offline --locked -- lab.memory
-cargo run --release --offline --locked -- lab.memory
+cargo run --release --locked --offline --example invent
+cargo test --release --locked --offline
 ```
 
-The first invocation with a new filename starts cold. The second reconstructs
-knowledge from disk before facing the same stream. Omit the filename for a
-fresh in-memory run. Use a separate file for each independent experiment.
-Run the original observer with `cargo run --release --example baseline`.
+| Experiment | Entry point |
+| --- | --- |
+| [v0.1 · Active discovery](docs/baseline.md) | `cargo run --release --example baseline` |
+| [v0.2 · Revision and persistent memory](docs/revision.md) | `cargo run --release -- lab.memory` |
+| [v0.3 · Operator induction](examples/invent.rs) | `cargo run --release --example invent` |
 
-## How the observer changes its mind
+The default binary retains the v0.2 journal interface. The v0.3 experiment
+learns its operator in memory from two lessons on every invocation. It does
+not change existing journals.
 
-1. **Find a base expression.** The [symbolic search](src/lib.rs) distinguishes
-   1,101 behaviors on the central square using minimax probes.
-2. **Seek a contradiction.** The [scientist](src/research.rs) compares the leading
-   explanation with 144 possible corrections that are zero on that square.
-   It chooses a point where the most competitors disagree with the leader.
-   Ties favor a smaller worst-case survivor set, then the last point in grid order.
-3. **Reconstruct.** A prediction error eliminates every inconsistent explanation.
-   The experiment continues until one remains or the pool is empty. An empty
-   pool means abstention. Inner-grid contradictions cannot be repaired by these
-   outer-grid corrections.
-4. **Expand the vocabulary.** A successful correction becomes a reusable feature.
-   Initial features have form max(0, z − threshold) raised to power 1 or 2,
-   with z drawn from x, −x, y, −y, abs(x), abs(y), thresholds 3–5 and
-   multipliers ±1 or ±2. A promoted feature can be reused with a new base and
-   a signed 32-bit integer coefficient. The agent divides the observed residual
-   by the feature value and checks exact agreement with every previous trial
-   in that episode. The feature family is human-designed.
-5. **Track changing laws.** A tracker cycles through the 225 accessible points.
-   A mismatch triggers a new investigation. It receives no world names or
-   switch notices. An observable persistent change is encountered within one
-   full sweep. Measurements must be stable during each investigation.
-6. **Remember and recognize.** Previously accepted formulas take priority among
-   candidates with the same base. Recognition requires a matching final theory.
-   A familiar feature applied in a new formula counts as transfer.
-7. **Measure knowledge.** Each episode reports distinct formulas and features,
-   recall, probe count and withheld errors. Monitoring costs are separate.
-   A larger archive alone does not establish improved prediction.
+## From measurement to prediction
 
-## Experimental protocol
+- **Measurement.** The observer first sees (−3, −3). It then sets the state
+  and control independently on a 7 × 7 grid, minimizing the largest remaining
+  group of competing predictions. After a singleton it checks additional
+  points until it has at least seven interventions.
+- **Sensor failures.** The instrument rotates a six-slot sequence with one
+  missing reading, two outliers (+37 and −13) and three correct readings.
+  The observer takes the median of five available readings, allowing nine
+  attempts. It abstains on insufficient data or an empty candidate set.
+  This design tests sparse gross errors. Continuous bias can defeat it.
+- **Induction.** The [inventor](src/invention.rs) collects unary subtrees
+  of size 3–6, normalizes variable names and counts lesson submissions in
+  which each occurs. After two occurrences it selects the largest estimated
+  saving, occurrence count times nodes saved per call. This heuristic
+  excludes the cost of storing the operator definition.
+- **Composition.** Primitive expressions have at most eight nodes. Learned
+  calls can wrap an input of up to four nodes once or twice, optionally
+  followed by adding or subtracting x or y. Calls cost one node. For identical
+  grid predictions the shortest candidate wins. The two observers have
+  the same compressed cost ceiling. A learned operator enlarges the search
+  space and permits greater expanded complexity.
+- **Dynamics.** The [instrument](examples/invent.rs) generates three
+  mechanism families with eight input and feedback combinations each.
+  State updates wrap to the integers −10 through 10. During a rollout the
+  observer feeds its own last prediction into the next transition under
+  the same external control as the real system. Each world starts four
+  trajectories of 32 steps each.
 
-The [runner](src/main.rs) keeps the instrument fixed for 225 ticks per episode.
-A discovery call can make several measurements within one tick. Only the evaluator
-uses episode boundaries. Learning is confined to the integer square [−7,7]².
-Each frozen theory is scored on the other 216 points of [−10,10]². Scores
-never go back into the agent. Repeated worlds reuse the same test coordinates.
-These are synthetic checks, not independent samples of real physics.
+## What this tests
 
-## Memory format
+The target formulas are hidden from the observer, but the benchmark designer
+chose systems that admit repeated composition. The observer learns the body
+of F. Humans supplied the primitives, the calling convention, the intervention
+interface and the target family. This experiment measures transfer inside that
+design. It does not establish unrestricted operator invention or identification
+of causal structure from passive data.
 
-A versioned plain-text journal stores discovery probes as x, y, reading triples.
-A period ends an investigation. Lines beginning with ! record changes.
-Routine successful monitor checks are omitted. Each save writes a temporary file,
-syncs it and renames it. Use one writer per journal. Loading repeats deterministic
-probe selection and verifies the reconstructed journal. This checks structural
-consistency, not authenticity. A restart restores knowledge and begins a new
-stream, without resuming the previous monitor position.
+## Results
 
-## Verification
+[Reference campaign](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/runs/51766620633)
 
-[Revision tests](tests/revision.rs) cover the cold-versus-trained transfer control,
-all 144 corrections on a fixed base, unseen coefficients, stable monitoring,
-switches, recurrence and invalid journal records. The original exhaustive Rust
-test and [independent Python oracle](tests/oracle.py) remain in CI.
+The three learned operators were |1 − t²|, t³ and 1 + t². Across the 24
+target systems, the trained observers made 168 distinct within-world
+interventions in total. Obtaining 840 usable readings required 1,001
+sensor calls including 161 dropouts. These counts exclude lessons and evaluation.
 
-## Results · v0.2.0
+| Vocabulary | Worlds with a candidate consistent with the same seven measurements |
+| --- | ---: |
+| Primitive arithmetic only | 0/24 |
+| Operator learned from a different family | 0/24 |
+| Operator learned from the matching family | 24/24 |
 
-[Reference run](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/runs/51765898133)
+For each world the trained observer chose the interventions. The two controls
+received the identical denoised evidence for the comparison above. The fresh
+observer also ran its own search and solved zero worlds. No trained prediction
+failed on the 392 points per world outside the training grid (9,408 checks).
+All 96 controlled trajectories matched for 32 steps (3,072 state comparisons).
+These counts include correlated predictions, not independent statistical trials.
 
-| Episode | Cold probes | Restart probes | Cold archive (theories, features) |
-| --- | ---: | ---: | --- |
-| Alias | 6 | 5 | 1, 1 |
-| Drift | 6 | 5 | 2, 1 |
-| Radius squared | 4 | 4 | 3, 1 |
-| Transfer | 4 | 4 | 4, 1 |
-| Asymmetric | 6 | 5 | 5, 2 |
-| Alias again | 5 | 5 | 5, 2 |
-| Radius squared again | 4 | 4 | 5, 2 |
-
-Both runs detected all six switches and had zero errors in 1,512 withheld
-predictions each. Recognition rose from 2/7 to 7/7. Discovery used 35 then
-32 probes, an 8.6% reduction. Including 1,574 monitoring checks per run,
-instrument calls fell from 1,609 to 1,606 (0.19%). Neither count includes
-evaluation or the CPU cost of replay.
-
-The first cold challenge at (7, 7) produced 18 instead of 14. After another
-refutation and a distinguishing measurement, the observer retained
-**x + y + max(0, abs(x) − 3)**. A fresh observer abstained on the transfer
-world. With the new feature, a reading of 61 at (7, 7) gave residual 12
-above xy. Dividing by the feature value 4 yielded coefficient 3.
-
-The original 392-point test now overlaps the expanded probe region. Only the
-216 points outside it remain withheld per episode. The two accuracy figures
-therefore use different evaluation sets.
+CI reruns the three campaigns, the cross-process journal audit, the original
+Python oracle and benchmark, the Rust tests and Clippy on every push.

@@ -96,6 +96,6 @@ fn main() {
         }
     }
     println!("matched evidence: cold_fit={cold_fit} unrelated_fit={unrelated_fit}");
-    assert_eq!(cold_solved, 0);
+    assert_eq!((cold_solved, cold_fit, unrelated_fit), (0, 0, 0));
     println!("transfer=24/24 cold={cold_solved}/24 holdout=9408 rollouts=3072 probes={probes} missing={missing}");
 }
