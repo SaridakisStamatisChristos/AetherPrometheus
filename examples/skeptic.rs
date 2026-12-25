@@ -8,6 +8,37 @@ struct Instrument {
 }
 
 impl Instrument {
+    // Independent closed-form instrument for replication. It does not call
+    // the primary simulator or the observer's expression evaluator.
+    fn replica(&self, [a,b,x]: History) -> i64 {
+        match self.novelty {
+            1 => x.max(-x) + b + 1,
+            2 => a + x.signum() * x.abs().min(2),
+            3 | 6 => {
+                let edge = if self.novelty == 3 { 3 } else { 5 };
+                x.pow(2) - b + 1 + x.abs().saturating_sub(edge).max(0)
+            }
+            4 => a*b + x,
+            5 => 2*a + (1-x).abs(),
+            _ => {
+                let w = &self.base;
+                let transform = |z: i64| match w.shape {
+                    0 => 1 + z.pow(2),
+                    1 => ((z-1)*(z+1)).abs(),
+                    2 => z.pow(3),
+                    3 => z*(z-1),
+                    4 => z*(z+1),
+                    _ => (z-1)*(z+1),
+                };
+                let y = if w.kind == 2 {
+                    let u = x+w.offset;
+                    u - 5*u.div_euclid(5) - 2
+                } else { (0..=w.kind).fold(x, |v, _| transform(v)) };
+                y + [0,b,a][w.delay] * w.gain
+            }
+        }
+    }
+
     fn read(&self, h: History) -> i64 {
         let [a,b,x] = h;
         match self.novelty {
@@ -54,11 +85,17 @@ fn main() {
                         base: World::generate(&mut rng),
                         novelty: if phase == "novel" { 1 + rng.draw(6) } else { 0 },
                     }).collect();
+                    // Cross-check instrumentation offline on a disjoint diagnostic
+                    // history. No answers are returned to either policy.
+                    for w in &worlds {
+                        let diagnostic = [2,-3,1];
+                        assert_eq!(w.read(diagnostic), w.replica(diagnostic));
+                    }
                     let read = |i: usize, h| worlds[i].read(h);
                     let mut budget = 112;
                     if adaptive {
                         for _ in 0..2 {
-                            if let Some(revoked) = agent.revisit(|round, i, h| past[round as usize][i].read(h)) {
+                            if let Some(revoked) = agent.revisit(|round, i, h| past[round as usize][i].replica(h)) {
                                 budget -= 1;
                                 m.calls += 1;
                                 m.revisits += 1;
@@ -72,7 +109,7 @@ fn main() {
                         agent.lab.advance(&r,true);
                         r
                     } else {
-                        let audit = agent.investigate(32,budget,adaptive,read,|i,h| worlds[i].read(h));
+                        let audit = agent.investigate(32,budget,adaptive,read,|i,h| worlds[i].replica(h));
                         m.withdrawn += audit.retractions;
                         m.demoted += audit.demotions;
                         m.extra += audit.extra_checks;

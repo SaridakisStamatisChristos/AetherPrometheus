@@ -20,3 +20,7 @@ for (mode,phase), r in rows.items():
     for key in ["gap","brier"]:
         r[key] /= max(1,r["forecasts"])
     print("SCORE",mode,phase,*(f"{k}={v:.5g}" for k,v in r.items()))
+assert rows["adaptive","early"]["extra"] > rows["adaptive","late"]["extra"]
+assert rows["adaptive","early"]["demoted"] > 0
+assert rows["adaptive","novel"]["blind"] > 0
+assert 0 < rows["boundary","novel"]["wrong"] < rows["adaptive","novel"]["wrong"]

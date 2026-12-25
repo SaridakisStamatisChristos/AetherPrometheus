@@ -8,11 +8,11 @@ impl Random {
 }
 
 pub struct World {
-    shape: usize,
+    pub shape: usize,
     pub kind: usize,
     pub delay: usize,
-    gain: i64,
-    offset: i64,
+    pub gain: i64,
+    pub offset: i64,
 }
 
 impl World {

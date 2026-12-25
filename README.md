@@ -1,85 +1,129 @@
-# AetherPrometheus · v0.4
+# AetherPrometheus · v0.5
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-**Which experiment deserves the next measurement?**
+**When should an artificial scientist doubt its own explanation?**
 
-A CPU-only Rust laboratory for studying symbolic discovery. In v0.4 the
-researcher faces 32 unlabeled instruments at once. There are only 112
-interventions to spend across the entire batch. Some instruments react to
-the current input. Others remember an earlier one. Some obey rules outside
-the observer's language.
+Prometheus is an offline, CPU-only Rust laboratory. Version 0.5 studies
+how to divide a fixed measurement budget between discovery, replication
+and reopening accepted claims.
 
-## Run locally
+## Reproduce
 
-Use stable Rust with Cargo. There are no external Rust crates. Python 3 is
-needed only for the comparison harness and independent checks.
+Use stable Rust and Cargo. The engine has no external crates. Python 3.10+
+with its standard library aggregates and checks the paired experiments.
 
 ```sh
-cargo run --release --offline --locked --example campaign -- 64 42
-cargo test --release --offline --locked
-cargo build --release --offline --locked --example campaign
-python3 tests/autonomy.py
+cargo test --release --locked --offline
+cargo build --release --locked --offline --example skeptic
+python3 tests/skeptic.py
 ```
 
-The example accepts a round count, a seed and optionally a directory. To
-continue a campaign in a second process, reuse the directory and seed.
+Run `cargo run --release --example skeptic` to see per-seed rows. The
+[column names](tests/skeptic.py) follow the seed, mode and phase. The
+default executable remains the v0.2 journal runner.
 
-```sh
-cargo run --release --example campaign -- 8 42 lab-state
-cargo run --release --example campaign -- 56 42 lab-state
-```
+## Decision procedure
 
-Each policy saves its next round and support counts by mathematical expression
-at the end of its run. A single process should own the directory. Saves are
-atomic per policy, not across the four policies. Check the printed start
-rounds match before comparing recovered runs. Without a directory every run
-starts empty. The default executable still runs the v0.2 journal experiment.
+The [observer](src/laboratory/epistemic.rs) has 112 interventions for 32
+instruments in each round. Each intervention resets the system and supplies
+three inputs. Only the final reading is visible.
 
-## Research protocol
+1. Survey the instruments. Prefer unresolved small pools involving disputed
+   expressions, then prioritize worst-case hypothesis elimination.
+2. When one explanation survives, reserve a new intervention on an unused
+   history. A separate replication callback lets the caller supply a second
+   instrument. The benchmark uses a second implementation of the same deterministic
+   simulator. There is no independent physical laboratory.
+3. Forecast the probability of passing replication from earlier successes
+   and failures for that base expression and composition flag. The estimate
+   is (passes + 1)/(trials + 2). Below 95% reserve one additional check.
+   Below 80% reserve two. Lower-confidence claims receive spare credits first.
+   These thresholds are design choices.
+4. An upper-confidence-bound bandit explores three challenges. It can cover
+   gaps in the current input, separate memory effects with impulses, or
+   maximize distance from earlier histories. A contradiction earns one
+   reward. It learns which supplied strategy to use, not new strategy code.
+5. A failed replication retracts provisional support. Adaptive policies
+   spend up to two credits per later round revisiting prior accepted claims,
+   starting with low confidence. Each archived claim is eligible once.
+   A contradiction withdraws its vote, flags the root as disputed and
+   disables composition when support falls below two. Existing descendants
+   do not undergo automatic recursive invalidation.
+6. Score each acceptance at decision time on 64 unseen steps. Retractions
+   never rewrite those scores. No scoring answers enter learning. The
+   v0.5 archive, bandit and confidence records live for one seed and mode
+   across all three phases, in memory only.
 
-1. **Generate worlds.** The [instrument generator](examples/campaign.rs)
-   uses a seeded sequence to draw the mechanism, delay and gain. Each reset
-   accepts three inputs, oldest first, and returns only the final reading.
-   Generation is separate from the [observer](src/laboratory.rs). No labels,
-   internal state or validation answers enter its callback.
-2. **Form theories.** A primitive tree search through six nodes supplies
-   unary functions f. Candidates combine f(x) or a learned f(f(x)) with
-   an optional delayed input multiplied by −2, −1, 1 or 2. Delays of one
-   and two compete with an instantaneous explanation. Equivalent central
-   signatures share one representative.
-3. **Choose a question.** Survey each instrument once. Then prioritize
-   confirming single survivors. Among other problems, choose the one with
-   the largest guaranteed fractional elimination, breaking ties by pool
-   size then index. Within an instrument choose the unused history whose
-   largest prediction class is smallest. The rotation control changes
-   the instrument schedule only.
-4. **Try to falsify.** The standard policy requires two more
-   consistent interventions after one candidate remains. Strict mode instead
-   requires all seven inputs with zero history plus two isolated memory
-   impulses at current input zero. Empty pools mean the current library cannot
-   explain those observations. A budget cutoff leaves an unfinished
-   question. Neither outcome is counted as a discovery.
-5. **Update the library.** After a batch, two accepted uses of a base
-   expression unlock its self-composition in later rounds. This happens
-   before scoring. A mistaken acceptance could therefore propagate.
-   The fresh control discards all such evidence.
-6. **Score independently.** A candidate must identify the correct delay
-   and predict every reading on a continuous 64-step sequence with input
-   magnitudes 4–10. Training inputs have magnitudes 0–3. Each mode faces
-   the same worlds and the same per-world validation sequence. Evaluation
-   calls are separate from discovery costs.
+## Campaign design
 
-## Scope
+Each policy receives eight paired seeds, 48 rounds per seed and 32 worlds
+per round. Each 16-round phase contains 4,096 episodes per policy. Early
+and late phases sample the v0.4 mechanisms on new seeds. The final phase
+switches to six new instrument rules, including clipping, interaction
+between past inputs and two laws that change beyond different thresholds.
+Learning continues during this shift. These are repeated synthetic families.
 
-World generation samples six base mechanisms, their compositions and
-five phases of a modular response outside the grammar. The generated
-episodes can repeat. The temporal state is a short delay line. The agent
-infers which past input matters within a supplied family of explanations.
-The campaign does not discover arbitrary latent state or invent its own
-scientific objectives. It autonomously chooses which uncertainty to resolve
-within that family. The v0.4 library is a separate experiment that reuses
-the primitive enumerator and promotes whole unary expressions.
+| Mode | Verification policy |
+| --- | --- |
+| Active | v0.4, two confirmations |
+| Strict | v0.4, full central response and two memory impulses |
+| Fixed | One additional input-gap challenge per provisional claim |
+| Adaptive | Learned challenge selection, extra checks and archive review |
+| Boundary | Adaptive with the first check at current input +4 or −4 |
+
+All ordinary discovery inputs lie in −3 through 3. Boundary has a wider
+experimental range at the same per-probe cost. All policies are scored on
+inputs of magnitude 5–10. This comparison separates the value of a wider
+instrument from the value of skepticism within the same range.
+
+## Results · 0.5.0
+
+[Reference campaign](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/runs/51768596461)
+· [Instruments and scoring](examples/skeptic.rs) · [Budget checks](tests/skeptic.py)
+
+Each cell lists **correct acceptances / incorrect acceptances**. Remaining
+episodes were rejected or left unresolved. Accuracy among accepted claims
+and the number accepted both matter.
+
+| Strategy | Early | Late | New mechanisms |
+| --- | ---: | ---: | ---: |
+| Active | 2,939 / 48 | 2,998 / 51 | 791 / 1,395 |
+| Strict | 949 / 0 | 1,006 / 0 | 2 / 687 |
+| Fixed | 3,585 / 43 | 3,679 / 53 | 1,349 / 1,395 |
+| Adaptive | 3,089 / 0 | 3,674 / 0 | 1,267 / 1,395 |
+| Boundary | 3,085 / 0 | 3,674 / 0 | 664 / 716 |
+
+### What changed over time
+
+Adaptive extra checks fell from 2,188 to 101 between the familiar blocks.
+The observer retracted 426 provisional claims, crossed below the support
+threshold 46 times and revisited 496 accepted claims, withdrawing one.
+An acceptance can pass the outer test sequence but fail a later interior
+check. Passing the test sequence is a limited operational definition of success.
+
+The Brier score for forecasting **replication success** fell from 0.03642
+to 0.00353. The corresponding ten-bin absolute calibration gap fell from
+0.10069 to 0.03094. Bin gaps are computed within seed and phase, then
+weighted by the number of forecasts. Confidence estimates predict the
+local replication event, not correctness beyond the probe range.
+
+### Why the new mechanisms matter
+
+Two instruments respond as x² + 1 − b plus max(0, |x| − k), where b
+is the previous input and k is 3 or 5. For |x| ≤ 3 no experiment can
+distinguish them from the simpler law. Both passed local replication.
+The adaptive observer's replication Brier score was still only 0.00809
+while it made 1,395 incorrect extrapolations. Testing at magnitude 4
+exposed the first threshold but missed the second. The wider probe also
+reduced the number of correct discoveries. No single policy dominated.
+
+The wider policy was motivated by a separate pilot on different seeds.
+The final comparison used fresh seeds and included the second threshold.
+The current replication channel uses a separately coded closed-form
+instrument with the same underlying world parameters. Diagnostic readings
+for simulator agreement are excluded from research budgets and never shown
+to the observer.
 
 ## Earlier experiments
 
@@ -88,46 +132,4 @@ the primitive enumerator and promotes whole unary expressions.
 | [v0.1 · Active discovery](docs/baseline.md) | `cargo run --release --example baseline` |
 | [v0.2 · Revision and persistent memory](docs/revision.md) | `cargo run --release -- lab.memory` |
 | [v0.3 · Operator induction](docs/invention.md) | `cargo run --release --example invent` |
-
-## Results · 0.4.0
-
-[Reference run](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/runs/51767457986)
-· [Reproduction and restart checks](tests/autonomy.py)
-
-Eight seeds × 64 rounds × 32 instruments gave 16,384 paired episodes per
-policy. The cap was 57,344 interventions per policy. The fresh control often
-exhausted its hypotheses early. One intervention costs three input steps.
-
-| Policy | Spent | Solved | False acceptances | Refuted | Unfinished |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Active with memory | 57,212 | 11,868 | 169 | 1,473 | 2,874 |
-| Active without memory | 50,178 | 8,171 | 187 | 7,969 | 57 |
-| Rotation with memory | 57,202 | 8,280 | 2 | 1,519 | 6,583 |
-| Strict with memory | 57,344 | 3,898 | 0 | 2,882 | 9,604 |
-
-The active observer solved 72.44% of episodes, including 5,143 composed
-systems and 7,363 systems with delayed effects. The groups overlap. It
-solved 20.74 episodes per 100 interventions against 16.28 without memory.
-It rejected 1,348 of 1,663 modular worlds. Other rejections can include
-compositions the current vocabulary cannot express yet.
-
-Strict mode was added after examining the provisional policy's failures and
-retested on the same seeds. Its zero observed false acceptances came at a
-cost of 7,970 fewer solutions. It left most episodes unfinished. This is
-an exploratory comparison, not a guarantee of reliability on other worlds.
-
-### Solved episodes by seed
-
-| Seed | Active | Fresh | Rotation | Strict |
-| --- | ---: | ---: | ---: | ---: |
-| 7 | 1496 | 960 | 1083 | 510 |
-| 42 | 1483 | 1074 | 989 | 467 |
-| 97 | 1496 | 1055 | 1051 | 487 |
-| 251 | 1486 | 1012 | 1035 | 476 |
-| 809 | 1490 | 970 | 1073 | 513 |
-| 2026 | 1474 | 1048 | 1017 | 493 |
-| 8128 | 1478 | 1017 | 1039 | 459 |
-| 65537 | 1465 | 1035 | 993 | 493 |
-
-Every run restarted from disk after eight rounds. For seed 7 the harness
-also checked that all aggregate counts matched an uninterrupted run.
+| [v0.4 · Autonomous campaigns](docs/autonomy.md) | `cargo run --release --example campaign` |

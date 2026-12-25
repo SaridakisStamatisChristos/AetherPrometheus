@@ -39,3 +39,17 @@ fn no_unpaid_measurements_even_at_tiny_budgets() {
         assert!(calls.get() <= budget);
     }
 }
+
+#[test]
+fn confidence_adjusts_verification_cost() {
+    let mut a = Scientist::default();
+    let first = a.investigate(1, 16, true, signal, signal);
+    assert_eq!(first.confidence, [Some(0.5)]);
+    assert_eq!(first.extra_checks, 2);
+    for _ in 0..24 {
+        a.investigate(1, 16, true, signal, signal);
+    }
+    let late = a.investigate(1, 16, true, signal, signal);
+    assert!(late.confidence[0].unwrap() > 0.95);
+    assert_eq!(late.replications, 1);
+}
