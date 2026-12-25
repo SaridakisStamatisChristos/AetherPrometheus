@@ -74,7 +74,7 @@ fn main() {
                 } else { println!("?"); }
             }
             8 | 9 => {
-                let actions: Vec<genesis::Effect> = v[13..].chunks_exact(13)
+                let actions: Vec<genesis::Effect> = v[13..].as_chunks::<13>().0.iter()
                     .map(|w|std::array::from_fn(|i|w[i] as usize)).collect();
                 let mut c = genesis::Culture::new("K",&actions);
                 let mut rng = seed;
