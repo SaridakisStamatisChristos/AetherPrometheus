@@ -27,9 +27,12 @@ impl Record {
 #[derive(Default)]
 pub struct Scientist {
     pub lab: Laboratory,
+    pub boundary_probe: bool,
     records: BTreeMap<(usize, bool), Record>,
     arms: [Record; 3],
     doubts: BTreeMap<usize, usize>,
+    archive: BTreeMap<(u64, usize), (Law, Vec<History>)>,
+    audited: std::collections::BTreeSet<(u64, usize)>,
 }
 
 pub struct Review {
@@ -39,7 +42,7 @@ pub struct Review {
     pub retractions: usize,
     pub extra_checks: usize,
     pub demotions: usize,
-    pub choices: [usize; 3],
+    pub choices: [usize; 4],
 }
 
 impl Scientist {
@@ -61,6 +64,25 @@ impl Scientist {
         demoted
     }
 
+    /// Reopen an earlier acceptance once. The caller must charge this read
+    /// and supply the original instrument, identified by (round, slot).
+    pub fn revisit(&mut self, mut measure: impl FnMut(u64, usize, History) -> i64) -> Option<bool> {
+        let (&key, (law, used)) = self.archive.iter()
+            .filter(|(k, _)| !self.audited.contains(*k))
+            .min_by(|(_, (a, _)), (_, (b, _))| self.confidence(*a).total_cmp(&self.confidence(*b)))?;
+        let law = *law;
+        let h = challenge(self.strategy(), used);
+        let failed = measure(key.0, key.1, h) != self.lab.predict(law, h);
+        self.audited.insert(key);
+        if failed {
+            self.archive.remove(&key);
+            self.withdraw(law);
+        }
+        Some(failed)
+    }
+
+    pub fn accepted(&self) -> usize { self.archive.len() }
+
     /// The caller provides a primary and an independently reset replication channel.
     /// Both draw from the same hard intervention budget. Evaluation is external.
     pub fn investigate(&mut self, count: usize, budget: usize, adaptive: bool,
@@ -75,7 +97,7 @@ impl Scientist {
         let mut review = Review {
             result: ResultSet { outcomes: vec![Outcome::Unfinished; count], experiments: Vec::new() },
             confidence: vec![None; count], replications: 0, retractions: 0,
-            extra_checks: 0, demotions: 0, choices: [0; 3],
+            extra_checks: 0, demotions: 0, choices: [0; 4],
         };
         let mut pending = Vec::new();
         let mut reserved = 0;
@@ -118,18 +140,20 @@ impl Scientist {
             let extra = if adaptive && prior < 0.95 { spare.min(if prior < 0.8 { 2 } else { 1 }) } else { 0 };
             for check in 0..=extra {
                 let arm = if adaptive { self.strategy() } else { 0 };
-                let h = challenge(arm, &used);
+                let h = if check == 0 && self.boundary_probe {
+                    [2,-1,if (i + self.lab.round() as usize) & 1 == 0 { 4 } else { -4 }]
+                } else { challenge(arm, &used) };
                 used.push(h);
                 let actual = replicate(i, h);
                 review.result.experiments.push((i, h, actual));
                 review.replications += 1;
-                review.choices[arm] += 1;
+                review.choices[if self.boundary_probe && check == 0 { 3 } else { arm }] += 1;
                 if check > 0 {
                     spare -= 1;
                     review.extra_checks += 1;
                 }
                 failed = actual != self.lab.predict(law, h);
-                self.arms[arm].observe(failed);
+                if !self.boundary_probe || check != 0 { self.arms[arm].observe(failed); }
                 if failed { break; }
             }
             self.records.entry((law.root, law.composed)).or_default().observe(failed);
@@ -140,6 +164,7 @@ impl Scientist {
                 review.result.outcomes[i] = Outcome::Refuted;
             } else {
                 review.result.outcomes[i] = Outcome::Accepted(law);
+                self.archive.insert((self.lab.round, i), (law, used));
 
             }
         }

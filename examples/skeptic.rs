@@ -16,6 +16,7 @@ impl Instrument {
             2 => x.clamp(-2,2) + a,
             3 => x*x + 1 + (x.abs()-3).max(0) - b,
             4 => x + a*b,
+            6 => x*x + 1 + (x.abs()-5).max(0) - b,
             _ => (x-1).abs() + 2*a,
         }
     }
@@ -29,33 +30,49 @@ struct Metrics {
     withdrawn: usize,
     demoted: usize,
     extra: usize,
-    choices: [usize; 3],
+    choices: [usize; 4],
     brier: f64,
     forecasts: usize,
     bins: [(usize, f64, usize); 10],
     blind: usize,
+    revisits: usize,
+    revoked: usize,
 }
 
 fn main() {
-    for seed in [11_u64, 59, 167, 443, 941, 3343, 7853, 17239] {
-        for mode in ["active", "strict", "fixed", "adaptive"] {
+    for seed in [17_u64, 79, 181, 479, 983, 3511, 7993, 17431] {
+        for mode in ["active", "strict", "fixed", "adaptive", "boundary"] {
             let mut agent = Scientist::default();
+            agent.boundary_probe = mode == "boundary";
+            let adaptive = matches!(mode, "adaptive" | "boundary");
+            let mut past: Vec<Vec<Instrument>> = Vec::new();
             for phase in ["early", "late", "novel"] {
                 let mut m = Metrics::default();
                 for _ in 0..16 {
                     let mut rng = Random(seed ^ agent.lab.round().wrapping_mul(0x9e3779b97f4a7c15));
                     let worlds: Vec<_> = (0..32).map(|_| Instrument {
                         base: World::generate(&mut rng),
-                        novelty: if phase == "novel" { 1 + rng.draw(5) } else { 0 },
+                        novelty: if phase == "novel" { 1 + rng.draw(6) } else { 0 },
                     }).collect();
                     let read = |i: usize, h| worlds[i].read(h);
+                    let mut budget = 112;
+                    if adaptive {
+                        for _ in 0..2 {
+                            if let Some(revoked) = agent.revisit(|round, i, h| past[round as usize][i].read(h)) {
+                                budget -= 1;
+                                m.calls += 1;
+                                m.revisits += 1;
+                                m.revoked += usize::from(revoked);
+                            }
+                        }
+                    }
                     let result = if mode == "active" || mode == "strict" {
                         let policy = if mode == "active" { Policy::Active } else { Policy::Strict };
                         let r = agent.lab.run(32,112,policy,read);
                         agent.lab.advance(&r,true);
                         r
                     } else {
-                        let audit = agent.investigate(32,112,mode == "adaptive",read,read);
+                        let audit = agent.investigate(32,budget,adaptive,read,|i,h| worlds[i].read(h));
                         m.withdrawn += audit.retractions;
                         m.demoted += audit.demotions;
                         m.extra += audit.extra_checks;
@@ -73,7 +90,7 @@ fn main() {
                         }
                         audit.result
                     };
-                    assert!(result.experiments.len() <= 112);
+                    assert!(result.experiments.len() <= budget);
                     m.calls += result.experiments.len();
                     for (i, outcome) in result.outcomes.into_iter().enumerate() {
                         let Outcome::Accepted(law) = outcome else { continue; };
@@ -83,19 +100,20 @@ fn main() {
                         let mut correct = w.novelty != 0 || w.base.delay == law.lag;
                         for _ in 0..64 {
                             h.rotate_left(1);
-                            h[2] = [-10,-9,-8,-7,-6,-5,-4,4,5,6,7,8,9,10][valid.draw(14)];
+                            h[2] = [-10,-9,-8,-7,-6,-5,5,6,7,8,9,10][valid.draw(12)];
                             correct &= agent.lab.predict(law,h) == w.read(h);
                         }
                         if correct { m.solved += 1; } else {
                             m.wrong += 1;
-                            m.blind += usize::from(w.novelty == 3);
+                            m.blind += usize::from(matches!(w.novelty, 3 | 6));
                         }
                     }
+                    past.push(worlds);
                 }
                 let gap: f64 = m.bins.iter().map(|(_, sum, hits)| (sum - *hits as f64).abs()).sum();
-                println!("{seed} {mode} {phase} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+                println!("{seed} {mode} {phase} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
                     m.solved,m.wrong,m.calls,m.withdrawn,m.demoted,m.extra,m.choices[0],m.choices[1],
-                    m.choices[2],m.forecasts,m.brier,gap,m.blind);
+                    m.choices[2],m.forecasts,m.brier,gap,m.blind,m.revisits,m.revoked,m.choices[3]);
             }
         }
     }
