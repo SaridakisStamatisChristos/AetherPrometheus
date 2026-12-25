@@ -101,17 +101,35 @@ impl Scientist {
         }
         let mut pool = vec![Theory { base, term: None }];
         for f in features {
-            if self.vocabulary.contains(&f) {
-                for scale in [3, -3, 4, -4] {
-                    pool.push(Theory { base, term: Some((f, scale)) });
-                }
-            }
             for scale in [1, -1, 2, -2] {
                 pool.push(Theory { base, term: Some((f, scale)) });
             }
         }
+        for &t in &self.archive {
+            if t.base == base && !pool.contains(&t) {
+                pool.push(t);
+            }
+        }
         pool.sort_by_key(|t| !self.archive.contains(t));
         pool
+    }
+
+    // A promoted feature is a basis function with a free integer coefficient.
+    // Once a probe activates it, the residual fixes that coefficient uniquely.
+    fn fit_memory(&self, base: usize, trials: &[Trial], pool: &mut Vec<Theory>) {
+        let last = trials.last().unwrap();
+        let delta = i128::from(last.observed) - i128::from(self.lib.evaluate(base, last.point));
+        for &f in &self.vocabulary {
+            let v = i128::from(f.value(last.point));
+            if v == 0 || delta == 0 || delta % v != 0 {
+                continue;
+            }
+            let Ok(scale) = i32::try_from(delta / v) else { continue; };
+            let t = Theory { base, term: Some((f, i64::from(scale))) };
+            if !pool.contains(&t) && trials.iter().all(|r| self.predict(t, r.point) == r.observed) {
+                pool.push(t);
+            }
+        }
     }
 
     // Prefer a probe that could disprove the current explanation in as many
@@ -146,7 +164,9 @@ impl Scientist {
             let expected = Some(self.predict(pool[0], p));
             let observed = measure(p);
             trials.push(Trial { point: p, observed, expected });
+            let base = pool[0].base;
             pool.retain(|&t| self.predict(t, p) == observed);
+            self.fit_memory(base, &trials, &mut pool);
         }
         let theory = pool.first().copied();
         let mut recognized = false;
