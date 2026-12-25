@@ -1,128 +1,94 @@
-# AetherPrometheus · v0.9
+# AetherPrometheus · v1.0
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-**Does learning what to keep make a scientist better at prediction?**
+**Do discoveries accumulate faster than errors?**
 
-Two simulated schools build small mathematical dictionaries. They can
-learn procedures, revise their selection rules and trade with each other.
-The benchmark measures both compression and exact prediction because
-success on one task need not transfer to the other.
+A local scientific simulation with nine discovery strategies, five
+experimental domains and a live research record. Each generation runs
+five studies, reviews the preceding generation and passes its evidence
+and mathematical vocabulary forward.
 
-## Run or resume
+## Start the observatory
 
-Use stable Rust and Python 3.10+ with its standard library. The project is
-CPU-only and offline. No external Python packages or crates are required.
+Run from the repository root with stable Rust, Cargo and Python 3.10+.
+There are no external crates, Python packages, model weights or API keys.
 
 ```sh
-cargo build --release --locked --offline --example civilization
-python3 experiments/checks.py
-python3 experiments/run.py results
-python3 experiments/continue_run.py results/market-1.json next.json --rounds 64
+cargo build --release --offline --locked --bin observatory
+python3 experiments/observatory.py --live --rounds 128
 ```
 
-Choose a new results directory. It contains scores.csv and JSON snapshots
-for every policy, seed and measurement age. Without a directory argument
-the harness uses temporary storage. Resuming a snapshot continues learning
-without rerunning the benchmark. The default Rust executable retains the
-v0.2 journal interface.
+Open [the local dashboard](http://127.0.0.1:8765). Select a claim to
+inspect its engine, graph connections and any disagreement between
+prediction and measurement. Filter by status or pause the display.
+The simulation continues while the display is paused. After the last
+generation the server stays open until Ctrl+C.
 
-## Design
+Run the same command again to append generations. Use `--rounds 0 --live`
+to inspect a saved run. Omit `--live` for full-speed batch execution.
+Use `--db another.sqlite --seed 97` to start another lineage. A database
+belongs to one seed and policy. Use one writer per file. Keep the SQLite
+WAL with the database while live. Stop the writer before copying it.
 
-1. **Numerical primitives.** From two 13-entry tables, the schools infer
-   short rules of the form floor((a x + b) / d), clipped to tank capacity.
-   The search varies integer coefficients and selects the cheapest exact
-   fit. One school starts with A, the other with B. Both also know five
-   basic tank operations. The rule family and arithmetic semantics are
-   supplied. The rules and their compositions execute on different domains.
-2. **Abstraction.** Each round supplies ten five-action lessons per school.
-   Recurrent subsequences compete for dictionary positions. Dynamic
-   programming computes the minimum number of calls needed to describe
-   a procedure. The maximum dictionary size is 16 including the six
-   original instruments.
-3. **Evolving fitness.** Five one-weight mutations compete with the incumbent.
-   The weights score effect distance, compression gain, number of distinct
-   outputs and description length. The winner's proposed operator saves
-   the most calls on a second ten-lesson batch. This outer objective is
-   fixed. The weights governing candidate selection evolve.
-4. **Stagnation.** Exploratory sampling starts at 8% and increases by
-   17 percentage points per consecutive zero-gain round, capped at 85%.
-   Four such rounds with a full library cause random macro eviction.
-   Other evictions favor retaining frequently used macros.
-5. **Economy.** The market condition adds two-credit grants to the school
-   that best compresses the joint batch, with ties going to the first
-   school. Each school can spend two credits for a missing procedure.
-   The seller retains the source. Initial balances are 20 per school.
-   The harness checks the total after every checkpoint.
-6. **Adversary.** A separate [generator](experiments/universes.py) produces
-   48 ordinary procedures and 24 variants that alter one input response.
-   It never reads the learned dictionaries. The same ordinary procedures
-   are evaluated at capacities 12 and 20 (13 and 21 states). The separate
-   simulator checks every exported operator at both capacities.
-7. **Prediction.** The [Rust evaluator](examples/civilization.rs) tests
-   individual operators and ordered pairs. Each question minimizes the
-   worst remaining class, preferring uncovered inputs on ties. Even a
-   singleton is challenged until five readings have been taken. Empty or
-   ambiguous pools abstain. A hit requires equality at every state.
+## What is connected
 
-## Controls
+A [Python coordinator](experiments/observatory.py) drives a [persistent
+Rust worker](src/bin/observatory.rs). The worker keeps specialized models
+and receives sensor tables through a local process pipe. The models select
+measurements through callbacks. The coordinator handles external scoring,
+routing, the mathematical economy and SQLite.
 
-[The campaign](experiments/run.py) starts 12 paired seeds per policy.
-Each population has two schools. The four checkpoints are generations 0,
-8, 32 and 64. Random and novelty use the same candidate source and storage
-limit as evolved fitness. Novelty maximizes minimum Hamming distance from
-the current library. This differs from v0.8's one-step expansion score.
-The market condition combines grants and trade, so their separate effects
-cannot be identified here.
+| Study | Competing discovery strategies | Review |
+| --- | --- | --- |
+| Equations | v0.1 symbolic, v0.2 revision, v0.3 operator induction | 63 input pairs |
+| Frontier | v0.1 symbolic, v0.2 revision, v0.6 range expansion | 63 counterfactual responses |
+| Dynamics | v0.4 delayed response, v0.5 skeptical replication | 63 histories |
+| Invariants | v0.7 academy with alternating research policies | Exact partition of 49 states |
+| Operators | v0.8 composition, v0.9 portable evaluator | Complete 13-level table |
 
-The learning layer is [standard-library Python](experiments/civilization.py).
-The Rust evaluator receives frozen tables. The ordinary programs use even
-lengths absent from the lesson generator, although effects can coincide.
-Repeated evaluations share procedures. They are not independent samples
-of new physical systems.
+The v0.9 economy advances two schools every generation. They induce
+operators, optimize descriptions and trade procedures. Their dictionaries
+feed both operator strategies. The coordinator also offers up to three
+distinct response tables drawn from the 12 most recent verified equation
+and frontier studies. It samples the zero-history slice at −6 through 6
+and clips outputs to tank levels 0 through 12. An offer records availability,
+not proof that the winning formula needed it.
 
-## Results · generation 64
+### Institutions, review and inheritance
 
-[Reference run](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/runs/51804782153)
-covered 55,296 predictions including abstentions across all four ages.
+- The coordinator creates a group on the first study of a domain. A
+  retraction founds a replication group for that domain. Its later reviews
+  sample nine outputs instead of three. These are simulated institutional
+  roles with programmed rules.
+- A separate reference calculation or generator label supplies the expected
+  outputs. A failed sample rejects the submission. A passing result is
+  provisional until the next generation checks its full scoring vector.
+  A mismatch retracts it and records the first differing index.
+- Only fully verified responses enter the cross-domain dictionary. The
+  individual historical algorithms still keep their own experimental state.
+  A retraction does not automatically undo every internal update.
+- The router tries all eligible engines, then scores their domain-specific
+  histories using an exploration bonus. Verified results earn one point,
+  rejection costs one and retraction costs two. Pending claims and
+  abstentions earn zero. The controls rotate strategies or disable transfer.
+- The graph records institutions, claims, experiments, strategy choices,
+  review outcomes, vocabulary definitions, school ancestry and transfers.
+  At restart, the coordinator restores the economic population and
+  reconstructs the worker by replaying previous requests. It stops on
+  any response discrepancy. Replay time grows with the history.
 
-| Policy | Description calls ↓ | Exact ordinary | Wrong ordinary | Abstained ordinary | Wrong adversarial |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Random | 877 | 143 | 218 | 1,943 | 159 |
-| Novelty | 925 | 156 | 189 | 1,959 | 137 |
-| Evolved | 738 | 145 | 164 | 1,995 | 148 |
-| Market | 750 | 194 | 171 | 1,939 | 169 |
+### Reproduce the comparison
 
-Each row covers 2,304 ordinary evaluations and 1,152 adversarial ones.
-No policy recovered a complete adversarial response table. All remaining
-adversarial cases were abstentions. Description calls count the encoding
-of 240 procedures sampled from the lesson distribution. They exclude the
-cost of storing the dictionary. The initial count was 1,200.
+```sh
+cargo test --release --offline --locked
+cargo build --release --offline --locked --bin observatory
+python3 experiments/integrated.py
+```
 
-| Generation | Evolved calls | Evolved exact | Market calls | Market exact |
-| --- | ---: | ---: | ---: | ---: |
-| 0 | 1,200 | 96 | 1,200 | 96 |
-| 8 | 878 | 144 | 899 | 160 |
-| 32 | 756 | 152 | 777 | 183 |
-| 64 | 738 | 145 | 750 | 194 |
-
-The evolved schools changed weights 347 times and used 38.5% fewer
-description calls than at initialization. Their exact recovery count
-fell between generations 32 and 64 despite better compression. The market
-schools exchanged 1,486 licenses and scored 97 exact matches at each tank
-size, with 125 errors on the smaller domain and 46 on the larger one.
-They also made the most adversarial errors. This run supports a distinction
-between compression, prediction and robustness.
-
-## Earlier experiments
-
-| Study | Command |
-| --- | --- |
-| [v0.1 · Active discovery](docs/baseline.md) | `cargo run --release --example baseline` |
-| [v0.2 · Revision](docs/revision.md) | `cargo run --release -- lab.memory` |
-| [v0.3 · Operator induction](docs/invention.md) | `cargo run --release --example invent` |
-| [v0.4 · Autonomous campaigns](docs/autonomy.md) | `cargo run --release --example campaign` |
-| [v0.5 · Replication](docs/skeptic.md) | `cargo run --release --example skeptic` |
-| [v0.6 · Exploration](docs/explorer.md) | `cargo run --release --example explorer` |
-| [v0.7 · Inheritance](docs/academy.md) | `cargo build --release --example academy && python3 tests/academy.py` |
-| [v0.8 · Mathematical cultures](docs/genesis.md) | `cargo build --release --example genesis && python3 tests/genesis.py` |
+[The harness](experiments/integrated.py) runs four paired seeds per policy.
+It stops after 32 generations, restarts and runs 96 more. For seed 7 it
+also compares every event against an uninterrupted run. All three
+policies see the same seeded tasks. Each policy submits 2,560 studies.
+Engine-specific measurement costs differ. This is a fixed study-count
+comparison. The full CI suite also runs the earlier experiments.

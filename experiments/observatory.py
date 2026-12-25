@@ -151,6 +151,12 @@ class Observatory:
                 if bad is not None:
                     db.execute("INSERT OR IGNORE INTO institutes VALUES(?,?,?)",
                                ("Replication "+domain,domain,age))
+            for index,culture in enumerate(self.pop.schools):
+                cohort = f"school:{index}:{age}"
+                genealogy = [(cohort,"defines","operator:"+word) for word in culture.library]
+                if age>1:
+                    genealogy.append((cohort,"inherits",f"school:{index}:{age-1}"))
+                db.executemany("INSERT INTO edges VALUES(?,?,?)",genealogy)
             for domain in DOMAINS:
                 e = self.choose(domain)
                 active = db.execute("SELECT name FROM institutes WHERE domain=?",(domain,)).fetchall()
@@ -190,6 +196,8 @@ class Observatory:
                     VALUES(?,?,?,?,?,?,?,?,?,?)""",(age,domain,topic,e,request,reply,status,json.dumps(truth),witness,name)).lastrowid
                 claim = f"claim:{i}"
                 edges = [(name,"sponsors",claim),(claim,"uses",NAMES[e]),(claim,"studies",domain+":"+topic)]
+                if domain=="operators":
+                    edges.append((claim,"dictionary",f"school:{age%2}:{age}"))
                 if status!="abstained":
                     edges.append((active[-1][0] if len(active)>1 else "peer panel",status,claim))
                 if age>1: edges.append((claim,"succeeds",f"claim:{i-len(DOMAINS)}"))
@@ -206,7 +214,7 @@ def snapshot(db):
     claims = [dict(row) for row in db.execute("""SELECT id,age,domain,topic,engine,status,witness,
         institution,reply,truth FROM events ORDER BY id DESC LIMIT 200""")]
     links=defaultdict(list)
-    for edge in db.execute("SELECT * FROM edges ORDER BY rowid DESC LIMIT 2000"):
+    for edge in db.execute("SELECT * FROM edges ORDER BY rowid DESC LIMIT 4500"):
         for node in (edge[0],edge[2]):
             if node.startswith("claim:"):
                 links[node].append(list(edge))
