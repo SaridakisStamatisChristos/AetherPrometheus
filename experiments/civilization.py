@@ -12,8 +12,8 @@ LIMIT = 16
 
 def induce():
     """Choose one exact arithmetic description per observed table by expression cost."""
-    tables = [tuple((3*x+1)//4 for x in range(13)),
-              tuple(min(12,(5*x+2)//3) for x in range(13))]
+    tables = [(0,1,1,2,3,4,4,5,6,7,7,8,9),
+              (0,2,4,5,7,9,10,12,12,12,12,12,12)]
     found = {}
     for symbol, target in zip("AB", tables):
         candidates = []
@@ -169,12 +169,16 @@ class Population:
     @classmethod
     def load(cls,path):
         raw = json.loads(Path(path).read_text())
-        if raw["version"]!=9 or len(raw["schools"])!=2:
+        if (raw["version"]!=9 or len(raw["schools"])!=2 or raw["age"]<0
+                or raw["mode"] not in ("market","evolve","random","novelty")):
             raise ValueError("invalid population")
         p = cls(raw["seed"],raw["mode"])
         p.age = raw["age"]
         p.schools = [School(**s) for s in raw["schools"]]
-        for s in p.schools:
+        for index,s in enumerate(p.schools):
+            if (s.library[:6]!=list(BASE+"AB"[index]) or len(s.weights)!=4 or s.balance<0
+                    or any(type(w)!=int or abs(w)>5 for w in s.weights)):
+                raise ValueError("invalid school")
             if not 6<=len(s.library)<=LIMIT or any(not w or len(w)>5 or set(w)-set(BASE+"AB") for w in s.library):
                 raise ValueError("invalid library")
         return p

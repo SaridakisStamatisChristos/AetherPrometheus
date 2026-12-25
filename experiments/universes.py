@@ -15,11 +15,14 @@ def simulate(program, n):
 def suite(n):
     rng = Random(8809)
     targets = {}
+    paired = set()
     while len(targets)<48:
         # Even-length procedures are absent from the five-letter lesson corpus.
         program = "".join(rng.choices("udrhxAB",k=rng.choice([4,6,8])))
         v = simulate(program,n)
-        if len(set(v))>1:
+        twin = simulate(program,34-n)
+        if len(set(v))>1 and len(set(twin))>1 and v not in targets and twin not in paired:
+            paired.add(twin)
             targets[v] = "ordinary"
     # Adversary preserves all but one unannounced response, making five
     # queries insufficient for a general guarantee of identification.

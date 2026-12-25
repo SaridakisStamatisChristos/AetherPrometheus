@@ -4,6 +4,7 @@ from pathlib import Path
 from subprocess import check_output
 from tempfile import TemporaryDirectory
 import sys
+import csv
 from civilization import Population, cost, effect, lessons, Random
 from universes import suite, simulate
 
@@ -27,6 +28,7 @@ def run(folder):
                 while p.age<age:
                     p.advance()
                 p.save(file)
+                p.save(folder/f"{mode}-{seed}-g{age}.json")
                 p = Population.load(file)
                 if mode=="market":
                     assert sum(s.balance for s in p.schools)==40+2*age
@@ -46,6 +48,12 @@ def run(folder):
     for (mode,age,n,kind,v),prediction in zip(labels,output.splitlines(),strict=True):
         status = "unknown" if prediction=="?" else "hit" if prediction==line(v) else "wrong"
         stats[mode,age][f"{n}.{kind}.{status}"]+=1
+    with (folder/"scores.csv").open("x",newline="") as stream:
+        writer = csv.writer(stream)
+        keys = sorted(set().union(*stats.values()))
+        writer.writerow(["policy","generation",*keys])
+        for (mode,age),r in stats.items():
+            writer.writerow([mode,age,*(r[k] for k in keys)])
     for (mode,age),r in stats.items():
         print("V09",mode,age,*(r[k] for k in ("tokens","changes","trades","restarts","explorations")),
               *(f"{n}{kind[0]}={r[f'{n}.{kind}.hit']}/{r[f'{n}.{kind}.wrong']}/{r[f'{n}.{kind}.unknown']}"
