@@ -72,3 +72,12 @@ jobs:
       - run: python3 experiments/runtime_checks.py --full
       - run: python3 experiments/runtime_campaign.py --portable
       - run: python3 experiments/runtime_campaign.py
+  emergence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/emergence_checks.py
+      - run: python3 experiments/emergence_campaign.py --log main.jsonl
+      - run: python3 experiments/emergence_audit.py main.jsonl
+      - run: python3 experiments/emergence_campaign.py --holdout --log holdout.jsonl
+      - run: python3 experiments/emergence_audit.py holdout.jsonl

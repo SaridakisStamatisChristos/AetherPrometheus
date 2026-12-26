@@ -7,6 +7,7 @@ import random
 import sqlite3
 import sys
 
+from emergence import advance, founders, CAPACITY, OPS
 from observatory import Observatory
 from frontier import Frontier, SCHEMA2
 from discovery import value
@@ -70,6 +71,12 @@ class Runtime:
         self.seed, self.budget, self.exchange = seed, budget, exchange
         if not portable and not Path("target/release/observatory").is_file():
             raise FileNotFoundError("Build with cargo build --release --locked --bin observatory or use --portable")
+        if Path(path).is_file():
+            with closing(sqlite3.connect(path)) as current:
+                if current.execute("SELECT 1 FROM sqlite_master WHERE name='runtime_settings'").fetchone():
+                    settings = current.execute("SELECT settings FROM runtime_settings").fetchone()
+                    if settings and json.loads(settings[0]).get("mode") == "habitat":
+                        raise ValueError("choose a separate guided database")
         self.resources = ExitStack()
         self.failed = False
         try:
@@ -163,6 +170,48 @@ class Runtime:
         return evidence
 
 
+class Habitat:
+    """The unguided mode uses the v9 ledger without launching any research workers."""
+    def __init__(self, path, seed=42, budget=CAPACITY, regime="volatile"):
+        if not 1 <= budget <= CAPACITY:
+            raise ValueError(f"turn budget must be between 1 and {CAPACITY}")
+        self.seed, self.budget, self.regime = seed, budget, regime
+        self.db = sqlite3.connect(path)
+        try:
+            tables = {r[0] for r in self.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            if tables and "runtime_settings" not in tables:
+                raise ValueError("use a separate habitat database")
+            self.db.execute("PRAGMA journal_mode=WAL")
+            self.db.executescript(SCHEMA)
+            settings = encode(dict(mode="habitat", version=10, seed=seed, budget=budget, regime=regime))
+            with self.db:
+                self.db.execute("INSERT OR IGNORE INTO runtime_settings VALUES(1,?)", (settings,))
+                if self.db.execute("SELECT settings FROM runtime_settings").fetchone()[0] != settings:
+                    raise ValueError("use matching habitat settings or a new database")
+            self.age = self.db.execute("SELECT coalesce(max(age),0) FROM ticks").fetchone()[0]
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self):
+        self.db.close()
+
+    def advance(self):
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            last = self.db.execute("SELECT age,checkpoint FROM ticks ORDER BY age DESC LIMIT 1").fetchone()
+            if self.age != (last[0] if last else 0):
+                raise RuntimeError("another writer advanced this clock")
+            state = json.loads(last[1]) if last else founders(self.seed)
+            if not state["agents"]:
+                raise StopIteration("extinct")
+            tick = advance(state, self.seed, self.age+1, self.regime, self.budget)
+            self.db.execute("INSERT INTO ticks VALUES(?,?,?)",
+                            (self.age+1, encode(tick), encode(state)))
+        self.age += 1
+        return tick
+
+
 def inspect(path, age):
     """Read one consistent checkpoint without launching workers or advancing time."""
     uri = Path(path).resolve().as_uri() + "?mode=ro"
@@ -174,6 +223,11 @@ def inspect(path, age):
         if row is None:
             raise ValueError("no checkpoint for this age")
         evidence, state = map(json.loads, row)
+        if "agents" in state:
+            return dict(age=age, population=evidence["population"], births=evidence["births"],
+                        deaths=evidence["deaths"], costs=evidence["costs"], mark=state["mark"],
+                        agents=[dict(a, genome=[OPS[op] for op in a["genome"]])
+                                for a in state["agents"]])
         binary = evidence["binary"]
         return dict(age=age, costs=evidence["costs"], offers=evidence["offers"],
                     frontier=evidence["frontier"], ring=evidence["ring"]["exact"],
@@ -184,19 +238,38 @@ def inspect(path, age):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--db", default="unified.sqlite")
+    parser.add_argument("--db")
+    parser.add_argument("--guided", action="store_true", help="run the v9 research scheduler")
+    parser.add_argument("--regime", choices=("fixed", "volatile", "seasonal", "decoy"))
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--rounds", type=int, default=24)
-    parser.add_argument("--budget", type=int, default=112)
+    parser.add_argument("--budget", type=int)
     parser.add_argument("--portable", action="store_true")
     parser.add_argument("--no-exchange", action="store_true")
     parser.add_argument("--inspect", nargs="?", const=0, type=int, metavar="AGE")
     args = parser.parse_args()
+    guided = args.guided or args.portable or args.no_exchange
+    args.db = args.db or ("unified.sqlite" if guided else "habitat.sqlite")
+    if args.budget is None:
+        args.budget = 112 if guided else CAPACITY
     if args.inspect is not None:
         print(json.dumps(inspect(args.db, args.inspect), indent=2))
         return
     if args.rounds < 0:
         parser.error("rounds must be nonnegative")
+    if not guided:
+        with closing(Habitat(args.db, args.seed, args.budget, args.regime or "volatile")) as lab:
+            stop = lab.age + args.rounds
+            while not args.rounds or lab.age < stop:
+                try:
+                    tick = lab.advance()
+                except StopIteration:
+                    print("extinct", lab.age)
+                    break
+                print(tick["age"], tick["population"], tick["births"], tick["deaths"], flush=True)
+        return
+    if args.regime:
+        parser.error("--regime only applies to the habitat")
     with closing(Runtime(args.db, args.seed, args.budget, args.portable, not args.no_exchange)) as lab:
         stop = lab.age + args.rounds
         while not args.rounds or lab.age < stop:

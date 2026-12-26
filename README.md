@@ -1,98 +1,101 @@
-# AetherPrometheus · v9.0 · Unified runtime
+# AetherPrometheus · v10.0 · Before science
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-**One clock, one research budget and one recoverable history.**
+**Will a population pay to learn something when nobody rewards curiosity?**
 
-A round now connects the Rust observatory, an expanding polynomial frontier,
-a blind ring experiment and a population of scientists investigating a binary
-instrument. The scientists propose competing laws, challenge disagreements
-and revise failures. A contradiction changes the next round's allocation.
+The default runtime starts with 48 random programs. There are no assigned
+researchers, publication rules, theories, training labels or research goals.
+One of two resources is rich. A small draw always costs energy but can
+reveal whether the chosen resource is rich. A large draw ends the turn.
+Evolution determines whether agents combine these actions.
 
-## Start the laboratory
+## Run locally
 
-From the repository root on Linux with Python 3.10+ and Rust.
-
-```sh
-cargo build --offline --locked --release --bin observatory
-python3 experiments/runtime.py --db unified.sqlite --rounds 24
-python3 experiments/runtime.py --db unified.sqlite --inspect
-python3 experiments/runtime.py --db unified.sqlite --inspect 7
-python3 experiments/runtime.py --db unified.sqlite --rounds 0
-```
-
-The second run resumes the same history. Zero rounds means keep running
-until interrupted. Ctrl+C rolls back any unfinished round. Inspection opens
-the database read-only and needs no running worker.
-
-For a Python-only run, use a separate database. Portable mode retains the
-v1 school market but omits the five Rust domain studies and their claims.
+From the repository root with Python 3.10+ and its standard library.
 
 ```sh
-python3 experiments/runtime.py --portable --db portable.sqlite --rounds 24
+python3 experiments/runtime.py --rounds 400
+python3 experiments/runtime.py --inspect 100
+python3 experiments/runtime.py --rounds 0
 ```
 
-Seed (42), budget (112), mode and exchange settings are fixed at creation.
-Use a fresh file when changing them. Do not reuse a historical engine database.
+Output columns are day, living population, births and deaths including
+displacements. The clock resumes from habitat.sqlite. Zero rounds means
+continue until extinction or interruption. SQLite commits the program
+population, public state and action traces together each day. Logs grow
+with time. The habitat never repopulates after extinction.
 
-## What happens in one tick
-
-| Engine | Work and evidence |
-| --- | --- |
-| [v1 observatory](docs/observatory.md) | Advances two schools, trades programs and audits provisional claims. The Rust operator engine can use the previous verified polynomial's clipped central slice. |
-| [v2 frontier](docs/frontier.md) | Builds a new question from the published archive or retries an unresolved study. |
-| [v3 blind observer](docs/unknown.md) | Intervenes on a ring in a separate process. The coordinator checks the submitted local rule. |
-| [v4 language](docs/language.md) | Attempts to induce a complete law from the scientists' 32 training observations and inherited terms. |
-| [v5 inquiry](docs/epistemology.md) | Selects inputs that split competing predictions and eliminates inconsistent candidates. |
-| [v6 revision](docs/paradigms.md) | Investigates residual errors and proposes conditional corrections or abstains. |
-| [v7 evolution](docs/evolution.md) | Eight languages compete on independent validation readings. Scores, vocabularies, retirements and descendants persist. |
-| [v8 society](docs/scientists.md) | Four scientists in two institutes submit joint papers before peer review. Private vocabularies reset every twelve rounds. Their journal survives. |
-
-The [coordinator](experiments/runtime.py) converts eight responses from
-school programs, verified numerical claims, frontier laws and ring tables
-into candidate binary operators by thresholding and normalizing polarity.
-Only operators that depend on all three input bits qualify. The first
-institute receives these terms and the [binary worker](experiments/language/commons.py)
-also fits a separate analogy candidate. The original source tags remain
-in the ledger. A transferred term has no guarantee of validity in its new domain.
-
-The binary task follows the v7 change-and-return stream with a v6 regional
-change every fourth round. All binary proposals share an instrument.
-The polynomial, ring and binary instruments retain distinct semantics.
-The scheduler, transfer mapping, researcher roles and turnover rules are
-designed into the runtime. They do not emerge from the simulation.
-
-### Budget and persistence
-
-A tick reserves five credits for the observatory and one for the frontier,
-including in portable mode. These are fixed prices for composite jobs.
-Each ring intervention and each binary observation costs one additional
-credit. The ring receives 24 probes, reduced to 12 after a binary
-contradiction. The remainder funds 32 training readings, 32 peer checks,
-then disagreement and revision probes. Set `--budget` from 96 to 256.
-Credits do not measure CPU time or the internal readings of composite jobs.
-
-SQLite commits all engine writes together. The `ticks` table holds evidence
-and checkpoints, `studies` the polynomial histories, `generations` the schools
-and `events` the Rust request log. Restart reconstructs the frontier, restores
-population state and replays Rust requests with reply checks. A stale writer
-must reopen before advancing. Original laboratory entry points remain available.
-
-## Reproduce the comparison
+Use a separate database for each seed, climate or turn budget. The default
+budget of 48 allows every agent to act once. Lower budgets randomly ration
+turns while charging everyone upkeep.
 
 ```sh
-python3 experiments/runtime_checks.py
-python3 experiments/runtime_checks.py --full
-python3 experiments/runtime_campaign.py --portable
-python3 experiments/runtime_campaign.py
+python3 experiments/runtime.py --regime seasonal --seed 19 --db seasons.sqlite --rounds 400
 ```
 
-Each campaign compares exchange enabled with `--no-exchange` on seeds
-7, 42 and 97 for 24 ticks each, restarting after tick 11. The control
-disables imports from other domains while retaining within-domain memory.
-An initial portable test found zero changed joint papers. Adding the
-independent analogy candidate changed the first eight follow-up probe
-sequences in 45 of 72 pairs. It won once. Both arms recovered 67 binary
-laws exactly, with three abstentions and two wrong submissions each.
-These exploratory results show influence on experiment selection without
-an observed improvement in exact recovery. CI prints both campaign summaries.
+The [v9 unified laboratories](docs/unified.md) remain available via
+`--guided`. The legacy flags `--portable` and `--no-exchange` also select
+guided mode. Each mode uses a separate database. The habitat uses the same
+transactional clock format and bypasses all eight scientific engines.
+
+## Rules and limits
+
+Each [program](experiments/emergence.py) has twelve instructions, a bit
+register initialized to zero per turn, one persistent private bit and
+access to one shared bit. Instructions can set or invert the register,
+skip, load or store private memory, read or write the public mark,
+draw from the resource selected by the register, or stop.
+
+Daily upkeep costs three. Small draws cost three and return one on
+success. The register receives the outcome except in the decoy control.
+Large draws return twelve on success and zero otherwise. At 50 energy
+an agent splits its energy with a mutated offspring. Zero energy kills
+an agent. Random displacement limits the population to 48. Children
+inherit code and start with empty memory. No behavior score affects births.
+
+This environment supplies an informative action and a binary decision.
+It can select for a short inherited reflex. It does not establish explicit
+hypotheses, reasoning about evidence or the emergence of scientific institutions.
+
+## Reproduce the campaigns
+
+```sh
+python3 experiments/emergence_checks.py
+python3 experiments/emergence_campaign.py --log main.jsonl
+python3 experiments/emergence_audit.py main.jsonl
+python3 experiments/emergence_campaign.py --holdout --log holdout.jsonl
+python3 experiments/emergence_audit.py holdout.jsonl
+```
+
+The [campaign](experiments/emergence_campaign.py) runs 16 matched founder
+seeds per climate for 400 days, then repeats on 16 fresh seeds. Main seeds
+start at 110000 and replication seeds at 120000. Each final population is
+frozen for 48 assay days without births or deaths, starting with blank
+memory. Moving climates use new sequences. Fixed climates keep their
+original resource. Reported rates average worlds equally, counting extinct
+worlds as zero. The interventions are evaluation only.
+
+| Climate | Surviving worlds | Turns with small draw | Energy lost when feedback scrambled |
+| --- | ---: | ---: | ---: |
+| Fixed | 16 / 16 | 2.8% / 4.9% | 0.05 / 0.02 |
+| Daily random | 16 / 16 | 56.0% / 60.6% | 3.09 / 2.85 |
+| Redrawn every eight days | 9 / 12 | 27.5% / 31.2% | 1.31 / 1.44 |
+| Daily random with decoy feedback | 16 / 16 | 2.6% / 4.4% | 0 / 0 |
+
+Pairs show main and replication, each out of 16 worlds. Energy effects
+compare whole trajectories with the same starting population, order and
+climate. The decoy already receives scrambled feedback. Its zero effect
+is a consistency check. Silencing marks written by others reduced energy
+in only 4 and 10 daily-random worlds, respectively. Evidence for useful
+communication was mixed.
+
+The [behavior audit](experiments/emergence_audit.py) holds memory and
+public state at zero and switches which resource is rich. Passing requires
+making a small draw and then choosing the rich resource in both states.
+In daily-random worlds 10 of 768 founders passed in each campaign.
+After evolution, 370 of 768 and 375 of 762 living agents passed.
+Among worlds with no passing founder, a passing descendant appeared
+by the final census in 5 of 7 and 8 of 9 worlds. This diagnostic was
+added after the first runs and is exploratory. Agents sharing ancestry
+are correlated, so individuals are not independent replications.
