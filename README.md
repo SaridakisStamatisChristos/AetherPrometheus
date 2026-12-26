@@ -1,101 +1,116 @@
-# AetherPrometheus · v10.0 · Before science
+# AetherPrometheus · v11.0 · Learning within a lifetime
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-**Will a population pay to learn something when nobody rewards curiosity?**
+**Can an agent learn from yesterday's outcome? Can another agent use what it learned?**
 
-The default runtime starts with 48 random programs. There are no assigned
-researchers, publication rules, theories, training labels or research goals.
-One of two resources is rich. A small draw always costs energy but can
-reveal whether the chosen resource is rich. A large draw ends the turn.
-Evolution determines whether agents combine these actions.
+Forty-eight random controllers forage in six patches. Each can retain one
+private bit and leave a mark that later visitors can read. No agent receives
+points for memory, communication, prediction or cooperation. Its energy
+changes only through upkeep and harvests.
 
-## Run locally
+## Start a world
 
 From the repository root with Python 3.10+ and its standard library.
 
 ```sh
-python3 experiments/runtime.py --rounds 400
+python3 experiments/runtime.py --rounds 500
 python3 experiments/runtime.py --inspect 100
 python3 experiments/runtime.py --rounds 0
+python3 experiments/runtime.py --regime shared-fast --db signals.sqlite --rounds 500
 ```
 
-Output columns are day, living population, births and deaths including
-displacements. The clock resumes from habitat.sqlite. Zero rounds means
-continue until extinction or interruption. SQLite commits the program
-population, public state and action traces together each day. Logs grow
-with time. The habitat never repopulates after extinction.
+The default is private resources with eight-day blocks in lifetime.sqlite.
+The clock prints day, population, births and deaths. Use zero rounds to
+continue until extinction or interruption. SQLite commits state and
+interaction traces together. Restart with the same options. Choose a new
+file when changing seed, climate or turn budget. Inspect a named database
+with `--db signals.sqlite --inspect`.
 
-Use a separate database for each seed, climate or turn budget. The default
-budget of 48 allows every agent to act once. Lower budgets randomly ration
-turns while charging everyone upkeep.
+[The v10 ecology](docs/emergence.md) runs with `--regime volatile` or its
+other original regimes. [The unified laboratories](docs/unified.md) remain
+available with `--guided`. The two ecologies use different controllers.
+
+## What evolves
+
+The [habitat](experiments/lifetime.py) supplies two resources, a private
+register and a shared channel. At dawn all patch marks reset to zero.
+Agents act once in shuffled order. A controller chooses a resource from
+its memory bit and the current mark. Only after committing does it receive
+the outcome. Its transition table then chooses its next memory bit and
+whether to leave the mark unchanged, write zero or write one.
+
+Each genome has four choice entries and eight transitions. Choice index
+is twice memory plus the observed mark. Transition index is twice that
+index plus the outcome. The low bit of each transition gives the next
+memory, and integer division by two gives 0 for no write, 1 for writing
+zero or 2 for writing one. All entries start random. There is no prescribed
+update strategy or message meaning.
+
+Upkeep costs three units per day and a successful harvest adds nine.
+At 54 units a parent splits its energy with one offspring. With probability
+0.35 one genome entry is redrawn. Children begin with blank memory and
+usually stay in the parent's patch, with a 5% chance of drawing a patch
+afresh. Zero energy kills. Random displacement maintains the cap of 48.
+
+## Experiments
 
 ```sh
-python3 experiments/runtime.py --regime seasonal --seed 19 --db seasons.sqlite --rounds 400
+python3 experiments/lifetime_checks.py
+python3 experiments/lifetime_campaign.py --log main.jsonl
+python3 experiments/lifetime_audit.py main.jsonl
+python3 experiments/lifetime_campaign.py --holdout --log holdout.jsonl
+python3 experiments/lifetime_audit.py holdout.jsonl
 ```
 
-The [v9 unified laboratories](docs/unified.md) remain available via
-`--guided`. The legacy flags `--portable` and `--no-exchange` also select
-guided mode. Each mode uses a separate database. The habitat uses the same
-transactional clock format and bypasses all eight scientific engines.
+The [campaign](experiments/lifetime_campaign.py) runs 500 days per world.
+Four environments share 16 founder seeds per campaign. Main seeds
+130000–130015 and replication seeds 140000–140015 give 128 runs.
+The rich resource is redrawn independently per individual or per patch,
+daily or every eight days. A redraw can repeat the previous value.
 
-## Rules and limits
+Each final population then experiences 96 days of new resource sequences
+without births, deaths or mutation. All agents begin each test with blank
+memory. The same agents, order and resources are used in each intervention.
+The receipt control randomizes feedback after the choice. Muting blocks
+all writes. Scrambling substitutes random bits when writes occur.
 
-Each [program](experiments/emergence.py) has twelve instructions, a bit
-register initialized to zero per turn, one persistent private bit and
-access to one shared bit. Instructions can set or invert the register,
-skip, load or store private memory, read or write the public mark,
-draw from the resource selected by the register, or stop.
+### Replication harvest success
 
-Daily upkeep costs three. Small draws cost three and return one on
-success. The register receives the outcome except in the decoy control.
-Large draws return twelve on success and zero otherwise. At 50 energy
-an agent splits its energy with a mutated offspring. Zero energy kills
-an agent. Random displacement limits the population to 48. Children
-inherit code and start with empty memory. No behavior score affects births.
+| Environment | Intact | Erase memory each turn | Random receipt | Mute marks | Scramble marks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Private, eight days | 81.64% | 50.08% | 49.85% | 77.57% | 80.09% |
+| Shared, eight days | 62.32% | 44.30% | 43.39% | 53.96% | 58.74% |
+| Private, daily | 49.98% | 50.00% | 50.20% | 49.89% | 50.18% |
+| Shared, daily | 60.69% | 57.04% | 49.85% | 50.25% | 52.99% |
 
-This environment supplies an informative action and a binary decision.
-It can select for a short inherited reflex. It does not establish explicit
-hypotheses, reasoning about evidence or the emergence of scientific institutions.
+World means weight each seed equally. Two shared eight-day replication
+worlds went extinct and contribute zero in every assay. All other worlds
+survived. The [audit](experiments/lifetime_audit.py) reports paired
+differences in percentage points with descriptive 95% percentile bootstrap
+intervals from 5,000 resamples of worlds. Individuals and kin are correlated.
 
-## Reproduce the campaigns
+### What the controls show
 
-```sh
-python3 experiments/emergence_checks.py
-python3 experiments/emergence_campaign.py --log main.jsonl
-python3 experiments/emergence_audit.py main.jsonl
-python3 experiments/emergence_campaign.py --holdout --log holdout.jsonl
-python3 experiments/emergence_audit.py holdout.jsonl
-```
+* **Lifetime adaptation.** In private eight-day replication worlds, agents
+  succeeded on 50.50% of first days and 86.09% of subsequent days. Memory
+  erasure cost 31.56 points (28.76–33.49), compared with 32.90 in the main
+  run. Private daily resources gave no comparable benefit.
+* **Reversal.** In isolation with marks fixed to zero, the diagnostic
+  requires tracking either starting resource, missing the first choice
+  after a reversal and correcting on the next choice. In the private
+  eight-day condition 18 of 768 founders and 444 final agents passed in
+  the main campaign. Replication counts were 20 and 443. In all eight
+  worlds across both campaigns without a passing founder, passing
+  descendants appeared.
+* **Functional communication.** With daily shared resources, muting marks
+  cost 10.83 points in the main run and 10.44 (5.08–15.79) in replication.
+  Scrambling cost 7.70 points in replication. Marks expire daily and an
+  agent acts only once per day, so only another agent can use its mark.
+  Muting hurt 13 of 16 worlds in each run. Some worlds did worse with
+  the channel available.
 
-The [campaign](experiments/emergence_campaign.py) runs 16 matched founder
-seeds per climate for 400 days, then repeats on 16 fresh seeds. Main seeds
-start at 110000 and replication seeds at 120000. Each final population is
-frozen for 48 assay days without births or deaths, starting with blank
-memory. Moving climates use new sequences. Fixed climates keep their
-original resource. Reported rates average worlds equally, counting extinct
-worlds as zero. The interventions are evaluation only.
-
-| Climate | Surviving worlds | Turns with small draw | Energy lost when feedback scrambled |
-| --- | ---: | ---: | ---: |
-| Fixed | 16 / 16 | 2.8% / 4.9% | 0.05 / 0.02 |
-| Daily random | 16 / 16 | 56.0% / 60.6% | 3.09 / 2.85 |
-| Redrawn every eight days | 9 / 12 | 27.5% / 31.2% | 1.31 / 1.44 |
-| Daily random with decoy feedback | 16 / 16 | 2.6% / 4.4% | 0 / 0 |
-
-Pairs show main and replication, each out of 16 worlds. Energy effects
-compare whole trajectories with the same starting population, order and
-climate. The decoy already receives scrambled feedback. Its zero effect
-is a consistency check. Silencing marks written by others reduced energy
-in only 4 and 10 daily-random worlds, respectively. Evidence for useful
-communication was mixed.
-
-The [behavior audit](experiments/emergence_audit.py) holds memory and
-public state at zero and switches which resource is rich. Passing requires
-making a small draw and then choosing the rich resource in both states.
-In daily-random worlds 10 of 768 founders passed in each campaign.
-After evolution, 370 of 768 and 375 of 762 living agents passed.
-Among worlds with no passing founder, a passing descendant appeared
-by the final census in 5 of 7 and 8 of 9 worlds. This diagnostic was
-added after the first runs and is exploratory. Agents sharing ancestry
-are correlated, so individuals are not independent replications.
+The results support experience-dependent behavior and information transfer
+in a supplied one-bit architecture. They do not establish intentional
+teaching, symbolic language, general intelligence or autonomous scientific
+theory formation.

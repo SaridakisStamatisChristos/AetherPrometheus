@@ -81,3 +81,12 @@ jobs:
       - run: python3 experiments/emergence_audit.py main.jsonl
       - run: python3 experiments/emergence_campaign.py --holdout --log holdout.jsonl
       - run: python3 experiments/emergence_audit.py holdout.jsonl
+  lifetime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/lifetime_checks.py
+      - run: python3 experiments/lifetime_campaign.py --log main.jsonl
+      - run: python3 experiments/lifetime_audit.py main.jsonl
+      - run: python3 experiments/lifetime_campaign.py --holdout --log holdout.jsonl
+      - run: python3 experiments/lifetime_audit.py holdout.jsonl
