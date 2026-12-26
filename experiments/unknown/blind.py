@@ -7,7 +7,8 @@ import tempfile
 
 
 class Observer:
-    def __init__(self, source=None, modules=()):
+    def __init__(self, source=None, modules=(), frame_limit=8192):
+        self.frame_limit = frame_limit
         self.home = tempfile.TemporaryDirectory()
         src = Path(self.home.name)/"observer.py"
         source = source or Path(__file__).with_name("observer.py")
@@ -27,7 +28,7 @@ class Observer:
 
     def exchange(self,packet):
         print(json.dumps(packet),file=self.proc.stdin,flush=True)
-        line=self.proc.stdout.readline(8192)
+        line=self.proc.stdout.readline(self.frame_limit)
         if not line.endswith("\n"):
             raise RuntimeError("invalid observer frame")
         return json.loads(line)

@@ -63,3 +63,12 @@ jobs:
       - run: python3 experiments/language/journal_audit.py main.jsonl
       - run: python3 experiments/language/civilization8.py --holdout --log holdout.jsonl
       - run: python3 experiments/language/journal_audit.py holdout.jsonl
+  unified:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: cargo build --offline --locked --release --bin observatory
+      - run: python3 experiments/runtime_checks.py
+      - run: python3 experiments/runtime_checks.py --full
+      - run: python3 experiments/runtime_campaign.py --portable
+      - run: python3 experiments/runtime_campaign.py

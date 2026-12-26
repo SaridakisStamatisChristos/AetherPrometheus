@@ -31,6 +31,16 @@ class Frontier:
         elif config!=(seed,policy,2):
             self.db.close()
             raise ValueError("use matching seed and policy, and a separate v2 database")
+        self.restore(self.db,seed,policy)
+
+    @classmethod
+    def shared(cls, db, seed):
+        instance = cls.__new__(cls)
+        instance.restore(db, seed, "economical")
+        return instance
+
+    def restore(self,db,seed,policy):
+        self.db = db
         self.seed,self.policy = seed,policy
         self.archive = [(i-3,p) for i,p in enumerate(START)]
         self.published = dict(self.archive)
@@ -62,7 +72,7 @@ class Frontier:
         elif method=="unresolved":
             self.pending[i] = (move,a,b,h,k,p)
 
-    def advance(self):
+    def advance(self, *, embedded=False):
         i = self.age+1
         retry = 0
         level = 4
@@ -91,11 +101,15 @@ class Frontier:
         description = f"{move}({a},{b}) [{h},{k}]"
         name = f"{move} laboratory"
         target_data = json.dumps(pack(target))
-        with self.db as db:
-            db.execute("INSERT OR IGNORE INTO institutes VALUES(?,?,?)",(name,move,i))
+        from contextlib import nullcontext
+        with (nullcontext(self.db) if embedded else self.db) as db:
             db.execute("INSERT INTO studies VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                        (i,move,a,b,h,k,target_data,json.dumps(None if candidate is None else pack(candidate)),
                         method,json.dumps(probes),level,novel,distinct,retry))
+            if embedded:
+                self.record(i,move,a,b,h,k,target_data,method,retry,len(probes),novel)
+                return status
+            db.execute("INSERT OR IGNORE INTO institutes VALUES(?,?,?)",(name,move,i))
             db.execute("INSERT INTO events VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                        (i,i,move,description,10 if method=="transfer" else 11,"",
                         formula(candidate) if candidate is not None else "No supported law",

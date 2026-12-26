@@ -1,5 +1,6 @@
 """One reproducible, offline civilization. Run from the repository root."""
 import argparse
+from contextlib import nullcontext
 import json
 import math
 import random
@@ -83,15 +84,18 @@ def instrument(domain, age, seed, engine, library):
 
 
 class Observatory:
-    def __init__(self,path,seed,policy):
+    def __init__(self,path,seed,policy, *, embedded=False, portable=False):
+        self.embedded = embedded
+        version = 9 if embedded else 1
         self.db = sqlite3.connect(path)
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript(SCHEMA)
         config = self.db.execute("SELECT * FROM config").fetchone()
         if config is None:
-            self.db.execute("INSERT INTO config VALUES(?,?,1)",(seed,policy))
+            self.db.execute("INSERT INTO config VALUES(?,?,?)",(seed,policy,version))
             self.db.commit()
-        elif config!=(seed,policy,1):
+        elif config!=(seed,policy,version):
+            self.db.close()
             raise ValueError("use the original seed and policy or a new database")
         self.seed,self.policy = seed,policy
         state = self.db.execute("SELECT age,population FROM generations ORDER BY age DESC LIMIT 1").fetchone()
@@ -100,6 +104,9 @@ class Observatory:
             from civilization import School
             self.pop.age = state[0]
             self.pop.schools = [School(**s) for s in json.loads(state[1])]
+        if embedded and portable:
+            self.worker = None
+            return
         self.worker = subprocess.Popen(["target/release/observatory"],text=True,
                                        stdin=subprocess.PIPE,stdout=subprocess.PIPE)
         try:
@@ -111,6 +118,9 @@ class Observatory:
             raise
 
     def close(self):
+        if self.worker is None:
+            self.db.close()
+            return
         self.worker.stdin.close()
         self.worker.stdout.close()
         self.worker.wait()
@@ -136,11 +146,14 @@ class Observatory:
             return score/n+math.sqrt(2*math.log(1+self.pop.age)/n) if n else math.inf
         return max(choices,key=rank)
 
-    def advance(self):
+    def advance(self, imported=None):
         self.pop.advance()
         age = self.pop.age
         db = self.db
-        with db:
+        with (nullcontext(db) if self.embedded else db):
+            if self.worker is None:
+                db.execute("INSERT INTO generations VALUES(?,?)",(age,json.dumps([vars(s) for s in self.pop.schools])))
+                return
             # One-generation delay. Only a sampled peer review is visible initially.
             for i,reply,truth,domain in db.execute(
                     "SELECT id,reply,truth,domain FROM events WHERE status='provisional'").fetchall():
@@ -180,6 +193,8 @@ class Observatory:
                             library.append(table)
                             links.append(parent)
                             if len(links)==3: break
+                if domain=="operators" and imported is not None and imported not in library:
+                    library.append(imported)
                 topic,data,truth = instrument(domain,age,self.seed,e,library)
                 request = " ".join(map(str,[e,age,*data]))
                 reply = self.ask(request)
@@ -198,6 +213,8 @@ class Observatory:
                 claim = f"claim:{i}"
                 edges = [(name,"sponsors",claim),(claim,"uses",NAMES[e]),(claim,"studies",domain+":"+topic)]
                 if domain=="operators":
+                    if imported is not None:
+                        edges.append((claim,"offered",f"study:{age-1}"))
                     edges.append((claim,"dictionary",f"school:{age%2}:{age}"))
                 if status!="abstained":
                     edges.append((active[-1][0] if len(active)>1 else "peer panel",status,claim))
