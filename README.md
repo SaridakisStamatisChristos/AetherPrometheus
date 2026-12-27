@@ -1,6 +1,96 @@
-# AetherPrometheus · v12.0 · Can a convention outlive its founders?
+# AetherPrometheus · v13.0 · Can the learning rule evolve?
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v13.0 · Evolving the learning rule
+
+Can agents adapt to a changing cue and then keep two different conventions
+alive after the cue disappears? **Some populations did both under stable
+pairing. Daily partner changes disrupted transmission.**
+
+### What evolution can change
+
+The v13 experiment replaces v12's association counter with 30 independent
+mutable entries. Six decide where to forage given one private bit and a
+mark (zero, one or blank). After success or failure, twelve entries govern
+the next memory bit and another twelve govern the outgoing mark. Nothing
+ties reading to writing. All entries start random. Every birth resets memory.
+
+Each of 32 genomes gets two identical siblings per season. They visit in
+random order, once each per day for 16 days. The resource side is a fair
+coin each day. The first sibling sees a natural cue on about three quarters
+of days. The cue matches the food side in one season and reverses it in
+the other. The second sees only the first sibling's output. Bare patches
+omit that initial cue. In both settings, three families compete for each
+birth using only their combined harvests across both seasons. Offspring
+resample one random entry with probability 0.55. A neutral control chooses
+parents at random with the same mutation process.
+
+This is family selection. Related agents benefit from each other's harvests.
+The architecture, resource correlations and selection structure are supplied.
+There are no points for learning, retention, imitation or signaling.
+
+### Results after 120 generations
+
+Freeze all 32 genomes per world. Starting from blank memory, present both
+cue mappings separately, reversing each after day 16 without resetting
+memory. Propagate state probabilities across all possible food histories.
+Every world has equal weight. The first encounter averages 50% by design.
+
+| Seasonal evolution | Days 9–16 | Reversal day | Days 25–32 | Erase memory | Random feedback |
+|---|---:|---:|---:|---:|---:|
+| Initial 64 worlds | 75.77% | 24.23% | 67.95% | 50% | 50% |
+| Fresh 64 worlds | 69.28% | 30.73% | 63.60% | 50% | 50% |
+
+In replication, bare-patch populations scored 50.83% late and neutral
+populations 50.26%. Seasonal evolution beat neutral in 46/64 paired
+worlds and bare in 42/62 non-ties (two ties). One-sided exact sign tests
+give p = .000309 and .00357 respectively. These tests concern reversal
+performance. They do not measure transmission.
+
+### Can a history survive ten replacements?
+
+Give identical starting populations opposite environmental cue mappings
+for 24 days. Remove the cue. For each of ten 24-day handoffs, an adult
+visits a blank patch first. A newcomer sees only its mark. Retire the
+adults and repeat. Reuse the same shuffled genome pool in both histories
+with identical weather. Each new cohort starts with zero memory.
+
+Probe each cohort as first visitors on both food sides. Matching outputs
+count +1, opposite outputs −1 and blanks zero. Require a positive sum in
+one history and a negative sum in the other, aligned to the original cues
+at every boundary including the starting cohort. This measures a population
+bias and allows weak majorities. The paired histories differ only in their
+initial exposure. Cutting all adult marks at handoff five removes every
+subsequent difference under the matched schedules.
+
+| Seasonal populations | Opposite initially | All ten handoffs | Daily partner shuffle |
+|---|---:|---:|---:|
+| Initial | 30/64 | 9/64 | 4/64 |
+| Replication | 25/64 | 9/64 | 0/64 |
+
+Founders, bare and neutral populations had zero continuous successes in
+both runs. Bare populations still harvested 92.82% in the final replication
+handoff. High harvest alone cannot establish that the original meaning
+survived. The exploratory daily shuffle changes partners within each
+handoff. Its poor replication limits the evidence to stable pairings.
+Neither spontaneous invention of the initial cues nor cumulative culture
+is established here.
+
+### Reproduce v13
+
+Python 3.10+ and its standard library suffice. Each JSONL row saves the
+genomes, response curves and handoff results for one matched seed.
+The audit counts cue histories independently and replays both histories
+separately, then runs the daily partner shuffle.
+
+```sh
+python3 experiments/plasticity_checks.py
+python3 experiments/plasticity_campaign.py --log first.jsonl
+python3 experiments/plasticity_checks.py first.jsonl 310000
+python3 experiments/plasticity_campaign.py --holdout --log second.jsonl
+python3 experiments/plasticity_checks.py second.jsonl 320000
+```
 
 ## v12.0 · Culture without a cultural reward
 

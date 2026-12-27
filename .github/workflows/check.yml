@@ -108,3 +108,12 @@ jobs:
       - run: python3 experiments/culture_checks.py culture.jsonl 210000
       - run: python3 experiments/culture_campaign.py --holdout --log replication.jsonl
       - run: python3 experiments/culture_checks.py replication.jsonl 220000
+  plasticity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/plasticity_checks.py
+      - run: python3 experiments/plasticity_campaign.py --log first.jsonl
+      - run: python3 experiments/plasticity_checks.py first.jsonl 310000
+      - run: python3 experiments/plasticity_campaign.py --holdout --log second.jsonl
+      - run: python3 experiments/plasticity_checks.py second.jsonl 320000
