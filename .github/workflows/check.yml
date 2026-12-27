@@ -126,3 +126,12 @@ jobs:
       - run: python3 experiments/inheritance_checks.py first.jsonl 410000
       - run: python3 experiments/inheritance_campaign.py --holdout --log second.jsonl
       - run: python3 experiments/inheritance_checks.py second.jsonl 420000
+  technology:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/technology_checks.py
+      - run: python3 experiments/technology_campaign.py --log stones.jsonl
+      - run: python3 experiments/technology_checks.py stones.jsonl 510000
+      - run: python3 experiments/technology_campaign.py --holdout --log replica.jsonl
+      - run: python3 experiments/technology_checks.py replica.jsonl 520000

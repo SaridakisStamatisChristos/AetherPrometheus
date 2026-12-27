@@ -1,6 +1,88 @@
-# AetherPrometheus · v14.0 · Can knowledge accumulate across lifetimes?
+# AetherPrometheus · v15.0 · Can useful structures outlive their builders?
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v15.0 · Inherited structures
+
+What survives when the writable registers disappear? In this experiment,
+only the positions of loose stones persist. By generation 16, agents
+collected food on 81.18% of visits in replication. Resetting the stones
+between generations reduced that to 12.38%.
+
+### Physical rules and selection
+
+Twelve sites each have two ledges of equal height (one to four units)
+and three stones on the ground. Food replenishes on one fixed random side.
+Each generation two siblings alternate over eight distinct random sites.
+Each chooses a side from the relative stack heights. Reach is one unit
+plus the stones on that side. After a hit, miss or blocked attempt, the
+sibling can move one stone among the ground and the two stacks, or leave
+them alone. The transfer depends on feedback and the chosen stack height.
+A successful transfer costs one energy unit. Food yields ten. A move
+can only help a later generation because visits never repeat within one.
+
+Both 15-entry policies start random. Each of 32 families uses its two
+policies for ten generations on a common fresh landscape per round.
+Offspring take the highest net energy among three random families, with
+a 60% chance of resampling one entry. Training lasts 120 rounds. Drift
+takes a random parent instead. No reward depends on constructing, writing,
+reusing, cooperating or specializing.
+
+### Frozen tests on new landscapes
+
+Each campaign uses 64 independent seeds and eight maps per seed with the
+first eight final families, one per map. Unless specified, the same
+policies act for 16 generations. Percentages are generation 16 harvests.
+Energy totals cover the whole 16-generation run, averaged across maps.
+
+| Condition | Initial | Replication | Replication net energy |
+|---|---:|---:|---:|
+| Intact | 82.03% | 81.18% | 816.5 |
+| Transfers disabled | 12.48% | 12.38% | 155.6 |
+| Stones reset each generation | 12.48% | 12.38% | 45.6 |
+| Stacks shuffled between sites | 44.70% | 46.51% | 413.0 |
+| Heights hidden from policies | 20.90% | 21.85% | 232.9 |
+| Reset once before generation 9 | 76.42% | 75.29% | 604.9 |
+| Transfers disabled after generation 8 | 78.17% | 77.34% | 801.1 |
+| Random family from population each generation | 81.20% | 81.81% | 818.4 |
+| Neutral drift | 17.09% | 18.90% | 199.8 |
+
+Intact net energy beat reset, hidden and neutral in all 64 seed averages
+in each campaign. After a single reset replication harvest fell to 11.84%
+at generation nine before recovering. Maps within seeds share ancestry.
+
+### What the structures did
+
+- **Support.** Across both intact campaigns, 56,624 harvests required
+  inherited stones. Of those, 28,604 required placements by two or more
+  earlier generations. The independent replay tracks each stone and its
+  placement time. It counted 48,688 repeat harvests with the same
+  supporting placements at that site and side.
+- **Information.** On replication visits to height-one ledges, both sides
+  were reachable. Agents chose correctly 15,001 times in 16,283 visits.
+  Substituting the equal-height decision on the same visits would yield
+  7,965 hits. This isolates the immediate informational value of position.
+- **Specialization.** Duplicating the stronger sibling policy (chosen by
+  seed totals) matched or beat the pair in 33/64 and 32/64 seeds. There
+  is no reliable evidence of a division of labor here.
+
+The simulator supplies movable objects, reach mechanics, separate sibling
+policies and selection on family energy. The results show functional reuse
+and cumulative placement. They do not demonstrate deliberate teaching,
+the invention of new tool types or a sequence of distinct innovations.
+
+### Reproduce v15
+
+Python 3.10+ and its standard library suffice. The audit uses a separate
+object representation and the same seeded terrain and schedules.
+
+```sh
+python3 experiments/technology_checks.py
+python3 experiments/technology_campaign.py --log stones.jsonl
+python3 experiments/technology_checks.py stones.jsonl 510000
+python3 experiments/technology_campaign.py --holdout --log replica.jsonl
+python3 experiments/technology_checks.py replica.jsonl 520000
+```
 
 ## v14.0 · Cumulative knowledge in public marks
 
