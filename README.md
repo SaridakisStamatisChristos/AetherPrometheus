@@ -1,4 +1,4 @@
-# AetherPrometheus · v11.0 · Learning within a lifetime
+# AetherPrometheus · v11.1 · Do strangers understand the same mark?
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
@@ -8,6 +8,51 @@ Forty-eight random controllers forage in six patches. Each can retain one
 private bit and leave a mark that later visitors can read. No agent receives
 points for memory, communication, prediction or cooperation. Its energy
 changes only through upkeep and harvests.
+
+## v11.1 · Swap the sender
+
+A mark helped most when both agents came from the same world. Swapping
+patchmates for other agents from that world changed little. Swapping in
+senders from independently evolved worlds brought performance back to chance.
+
+| Evolution regime | Seeds (64 each) | Patchmate | Same world | Foreign | Day 400 | Flipped | Alignment p |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Shared daily | 170000–170063 | 60.88% | 60.55% | 49.80% | 61.24% | 39.12% | .0001 |
+| Shared daily | 180000–180063 | 61.66% | 61.13% | 49.62% | 60.66% | 38.34% | .0001 |
+| Private daily | 170000–170063 | 49.27% | 50.03% | 50.02% | 49.60% | 50.73% | .4904 |
+| Private daily | 180000–180063 | 50.89% | 49.58% | 49.63% | 48.77% | 49.11% | .4899 |
+
+Each seed starts both regimes with identical founders. After 500 days of
+ordinary v11 evolution, freeze the controllers. Reset both memories and the
+patch mark to zero. Let a sender forage once, then let a receiver read the
+resulting mark. Test both possible resource values equally, always sharing
+the resource in the assay, even for private-world agents. This measures
+compatibility in a controlled encounter. It has no effect on evolution.
+
+Average over eligible senders, then receivers with a patchmate, then worlds.
+Exclude self within worlds. Foreign pools weight each other world equally.
+Day 400 uses earlier same-world senders absent at day 500. Flipped inverts
+the patchmate's resulting bit. A blank mark gives exactly 50% by design.
+
+The two exploratory shared groups (16 seeds each starting at 150000 and
+160000) were inconclusive (p = .123 and .1542). Before expanding, we chose
+a .025 cutoff per shared group. The one-sided test pairs each world's mean
+sender response to resource changes with its mean receiver response to mark
+changes. It compares the sum of products to 9,999 random permutations of
+sender pools across worlds, counting the observed pairing once. This
+statistic uses whole populations including self. It tests alignment across
+worlds separately from the patchmate percentages.
+
+The results support population-specific signaling. Shared ancestry could
+explain the match. The assay cannot establish social learning or intent.
+
+```sh
+python3 experiments/crossplay_checks.py
+python3 experiments/crossplay.py
+python3 experiments/crossplay.py --holdout
+python3 experiments/crossplay.py --expanded --log expanded.jsonl
+python3 experiments/crossplay.py --expanded --holdout --log replication.jsonl
+```
 
 ## Start a world
 
