@@ -1,6 +1,86 @@
-# AetherPrometheus · v11.1 · Do strangers understand the same mark?
+# AetherPrometheus · v12.0 · Can a convention outlive its founders?
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v12.0 · Culture without a cultural reward
+
+Two populations can reach the same harvest rate while using opposite
+conventions. Cutting contact for one generation erased their differences,
+even as harvests recovered. **Accuracy alone misses the loss of history.**
+
+This is a controlled extension of the v11 habitat. Each day a shared
+resource changes at random. Twelve residents and twelve newcomers visit
+a patch in random order. The first finds no mark. Each visitor chooses a
+side, sees success or failure, then leaves one of two marks. After 24 days
+the residents retire. Only the newcomers remain to meet the next cohort.
+All adoptees start with zero memory. No genes, weights or marks are copied
+at birth. The patch clears daily. Turnover is fixed regardless of harvest.
+
+We supplied a learning rule. Each visitor accumulates a signed count of
+matches minus mismatches between the incoming mark and the resource side
+inferred from its own binary outcome. It reads and writes using this same
+association in opposite directions, guessing at ties. Neither mapping has a
+preferred sign. This symmetry makes coordination easy. A first observation
+can immediately be echoed, so we also tested writing from prior memory.
+The mapping and its persistence are measured outcomes. The capacity for
+associative learning is built in. There is no reward for agreement, teaching,
+retention or intelligence.
+
+### Ten replacements
+
+Each run uses 64 independent pairs per starting condition. Blank founders
+interact for 24 days without adults. Evolved founders are 12 unfiltered
+donors per world from 500 days of v11 shared-fast evolution. They interact
+directly with the first adoptees. Within a pair, both histories subsequently
+face identical weather, visit orders and random draws. Only social contact
+can carry a difference forward.
+
+| Starting condition | Opposite pairs | Both retained | Both reversed | Other | Final harvest |
+|---|---:|---:|---:|---:|---:|
+| Blank | 29/64 | 29 | 0 | 0 | 95.78% |
+| Blank replication | 33/64 | 33 | 0 | 0 | 95.65% |
+| Evolved | 25/64 | 13 | 0 | 12 | 95.79% |
+| Evolved replication | 35/64 | 21 | 1 | 13 | 95.68% |
+
+Orientation is the sign of the sum of individual association signs. For
+v11 donors use mean change in emitted bit across resource sides at a blank
+patch with existing memory, counting silence as zero. Only pairs starting
+with opposite nonzero orientations can show the contrast. Other includes
+convergence and ties. Harvest averages all newcomer visits in generation
+ten across all pairs. The printed one-sided exact sign test compares
+retained and reversed pairs conditional on opposite endpoints. It excludes
+convergence and ties, so interpret it alongside the full counts.
+
+### Interventions
+
+Across the 62 opposing blank pairs, exchanging three of twelve adults at
+generation five preserved both original signs in 62 pairs. Exchanging all
+twelve reversed both in 62. Blocking adult marks for that generation made
+both populations identical under the matched schedule. Delaying the write
+decision until learning from the current visit could no longer influence it
+preserved all 62 contrasts (93.19% replication harvest). Independent daily
+resources gave 50.56% replication harvest. Randomizing writes gave 49.73%.
+
+These are minimal socially transmitted conventions under an engineered
+learning rule. The experiment leaves open whether the rule itself can
+evolve or whether knowledge can accumulate across generations.
+
+### Reproduce locally
+
+Python 3.10+ with the standard library. Seeds 210000–210063 and
+220000–220063 drive matched schedules. Source seeds are twice each seed
+and its successor. The audit checks coverage and replays generations 2–10
+from logged first-cohort weights with a second implementation.
+
+```sh
+python3 experiments/culture_checks.py
+python3 experiments/culture_campaign.py --log culture.jsonl
+python3 experiments/culture_checks.py culture.jsonl 210000
+python3 experiments/culture_campaign.py --holdout --log replication.jsonl
+python3 experiments/culture_checks.py replication.jsonl 220000
+```
+
+## v11 · Learning within a lifetime
 
 **Can an agent learn from yesterday's outcome? Can another agent use what it learned?**
 

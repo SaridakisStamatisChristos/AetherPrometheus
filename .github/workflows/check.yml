@@ -99,3 +99,12 @@ jobs:
       - run: python3 experiments/crossplay.py --holdout
       - run: python3 experiments/crossplay.py --expanded
       - run: python3 experiments/crossplay.py --expanded --holdout
+  culture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/culture_checks.py
+      - run: python3 experiments/culture_campaign.py --log culture.jsonl
+      - run: python3 experiments/culture_checks.py culture.jsonl 210000
+      - run: python3 experiments/culture_campaign.py --holdout --log replication.jsonl
+      - run: python3 experiments/culture_checks.py replication.jsonl 220000
