@@ -1,6 +1,88 @@
-# AetherPrometheus · v13.0 · Can the learning rule evolve?
+# AetherPrometheus · v14.0 · Can knowledge accumulate across lifetimes?
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v14.0 · Cumulative knowledge in public marks
+
+A forager lives long enough to visit six of 32 sites. Can a successor
+choose correctly at sites it has never visited? On fresh maps, generation
+16 reached **92.54%** in replication. Removing all inherited marks at
+generation nine dropped accuracy to 50.09%. Seven generations later it
+had recovered to 84.19%.
+
+### What the simulation supplies
+
+Each site has an independent, uniformly random food side that stays fixed
+for one map. Each has a public mark with three values (blank, zero, one).
+All marks start blank and expire each generation. At every site, a new
+forager can transform the old mark into a fresh one. At six randomly
+sampled sites it can also forage and use success or failure to write.
+The simulator supplies site addresses and free access to every old mark.
+One shared table specifies three choices, three unvisited rewrites and
+six outcome-dependent writes. All twelve entries start random and can
+mutate. No site address or food map is encoded in the table.
+
+This experiment adapts v13's family selection and lookup tables to external
+memory. Each of 32 competing genomes controls eight successive foragers
+on the same training map. Each birth takes the highest total harvest of
+three random candidates, then resamples one entry with probability 0.4.
+Training lasts 100 rounds with fresh maps. No reward depends on discovery,
+map accuracy, copying or persistence. Drift uses random parent selection.
+
+### Frozen evaluation
+
+Each campaign tests 64 independent evolutionary seeds on eight new maps
+each. Each map uses a different one of the first eight final genomes,
+without performance filtering. The same genome controls every generation
+unless relatives are mixed. Every forager starts without private memory.
+Before visits, score its choices at all 32 sites without providing feedback.
+The separate harvest metric counts actual visits only.
+
+| Generation 16 map accuracy | Initial | Replication |
+|---|---:|---:|
+| Intact marks | 92.21% | 92.54% |
+| Cleared each generation | 49.25% | 50.09% |
+| Marks shuffled among sites | 51.59% | 50.18% |
+| Cleared once at generation 9 | 83.81% | 84.19% |
+| Random relative each generation | 81.60% | 82.24% |
+| Neutral drift | 51.60% | 49.82% |
+
+Replication accuracy rose from 50.09% at birth in generation one to
+70.75% at generation four and 84.04% at generation eight. Actual harvest
+in the last four generations averaged 91.37% with marks and 49.84% alone.
+Intact beat cleared in all 64 paired seed averages in each campaign
+(one-sided exact sign test p = 2^-64 each).
+
+An isolated forager with perfect recall **after** six visits expects
+(6 + 26/2)/32 = 59.375% on the full map. This is an expectation for
+independent hidden sides. An individual can exceed it by chance. Before
+visiting, generation 16 exceeded that benchmark on 478/512 initial maps
+and 468/512 replication maps.
+
+The audit separately removes each earlier generation's six visits, keeping
+its unvisited rewrite rule and all subsequent schedules fixed. On 354/512
+initial and 355/512 replication maps, at least two distinct omissions each
+reduced the final number correct. This conservative test can miss redundant
+contributions. Maps within one evolutionary seed share ancestry.
+
+The result supports cumulative external memory under stable conditions.
+The writable medium, fixed addresses and free rewriting make preservation
+easy. The experiment leaves open the invention of storage, transmission
+through teaching and accumulation of increasingly complex techniques.
+
+### Reproduce v14
+
+Run from the root with Python 3.10+ and its standard library. The logs
+record both final populations and generation totals. The audit independently
+replays the decision tables using the same terrain generator.
+
+```sh
+python3 experiments/inheritance_checks.py
+python3 experiments/inheritance_campaign.py --log first.jsonl
+python3 experiments/inheritance_checks.py first.jsonl 410000
+python3 experiments/inheritance_campaign.py --holdout --log second.jsonl
+python3 experiments/inheritance_checks.py second.jsonl 420000
+```
 
 ## v13.0 · Evolving the learning rule
 

@@ -117,3 +117,12 @@ jobs:
       - run: python3 experiments/plasticity_checks.py first.jsonl 310000
       - run: python3 experiments/plasticity_campaign.py --holdout --log second.jsonl
       - run: python3 experiments/plasticity_checks.py second.jsonl 320000
+  inheritance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/inheritance_checks.py
+      - run: python3 experiments/inheritance_campaign.py --log first.jsonl
+      - run: python3 experiments/inheritance_checks.py first.jsonl 410000
+      - run: python3 experiments/inheritance_campaign.py --holdout --log second.jsonl
+      - run: python3 experiments/inheritance_checks.py second.jsonl 420000
