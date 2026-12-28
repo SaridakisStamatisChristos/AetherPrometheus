@@ -135,3 +135,12 @@ jobs:
       - run: python3 experiments/technology_checks.py stones.jsonl 510000
       - run: python3 experiments/technology_campaign.py --holdout --log replica.jsonl
       - run: python3 experiments/technology_checks.py replica.jsonl 520000
+  exchange:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/exchange_checks.py
+      - run: python3 experiments/exchange_campaign.py --log first.jsonl
+      - run: python3 experiments/exchange_checks.py first.jsonl 610000
+      - run: python3 experiments/exchange_campaign.py --holdout --log second.jsonl
+      - run: python3 experiments/exchange_checks.py second.jsonl 620000

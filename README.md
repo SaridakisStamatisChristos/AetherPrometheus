@@ -1,6 +1,82 @@
-# AetherPrometheus · v15.0 · Can useful structures outlive their builders?
+# AetherPrometheus · v16.0 · When does exchange pay?
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v16.0 · When does exchange pay?
+
+**Shared selection favored specialization and reciprocal deliveries. Individual
+selection usually favored self-sufficiency.** The experiment supplies the
+ability to transfer goods. It assigns no price, profession, currency or
+bonus for sending anything.
+
+### Two settlements
+
+Each day each settlement gathers one of two goods. The locally abundant
+good yields two units on 80% of days and one otherwise. The other good
+always yields one. Local advantages are opposite across the valley. Each
+side may independently ship one available unit, paying one energy. Decisions
+are simultaneous and unconditional. A meal consumes one of each good for
+ten energy, at most once per day. Leftovers persist until season end.
+
+Each randomly initialized policy chooses what to gather and what to send
+from its relative stocks and whether anything arrived yesterday. The two
+decisions use separate six-entry tables. The only selection measure is
+meal energy less freight. Private inventories, two complementary goods and
+the pair of partners are built in. There is no mechanism for enforcing
+contracts or developing property rights. This tests bilateral transfers
+and leaves the emergence of markets and money open.
+
+### Evolution and controls
+
+For 80 rounds, 24 pairs face the same fresh 16-day weather per round.
+Each birth samples three candidates. Each policy resamples a random entry
+with probability .35. The five matched treatments start from identical
+policies. Joint copies both policies from the best pair. Pooled draws
+parents separately using pair energy. Individual uses the same separate
+draws with each side's own energy. Closed evolves jointly without shipments.
+Neutral copies random pairs. Each selection scheme is tested on the first
+eight final pairs under eight new 48-day weather sequences per seed.
+Inventory starts empty. No selection takes place during evaluation.
+
+| Selection | Initial energy | Replication energy | Local gathering | Opposite goods sent both ways |
+|---|---:|---:|---:|---:|
+| Joint | 7.33 | 7.29 | 90.97% | 64.96% |
+| Pooled | 7.32 | 7.41 | 92.40% | 66.44% |
+| Individual | 6.06 | 6.01 | 37.83% | 0.55% |
+| Closed, evaluated closed | 6.22 | 6.16 | 37.18% | 0% |
+| Neutral | 2.51 | 2.48 | 41.81% | 8.59% |
+
+Energy is per settlement per day. The last two columns use replication
+visits and pair-days respectively. The independent unit is the seed.
+
+- **Who gained?** Pooled total energy beat adapted isolation in 60/64
+  seeds initially and 59/64 in replication. Both sides individually beat
+  their corresponding isolated side in 48/64 and 51/64. Under individual
+  selection, both sides beat isolation in only 4/64 and 2/64.
+- **Dependence.** In 62/64 pooled replication seeds, each side lost energy
+  both when all shipping stopped and when only its partner stopped sending.
+  Individual selection met that criterion in 3/64. Dependence alone can
+  occur under drift and does not establish mutual gains over adaptation.
+- **Disruptions.** Pooled replication energy fell to 2.09 with shipping
+  blocked, 4.25 without geographic advantage, 6.16 with daily spoilage
+  and 3.77 with delivery memory suppressed. Reassigning partners within
+  populations yielded 7.44. Raising freight to five reduced energy to
+  4.12. Frozen policies cannot adapt to a new fee.
+
+### Reproduce v16
+
+Python 3.10+ and the standard library suffice. Each JSONL row contains
+final policies and all nine interventions per treatment. A separate
+implementation replays decisions in local coordinates and checks daily
+conservation of both goods, including spoilage and consumption.
+
+```sh
+python3 experiments/exchange_checks.py
+python3 experiments/exchange_campaign.py --log first.jsonl
+python3 experiments/exchange_checks.py first.jsonl 610000
+python3 experiments/exchange_campaign.py --holdout --log second.jsonl
+python3 experiments/exchange_checks.py second.jsonl 620000
+```
 
 ## v15.0 · Inherited structures
 
