@@ -162,3 +162,11 @@ jobs:
       - run: python3 experiments/valley_checks.py first.jsonl 810000
       - run: python3 experiments/valley_campaign.py --holdout --log second.jsonl
       - run: python3 experiments/valley_checks.py second.jsonl 820000
+  society:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/society_checks.py
+      - run: python3 experiments/society_campaign.py --log world1
+      - run: python3 experiments/society_campaign.py --holdout --log world2
+      - run: sha256sum --check experiments/society.sha256

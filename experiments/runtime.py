@@ -8,6 +8,7 @@ import sqlite3
 import sys
 
 import lifetime
+import continuous as society
 from emergence import advance, founders, CAPACITY, OPS
 from observatory import Observatory
 from frontier import Frontier, SCHEMA2
@@ -178,6 +179,9 @@ class Habitat:
             raise ValueError(f"turn budget must be between 1 and {CAPACITY}")
         self.seed, self.budget, self.regime = seed, budget, regime
         self.lifetime = regime in lifetime.REGIMES
+        self.society = regime in society.ARMS
+        if self.society and budget < 24:
+            raise ValueError("society requires a turn budget of at least 24")
         self.db = sqlite3.connect(path)
         try:
             tables = {r[0] for r in self.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
@@ -185,7 +189,7 @@ class Habitat:
                 raise ValueError("use a separate habitat database")
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.executescript(SCHEMA)
-            settings = encode(dict(mode="habitat", version=11 if self.lifetime else 10, seed=seed, budget=budget, regime=regime))
+            settings = encode(dict(mode="habitat", version=19 if self.society else 11 if self.lifetime else 10, seed=seed, budget=budget, regime=regime))
             with self.db:
                 self.db.execute("INSERT OR IGNORE INTO runtime_settings VALUES(1,?)", (settings,))
                 if self.db.execute("SELECT settings FROM runtime_settings").fetchone()[0] != settings:
@@ -204,11 +208,11 @@ class Habitat:
             last = self.db.execute("SELECT age,checkpoint FROM ticks ORDER BY age DESC LIMIT 1").fetchone()
             if self.age != (last[0] if last else 0):
                 raise RuntimeError("another writer advanced this clock")
-            create = lifetime.founders if self.lifetime else founders
+            create = society.founders if self.society else lifetime.founders if self.lifetime else founders
             state = json.loads(last[1]) if last else create(self.seed)
             if not state["agents"]:
                 raise StopIteration("extinct")
-            transition = lifetime.advance if self.lifetime else advance
+            transition = society.advance if self.society else lifetime.advance if self.lifetime else advance
             tick = transition(state, self.seed, self.age+1, self.regime, self.budget)
             self.db.execute("INSERT INTO ticks VALUES(?,?,?)",
                             (self.age+1, encode(tick), encode(state)))
@@ -227,6 +231,8 @@ def inspect(path, age):
         if row is None:
             raise ValueError("no checkpoint for this age")
         evidence, state = map(json.loads, row)
+        if "stones" in state:
+            return dict(evidence=evidence, world=state)
         if "marks" in evidence:
             return dict(age=age, population=evidence["population"], births=evidence["births"],
                         deaths=evidence["deaths"], costs=evidence["costs"], marks=evidence["marks"],
@@ -249,7 +255,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--db")
     parser.add_argument("--guided", action="store_true", help="run the v9 research scheduler")
-    parser.add_argument("--regime", choices=("fixed", "volatile", "seasonal", "decoy", *lifetime.REGIMES))
+    parser.add_argument("--regime", choices=("fixed", "volatile", "seasonal", "decoy", *lifetime.REGIMES, *society.ARMS))
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--rounds", type=int, default=24)
     parser.add_argument("--budget", type=int)
@@ -261,6 +267,8 @@ def main():
     if not guided and args.regime is None:
         args.regime = "private"
     habitat_path = "lifetime.sqlite" if args.regime in lifetime.REGIMES else "habitat.sqlite"
+    if args.regime in society.ARMS:
+        habitat_path = "society.sqlite"
     args.db = args.db or ("unified.sqlite" if guided else habitat_path)
     if args.budget is None:
         args.budget = 112 if guided else CAPACITY

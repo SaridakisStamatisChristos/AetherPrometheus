@@ -1,6 +1,103 @@
-# AetherPrometheus · v18.0 · Does scarcity favor exchange?
+# AetherPrometheus · v19.0 · One continuous world
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v19.0 · One world, overlapping generations
+
+Population turnover, private memory, public signals, construction, exchange
+and institutions now run on the same clock. Seven of eight long worlds
+survived 50,000 days. Every survivor ended with descendants of only one
+of its two founding regions. One world went extinct on day 713.
+
+### Run and resume
+
+From the repository root, use Python 3.10+ and its standard library.
+Repeat the first command to continue from the last committed day. Use
+a separate database for each seed and regime. Zero rounds runs until
+interruption or extinction.
+
+```sh
+python3 experiments/runtime.py --regime society --db world.sqlite --seed 910000 --rounds 100
+python3 experiments/runtime.py --db world.sqlite --inspect 100
+python3 experiments/society_checks.py
+python3 experiments/society_campaign.py --log world1
+python3 experiments/society_campaign.py --holdout --log world2
+sha256sum --check experiments/society.sha256
+```
+
+Campaigns use the same transition in memory, recording totals and
+checkpoints every 1,000 days. CI compares the complete logs with the
+original run digests. The interactive ledger stores every day, including
+the agents, genomes, inventories and public state.
+
+### What interacts
+
+This is a new synthesis of v11–18. Earlier experiments remain available
+with their original parameters. The world starts with 16 random agents,
+four patches and 24 addresses. Each day residents act in shuffled order.
+
+- **Learning and transmission.** A private bit and a public patch mark
+  modify the inventory-based harvest choice. The outcome selects a new
+  private state and outgoing mark. All rules mutate independently.
+  Offspring start without private memories. A mark can outlive its writer.
+- **Production.** Crops regenerate with alternating seasons and random
+  shocks. Aptitude and stacks of two or more stones raise harvest capacity.
+  Three movable stones per patch are conserved. Irrigation boosts regrowth,
+  decays and can be destroyed. Moving a stone costs one energy, building
+  irrigation costs four and migration costs two. Cross-region migration
+  becomes possible after day 60.
+- **Associations.** Adjacent patches pair residents by inherited links
+  then random proposals with mutual veto. Reports and renewed partnerships
+  attach to addresses, while private encounter histories track individuals.
+  Residents can ship goods, publish reports, renew or sanction. A shipment
+  costs one energy. Sanctions cost one and remove three from the recipient.
+- **Demography.** A meal uses one of each crop and provides ten energy.
+  Upkeep costs three. Death occurs at age 32 or energy exhaustion.
+  A resident with at least 56 energy and a local vacancy can transfer 32
+  energy to a newborn. Half of births resample one of 70 policy entries.
+  No group score, immigration from outside or restart rescues a population.
+
+### What happened
+
+| Seed | Days | Maximum lineage depth | Final population | Surviving region of origin |
+|---|---:|---:|---:|---|
+| 910000 | 50,000 | 2,647 | 24 | West |
+| 910001 | 50,000 | 2,649 | 24 | East |
+| 910002 | 50,000 | 2,672 | 24 | East |
+| 910003 | 50,000 | 2,659 | 24 | West |
+| 920000 | 50,000 | 2,669 | 24 | East |
+| 920001 | 50,000 | 2,671 | 24 | West |
+| 920002 | 50,000 | 2,640 | 24 | East |
+| 920003 | 713 | 37 | 0 | Neither |
+
+Depth counts parent-to-child steps from a founder. Origin is an ancestry
+label. Its fixation alone cannot distinguish selection from drift or
+establish conquest. Across 8,346,921 agent-days there were 262,542 births,
+89,502 shipments, 13,494 encounters with opposite goods flowing both ways,
+and 29,270 exposures to marks left by dead writers. Exposure alone does
+not prove cultural learning.
+
+### Matched 600-day controls
+
+Mean meals per world per scheduled day, with zeros after extinction.
+Each column uses 16 seeds starting at 910000 or 920000, including the
+first four long-run seeds. Each treatment evolves from the same founders.
+
+| Regime | Initial | Replication |
+|---|---:|---:|
+| society · all mechanisms | 15.85 | 14.17 |
+| silent · no patch signals | 17.17 | 17.02 |
+| amnesia · private harvest bit cleared | 15.12 | 15.14 |
+| bare · no stone moves or irrigation | 13.07 | 11.72 |
+| isolation · no pair contact | 15.60 | 14.46 |
+| anonymous · compulsory matching without institutions | 14.12 | 13.56 |
+| sealed · no migration | 12.37 | 11.80 |
+| reset · clear structures, marks, reports and links daily | 9.99 | 5.82 |
+
+Disabling patch signals increased average meals in both short campaigns.
+Clearing persistent public state reduced them. These are descriptive
+comparisons. Clearing several mechanisms together cannot identify which
+one mattered, and short-run effects may change over thousands of generations.
 
 ## v18.0 · Scarcity, migration and survival
 
