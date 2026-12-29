@@ -1,6 +1,88 @@
-# AetherPrometheus · v17.0 · When is it worth staying together?
+# AetherPrometheus · v18.0 · Does scarcity favor exchange?
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v18.0 · Scarcity, migration and survival
+
+**Scarcity did not make shipping advantageous on average.** At maximum
+pressure in replication, 21 of 32 open worlds survived, compared with
+all 32 where shipping was disabled and just four without irrigation.
+The sharpest contrast was in population size. Living agents ate on 53.5%
+of days with shipping and 54.8% without it.
+
+### A changing valley
+
+Two separately seeded populations of 12 start in separate regions. Each
+region has two patches with opposite native crops and eight places each.
+After 60 days agents can cross into the corresponding patch of the other
+region. Movement costs two energy, with random priority for scarce places.
+Agents compete for finite crop stocks in the same random order.
+
+Each crop starts at 12 and caps at 16. Wet and dry seasons alternate
+every 15 days in opposite phases. Native crops get seven or five growth
+attempts, marginal crops four or three. Pressure is the percent failure
+chance for each marginal attempt. Native failure is half, rounded down.
+Each patch independently risks a 2% daily disaster clearing crops and
+irrigation. Agents may spend four energy to add one of two persistent
+irrigation levels. Each level adds one unit per crop on ordinary days.
+One level decays every 20 days.
+
+Agents harvest up to two units of their inherited specialty or one of the
+other good. The v16 inventory and receipt rules govern gathering and
+unilateral dispatch. Agents in opposite patches of a region pair by random
+order. Unmatched agents keep their goods. Each shipment costs one energy.
+A meal consumes one of each good for ten energy. Inventory lasts until
+death. There are no v17 reports, vetoes, renewals or sanctions in this
+experiment. The comparison isolates access to shipping within this ecology.
+
+Founders start with 48 energy. Daily upkeep is four. Residents die at
+zero energy or age 64. At 64 energy or above a resident with room in its
+patch gives 32 energy to a newborn. Each birth has a 50% chance of
+resampling one policy entry. No group score or explicit social bonus
+affects reproduction. Irrigation is a supplied option.
+
+### Results on fresh seeds
+
+Each campaign uses 32 seeds across five pressures and seven conditions.
+The table shows mean meals per world per day over days 121–240. Extinct
+worlds contribute zeros. The last column counts open extinctions by day
+240 in replication.
+
+| Pressure | Open initial | Open replication | No shipping replication | No irrigation replication | Extinct |
+|---|---:|---:|---:|---:|---:|
+| 0 | 13.88 | 13.83 | 20.25 | 8.02 | 4/32 |
+| 25 | 11.21 | 10.39 | 17.52 | 5.20 | 3/32 |
+| 50 | 7.19 | 7.95 | 14.22 | 3.08 | 6/32 |
+| 75 | 3.77 | 4.43 | 10.79 | 1.05 | 8/32 |
+| 100 | 2.17 | 2.40 | 7.58 | 0.26 | 11/32 |
+
+All open worlds reached day 60. At maximum pressure, eight initial and
+five replication worlds were already extinct when a matched intervention
+stopped shipping after day 120. Keeping shipping won on meals in 6/11
+non-ties initially and 1/15 in replication. The late cutoff result did
+not replicate consistently. Long-run differences can include selection,
+migration and population changes. These comparisons do not establish an
+individual benefit from withholding a particular shipment.
+
+Other conditions keep borders shut, suppress disasters or raise pressure
+gradually from zero to the target over 240 days. Ramping to 100 yielded
+7.16 daily meals in replication. It also exposes worlds to less total
+stress, so this alone cannot establish adaptation. Seeds recur across
+conditions. The experimental unit is the seed within a pressure level.
+
+### Reproduce v18
+
+Python 3.10+ and the standard library suffice. Each JSONL row stores
+matched summaries. Replay checks stocks, energy flows, population caps,
+births, deaths and identical histories before interventions.
+
+```sh
+python3 experiments/valley_checks.py
+python3 experiments/valley_campaign.py --log first.jsonl
+python3 experiments/valley_checks.py first.jsonl 810000
+python3 experiments/valley_campaign.py --holdout --log second.jsonl
+python3 experiments/valley_checks.py second.jsonl 820000
+```
 
 ## v17.0 · Voluntary associations under individual selection
 

@@ -153,3 +153,12 @@ jobs:
       - run: python3 experiments/institutions_checks.py initial.jsonl 710000
       - run: python3 experiments/institutions_campaign.py --holdout --log replica.jsonl
       - run: python3 experiments/institutions_checks.py replica.jsonl 720000
+  valley:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/valley_checks.py
+      - run: python3 experiments/valley_campaign.py --log first.jsonl
+      - run: python3 experiments/valley_checks.py first.jsonl 810000
+      - run: python3 experiments/valley_campaign.py --holdout --log second.jsonl
+      - run: python3 experiments/valley_checks.py second.jsonl 820000
