@@ -185,3 +185,12 @@ jobs:
       - uses: actions/checkout@v6
       - run: python3 experiments/passage_checks.py
       - run: bash experiments/passage_suite.sh
+  doubt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/doubt_checks.py
+      - run: python3 experiments/doubt_campaign.py doubt.jsonl
+      - run: sha256sum --check experiments/doubt.sha256
+      - run: python3 experiments/doubt_checks.py doubt.jsonl
+      - run: python3 experiments/doubt_report.py doubt.jsonl

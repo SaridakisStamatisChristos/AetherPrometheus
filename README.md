@@ -1,6 +1,105 @@
-# AetherPrometheus · v21.0 · When does memory pay?
+# AetherPrometheus · v22.0 · The origins of doubt
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v22.0 · The origins of doubt
+
+Would a forager pay to check a familiar signal after it starts failing?
+In replication, the evolved populations checked on **10.2%** of trips
+during reliable periods and **41.1%** during unreliable periods.
+Earlier experiences still influenced checking when the last trip matched.
+A simple hand-written strategy earned more energy in 23 of 24 replication
+seeds. Selective checking emerged, but its extra complexity has no
+demonstrated advantage over this reflex.
+
+### Environment and selection
+
+This controlled follow-up to v21 isolates changes in trust across trips.
+The earlier delayed foraging and continuous worlds remain available.
+Each trip has an independent fair food location and a free directional
+cue. Its accuracy cycles between 96% and 50%, with 24 trips at each
+plateau and eight intermediate steps in each direction. Agents see
+neither time nor reliability. Before committing they can spend two
+energy for a second reading, independently correct 90% of the time
+conditional on food location. A meal pays ten. Only net energy affects
+reproduction. Agents receive the meal outcome after choosing.
+
+A random four-state controller maps state and cue to a purchase decision,
+then to a direction and next state using the available reading and eventual
+meal outcome. Each lifetime starts in state zero. There is no prescribed
+update rule for trust. For 120 generations, 64 agents share a new 64-trip
+cycle with random starting phase. Each birth copies the best of three
+random draws with a 70% chance of attempting a single table edit.
+Two controls evolve separately under the same seed numbers. One has a
+single state and the other has four states with a constant 96% reliable cue.
+
+### Frozen populations on fresh weather
+
+Each panel contains 24 independent seeds per design. Each final agent
+plays 512 trips on the same test weather as its paired controls. The
+regular test starts at high reliability. The abrupt test skips ramps
+and the slow test doubles the duration of each phase.
+
+| Measure | Initial | Replication |
+|---|---:|---:|
+| Check during reliable plateau | 12.08% | 10.21% |
+| Check during unreliable plateau | 43.44% | 41.10% |
+| Overall accuracy | 79.34% | 79.48% |
+| Net energy per trip | 7.375 | 7.434 |
+| Memory reset each trip | 6.980 | 6.988 |
+| Random meal feedback, actual payoff retained | 6.972 | 7.022 |
+| Purchases disabled | 6.817 | 6.874 |
+| Separately evolved single state | 6.933 | 7.035 |
+| Raised on reliable cues | 7.148 | 7.308 |
+| Abrupt transitions | 7.421 | 7.437 |
+| Slow transitions | 7.438 | 7.434 |
+| Follow cue, buy and use second reading after a miss | 7.457 | 7.623 |
+
+Both panels showed more checking at low reliability and higher net
+energy than the single-state controls in 24/24 seed pairs each.
+The last row is a post hoc reference policy starting without a purchase.
+The evolved populations beat it in 11/24 and 1/24 pairs respectively.
+These comparisons use the whole population including recent mutations.
+
+### Changing only the past
+
+For each population we replayed 64 paired histories per condition.
+Primary and potential secondary readings stay fixed. We move food
+away from the primary cue on either one or four randomly selected trips
+out of eight, compared with zero. After zero, one or four further
+cue-correct trips, we average over all four current reading combinations.
+These synthetic interventions can produce unusual sequences.
+
+| Change in checking probability, percentage points | Initial | Replication |
+|---|---:|---:|
+| One misleading cue | +14.37 | +13.70 |
+| Four misleading cues | +34.02 | +33.91 |
+| Four followed by one correct cue | +19.16 | +18.68 |
+| Four followed by four correct cues | +4.30 | +4.45 |
+
+In a separate diagnostic with 128 pairs per seed, we kept only pairs
+with identical observations, purchase, choice and meal on the intervening
+ninth trip. Four earlier errors increased checking on trip ten by 8.19
+and 9.74 points. This conditional comparison shows history dependence
+in a subset. It cannot establish explicit confidence estimates or
+subjective doubt. The report uses exploratory two-sided exact sign tests
+across seeds, excluding ties, without multiplicity correction.
+
+### Reproduce offline
+
+Run from the repository root with Python 3 and GNU coreutils.
+The log contains all 144 frozen populations and their measurements.
+The independent table interpreter rechecks all ten score summaries per
+population, sharing the weather generator. The checksum covers the full
+log including history probes.
+
+```sh
+python3 experiments/doubt_checks.py
+python3 experiments/doubt_campaign.py doubt.jsonl
+sha256sum --check experiments/doubt.sha256
+python3 experiments/doubt_checks.py doubt.jsonl
+python3 experiments/doubt_report.py doubt.jsonl
+```
 
 ## v21.0 · Delayed information and the cost of memory
 
