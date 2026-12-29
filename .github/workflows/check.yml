@@ -179,3 +179,9 @@ jobs:
       - run: python3 experiments/complexity_campaign.py --holdout --log cx2
       - run: sha256sum --check experiments/complexity.sha256
       - run: python3 experiments/complexity_probe.py
+  passage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/passage_checks.py
+      - run: bash experiments/passage_suite.sh

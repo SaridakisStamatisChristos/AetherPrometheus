@@ -1,6 +1,91 @@
-# AetherPrometheus · v20.0 · What does computation cost?
+# AetherPrometheus · v21.0 · When does memory pay?
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v21.0 · Delayed information and the cost of memory
+
+When the only useful cue disappears before a choice, can evolution find
+a way to retain it? In the larger replication, agents chose correctly
+60.18% of the time. Clearing their cells between steps reduced that to
+50.82%. Reversing the cue reduced it further to 40.03%.
+
+### Design
+
+This is a controlled foraging experiment alongside the continuous v20
+world. It narrows the variable-length rule controller to three inputs
+(constant, cue and location), binary cells and a route choice. This
+removes inventories and public marks that could carry information around
+the memory intervention. The continuous simulator is unchanged.
+
+A hidden resource side is drawn independently each trip. Upstream the
+cue indicates that side with probability .85. After two transit steps
+the agent commits at a fork. The cue is absent during transit and at
+the fork. Only the final choice counts. A fair coin supplies unwritten
+choices. Food is scored after commitment with no further observation or
+action before settlement. Agents receive no correctness feedback as input.
+
+Each founder has six random conditional writes and one cell. Births can
+change rules, rule order and cell count. In each of 100 generations, the
+best of three random candidates reproduces per birth, with a 60% mutation
+attempt rate. A meal pays ten energy. Every rule test, allocated cell per
+step and successful write costs 1/128 energy. Selection uses net energy
+over twelve trips. Matched reactive populations clear cells before each
+step and retain within-step computation. There is no reward for memory.
+
+### What changed across campaigns
+
+Each panel uses 24 seeds and evaluates all final agents on 128 new trips.
+The initial constant-write design rarely benefited from memory. A second
+design permits a rule to copy the low bit of any sensor or cell. We then
+increased population size using the same seeds and weather as the smaller
+copy-enabled runs. These sequential comparisons are exploratory. Larger
+populations also get more total births and evaluations.
+
+| Design | Agents | Initial accuracy | Replication | Net benefit of retaining cells, initial / replication |
+|---|---:|---:|---:|---:|
+| Constant writes | 20 | 50.53% | 48.82% | 1/24 · 0/24 |
+| Copy enabled | 20 | 52.31% | 51.46% | 3/24 · 1/24 |
+| Copy enabled | 100 | 62.44% | 60.18% | 13/24 · 11/24 |
+
+The last column compares each frozen population with itself under erasure.
+Every remaining comparison tied. In the large replication the mean gain
+was 0.936 net energy per trip. Against separately evolved reactive
+populations, persistent populations won 15/24 comparisons (one-sided
+sign test p = .154), so that stronger comparison was inconclusive.
+
+### Transfer and competition
+
+| Frozen large populations | Initial | Replication |
+|---|---:|---:|
+| Normal | 62.44% | 60.18% |
+| Cells erased | 50.42% | 50.82% |
+| Cue absent | 50.42% | 50.78% |
+| Eight transit steps | 62.44% | 60.18% |
+| Resource on side one 80% of trips | 58.00% | 59.96% |
+| Random cue | 50.28% | 49.64% |
+| Inverted cue | 37.76% | 40.03% |
+| Mapping flips halfway through | 49.78% | 49.56% |
+
+Against reactive opponents from the next independent seed, persistent
+agents took 43.47% of available food in replication. Opponents took
+32.43% and 24.10% went unclaimed. Each pair splits a meal if both choose
+correctly. This is a frozen contest, without competitive coevolution.
+Longer delays preserved performance, but the reversal exposed reliance
+on the original mapping. These results establish neither general reasoning
+nor the ability to relearn a changed mapping.
+
+### Reproduce v21
+
+Run with Python 3.10+ and Bash. The suite uses temporary logs, independently
+replays decisions and energy accounting, and checks all six log digests.
+The final two commands retain a single replication for inspection.
+
+```sh
+python3 experiments/passage_checks.py
+bash experiments/passage_suite.sh
+python3 experiments/passage_campaign.py --copy --large --holdout --log routes.jsonl
+python3 experiments/passage_checks.py routes.jsonl 1140000 100
+```
 
 ## v20.0 · The cost of computation
 
