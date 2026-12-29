@@ -144,3 +144,12 @@ jobs:
       - run: python3 experiments/exchange_checks.py first.jsonl 610000
       - run: python3 experiments/exchange_campaign.py --holdout --log second.jsonl
       - run: python3 experiments/exchange_checks.py second.jsonl 620000
+  institutions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/institutions_checks.py
+      - run: python3 experiments/institutions_campaign.py --log initial.jsonl
+      - run: python3 experiments/institutions_checks.py initial.jsonl 710000
+      - run: python3 experiments/institutions_campaign.py --holdout --log replica.jsonl
+      - run: python3 experiments/institutions_checks.py replica.jsonl 720000

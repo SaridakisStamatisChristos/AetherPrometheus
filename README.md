@@ -1,6 +1,91 @@
-# AetherPrometheus · v16.0 · When does exchange pay?
+# AetherPrometheus · v17.0 · When is it worth staying together?
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v17.0 · Voluntary associations under individual selection
+
+**Agents mostly avoided partnerships.** In replication they spent 1.54%
+of agent-days paired. Opposite goods flowed both ways on just 0.69% of
+agent-days. Average energy beat compulsory random matching but fell short
+of populations evolved in isolation.
+
+### Design
+
+Twelve towns, six per resource region, use v16's production, meals and
+freight. Each resident gathers even when alone. A shipment costs one
+energy and a meal yields ten. Each birth copies the best of three randomly
+sampled residents in its own region by individual net energy. With 50%
+probability one of 30 policy entries is resampled. There is no shared
+fitness, cooperation bonus or prescribed meaning for a report.
+
+- Unattached towns receive one random proposal across regions each day.
+  Both must consent. They can choose to retain a partner by mutual renewal.
+  Partner choice here is a veto and renewal, without ranking candidates.
+- Consent depends on the last private encounter (unknown, no receipt or
+  receipt) and the last public report about that town (unknown or one of
+  two symbols). The partner can publish either symbol or leave the previous
+  report unchanged. Reports are unverified.
+- After simultaneous shipping, receipt of nothing, a local good or an
+  imported good selects independent renewal, reporting and sanction rules.
+  A sanction costs one energy and removes three from the partner. Agents
+  cannot observe fines directly. Fines affect selection, so turning them
+  off in frozen tests only changes costs.
+- Every cohort replaces all residents. Only public reports and renewed
+  links persist at town addresses. Inventories and private memories reset.
+  A new resident can decline renewal after the first inherited encounter.
+
+### Two campaigns
+
+Each campaign uses 64 matched seeds, 80 training cohorts of 16 days and
+eight fresh 24-day evaluation cohorts. Each test begins without records or
+links. Frozen residents are reassigned within regions at each turnover.
+The seed is the independent unit. Energy is per resident per day.
+
+| Training and evaluation | Initial | Replication |
+|---|---:|---:|
+| All options | 6.033 | 6.125 |
+| Sanctions unavailable throughout | 6.134 | 6.118 |
+| Compulsory random matching, no sanctions | 5.227 | 5.068 |
+| Isolation throughout | 6.205 | 6.172 |
+
+Full populations beat evolved isolation in 3/64 initial and 6/64 replication
+seeds, with 33 ties in each. Against evolved compulsory matching they won
+39/61 and 40/58 non-ties. Compulsory matching still allows withholding
+goods. That treatment also removes renewal and sanctions.
+
+### What the records changed
+
+| Frozen full policies | Initial | Replication |
+|---|---:|---:|
+| Clear records and links at turnover | 5.888 | 6.075 |
+| Hide private encounter history | 6.006 | 6.081 |
+| Hide public reports | 5.663 | 5.858 |
+| Rotate reports between towns in the same region | 5.930 | 6.055 |
+| Disable sanctions | 6.090 | 6.134 |
+| Disable renewal | 6.140 | 6.117 |
+| Remove veto | 1.875 | 2.134 |
+| Block contact | 6.197 | 6.131 |
+
+With accurate report addresses, replication energy exceeded the rotated
+condition in 11 seeds and tied in 53. Hiding reports increased time paired
+from 1.54% to 10.07% while lowering energy. Reports appear useful for
+avoiding costly encounters in some populations. This does not establish
+honest reputations, a general benefit of punishment or sustained collective
+prosperity. Reports and links are supplied mechanisms. Their use evolves.
+
+### Reproduce v17
+
+Python 3.10+ and the standard library suffice. Each JSONL row stores final
+policies, energy, activity and inherited state per cohort. The audit
+replays the simulator and separately reconciles goods and energy daily.
+
+```sh
+python3 experiments/institutions_checks.py
+python3 experiments/institutions_campaign.py --log initial.jsonl
+python3 experiments/institutions_checks.py initial.jsonl 710000
+python3 experiments/institutions_campaign.py --holdout --log replica.jsonl
+python3 experiments/institutions_checks.py replica.jsonl 720000
+```
 
 ## v16.0 · When does exchange pay?
 
