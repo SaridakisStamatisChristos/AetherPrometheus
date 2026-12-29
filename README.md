@@ -1,6 +1,95 @@
-# AetherPrometheus · v19.0 · One continuous world
+# AetherPrometheus · v20.0 · What does computation cost?
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v20.0 · The cost of computation
+
+Controllers can gain and lose rules, modules and memory cells. The world
+still uses the v19 ecology, including its resource limits, hazards,
+construction, voluntary transfers and overlapping generations. No score
+rewards controller size, learning or signaling.
+
+### Run a world
+
+Python 3.10+ and its standard library suffice. Repeat the first command to
+continue. Keep each seed and regime in its own database. The original
+v19 engine remains available with `--regime society`.
+
+```sh
+python3 experiments/runtime.py --regime adaptive --db brain.sqlite --seed 1020000 --rounds 100
+python3 experiments/runtime.py --db brain.sqlite --inspect 100
+```
+
+### What can evolve
+
+Each founder has three modules of four conditional writes and one private
+four-state cell. A rule compares a sensor or memory cell with an integer
+and can write a cell or one of eleven action outputs. Later rules can use
+earlier writes. Sensors cover inventory, previous delivery and harvest,
+local resources, region, stones, irrigation, the public signal, the report
+at the agent's own address and a constant. Rules select which inputs to
+use. There is no preset limit on module count, rule count, cell count or
+signal magnitude beyond available resources. Each daily pass is finite.
+
+The action interface is supplied. The controller acts once before movement,
+so it commits to social decisions before seeing today's partner or shipment.
+This changes v19's decision timing. An unwritten gather choice samples
+either crop uniformly. In early pilots a constant default led all eight
+worlds to extinction within 32 days. All reported runs use fresh seeds
+and the random fallback. Other defaults are zero and the signal defaults
+to silence (symbol 2). A signal's presence does not establish meaning.
+
+Offspring start with empty private cells. With probability 0.6 a birth
+attempts a mutation. It can edit a rule, insert or delete a rule, duplicate
+or delete a module, change memory capacity or reorder modules. Removing a
+cell redirects out-of-range reads and resamples invalid writes. The fixed
+control restricts mutation to rule edits. It can still change its wiring.
+
+Each cell, module, rule test and successful write costs one work unit
+per day. The adaptive regime charges one energy per 128 units, carrying
+fractions within a lifetime. Free removes this charge. Expensive multiplies
+it by four. Fixed pays the adaptive rate. These are modeled costs. They
+exclude the simulator's overhead and the cost of representing large symbols.
+
+### Evidence
+
+Eight long runs used two starting seeds crossed with four regimes.
+Seven reached day 40,000. The first adaptive world went extinct on day
+36,136. Its replication reached a depth of 2,085 parent-to-child steps.
+
+| Regime | Terminal rules per resident, initial / replication | Terminal cells, initial / replication |
+|---|---:|---:|
+| Adaptive | extinct / 28.63 | extinct / 7.00 |
+| Free | 72.54 / 47.04 | 11.58 / 28.17 |
+| Fixed | 12 / 12 | 1 / 1 |
+| Expensive | 18.42 / 11.46 | 1.42 / 4.92 |
+
+Two additional 1,000-day panels use 12 seeds each, including the long
+seeds. The 96 short trajectories therefore include eight prefixes.
+Means below weight worlds equally. Rule counts exclude extinct populations.
+Meals per scheduled day include zeros after extinction.
+
+| Regime | Survivors | Rules, initial / replication | Meals, initial / replication |
+|---|---:|---:|---:|
+| Adaptive | 23/24 | 10.73 / 11.96 | 12.20 / 11.49 |
+| Free | 24/24 | 15.46 / 11.94 | 12.43 / 10.95 |
+| Fixed | 24/24 | 12 / 12 | 12.59 / 11.71 |
+| Expensive | 21/24 | 8.90 / 6.86 | 9.25 / 7.40 |
+
+An exploratory fork after day 1,000 compared meals over the next 32 days.
+Clearing private cells daily changed the total in one of 24 adaptive
+worlds, by one meal. Reversing module order once reduced meals in 12
+worlds and increased them in two. One extinct world necessarily tied.
+The memory intervention preserves within-day computation, inventory and
+other ecological state. Extra capacity alone is weak evidence of learning.
+
+The log counts distinct sensor references, potential emitted symbols,
+observed symbols among survivors and structural lineage turnover. A new
+lineage label starts after four inherited changes in cell count or module
+lengths. It establishes at four simultaneous members and is counted as
+lost if no member holds the label at the end. Descendants can carry new
+labels. This bookkeeping cannot establish reproductive isolation or
+biological speciation. These runs do not establish open-ended growth.
 
 ## v19.0 · One world, overlapping generations
 

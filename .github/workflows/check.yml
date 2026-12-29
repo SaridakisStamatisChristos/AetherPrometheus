@@ -170,3 +170,12 @@ jobs:
       - run: python3 experiments/society_campaign.py --log world1
       - run: python3 experiments/society_campaign.py --holdout --log world2
       - run: sha256sum --check experiments/society.sha256
+  complexity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/complexity_checks.py
+      - run: python3 experiments/complexity_campaign.py --log cx1
+      - run: python3 experiments/complexity_campaign.py --holdout --log cx2
+      - run: sha256sum --check experiments/complexity.sha256
+      - run: python3 experiments/complexity_probe.py
