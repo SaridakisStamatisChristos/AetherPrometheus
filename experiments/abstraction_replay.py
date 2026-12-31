@@ -36,7 +36,7 @@ def worlds(seed, arm):
     return days
 
 
-def simulate(program, mode, days, arm):
+def simulate(program, mode, days, arm, meal_feedback=False):
     roots = program[0]
     table = program[1][0] if mode >= 3 else 0
     graph = program[2 if mode >= 3 else 1:]
@@ -104,7 +104,10 @@ def simulate(program, mode, days, arm):
             if mode == 4:
                 regs[10] = symbol
             fire(2, symbol)
-        meals += fire(3, 0) % 2 == goal
+        success = fire(3, 0) % 2 == goal
+        meals += success
+        if meal_feedback:
+            regs[10] = 40*success
     return tests, meals, meals*40-tests, writes, calls, edits
 
 

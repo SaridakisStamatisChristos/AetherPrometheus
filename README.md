@@ -1,6 +1,128 @@
-# AetherPrometheus · v27.0 · The evolution of evolvability
+# AetherPrometheus · v28.0 · The evolution of generalists
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v28.0 · The evolution of generalists
+
+**Changing environments reduced specialization. No individual passed
+the full transfer test.** After 1,000 generations the average score
+on each individual's weakest test was 4.24 energy per day in replication,
+compared with 1.42 for stable-world specialists. A controller that always
+chooses the same outlet for free scores 5 on every balanced test.
+
+The changing-world populations won 42 of 48 direct contests at generation
+120. Their advantage did not persist. At generation 1,000 they won
+6 of 24 initial contests and 16 of 24 replication contests.
+
+### Life on four islands
+
+The v26 graph VM and v27 local reproduction rules now run inside a
+shared ecology. Each island has 16 agents. A lifetime lasts 32 days.
+Only harvested food minus pulse fees affects selection. Agents receive
+no reward for coverage, novelty, memory or generalization.
+
+* Each island begins with its own wiring. After each eight-day season,
+  it draws a new convention from the four familiar ones. Each island
+  also has a daily 1/32 chance of a crash that clears both food stores
+  and reverses the wiring before regrowth.
+* For the last three seasons, half the slots on each island visit
+  other islands. The travel group rotates with a random offset.
+  Travelers keep their state and compete with residents. Reproduction
+  takes place in the natal population. There is no reproductive mixing
+  between islands.
+* Each terminal symbol and outlet pair has a separate food stock.
+  Primary stocks start at 40 energy and cap at 160. Daily growth
+  alternates between plentiful and scarce seasons and varies by patch.
+  All agents commit before food is divided. Correct visitors share
+  the primary stock equally, up to ten energy each, with quarter-unit
+  leftovers retained. The return to a strategy depends on how many
+  other agents use it.
+* Harvesting seeds a secondary patch on the opposite bank. Up to one
+  third of the harvest becomes available the next day after existing
+  secondary stock decays. An agent missing the main route can feed
+  there. The possible sites and dispersal rule are supplied. Occupancy,
+  depletion and yield depend on the evolving populations. Food stores
+  reset at the start of each generation.
+* A pulse costs 0.25 energy. After the choice, the meal amount in
+  quarter units replaces the last symbol in register 10 for the next
+  pulse decision. Memory cells, registers and lifetime link edits
+  persist across migrations. Newborns inherit only the genome and
+  mutation rate. Learning is possible but no update rule is imposed.
+
+### Seven designs, two independent panels
+
+Each panel contains 24 seeds. All seven designs run for 120 generations.
+The full ecology and reference continue to 1,000. The five individual
+controls are measured at generation 120 only.
+
+| ID | Design | Change during evolution |
+|---|---|---|
+| 0 | Complete | All ecological mechanisms |
+| 1 | Residents | No travel |
+| 2 | Stable | Fixed wiring, constant regrowth and no crashes |
+| 3 | Private | No sharing, depletion or secondary patches |
+| 4 | Refill | Sharing remains, with no harvest depletion or secondary patches |
+| 5 | Forget | Clear private state before each day |
+| 6 | Reference | Local fixed wiring, full meals, no travel, competition, secondary food or meal feedback |
+
+All frozen designs face the same tests. For the individual test, restart
+the controller under each of six fixed mappings in each of two shuffled
+orders of 64 single-link routes. Every symbol appears 16 times. Four
+mappings were available in evolution and two were withheld. Harvest
+feedback is available here, including to the reference. The wiring
+must be inferred again after each restart. A pass requires strictly
+more than five net energy per day on **all twelve** tests. This is a
+finite behavioral criterion. The hand-written v26 scanner passes it.
+Zero of 27,648 controller evaluations passed across all recorded
+checkpoints. These include relatives and repeat observations of lineages.
+
+| Generation 1,000 · net energy per day | Complete initial | Reference initial | Complete replication | Reference replication |
+|---|---:|---:|---:|---:|
+| Natal island mapping | 5.152 | 8.947 | 5.299 | 8.583 |
+| Withheld mappings | 4.921 | 4.989 | 4.929 | 4.974 |
+| Mean of individual minima | 4.400 | 0.988 | 4.244 | 1.419 |
+| Shared ecology, each population alone | 3.186 | 2.983 | 3.320 | 2.962 |
+| Mixed contest | 3.309 | 3.428 | 3.338 | 3.241 |
+
+The mixed contests are a follow-up. For each of eight weather streams,
+both designs occupy alternating slots on each island, then exchange
+which design occupies the even slots. Every controller plays once per
+stream. The contest measures earnings against other populations, while
+the separate ecological test includes competition among relatives.
+At generation 1,000 the complete design earned more in the separate
+ecological test in 43 of 48 seeds but only 22 of 48 mixed contests.
+Neither result establishes generalization to unseen wiring.
+
+[Full report](experiments/tides_results.txt) · [Per-seed results](experiments/tides_runs.csv) · [Mixed contests](experiments/tides_contests.csv)
+
+The report uses exploratory two-sided exact sign tests by seed, dropping
+ties with no multiplicity correction. Silent and reset are withheld
+tests without pulses or daily persistence respectively. Secondary is
+energy per day from secondary patches in the separate ecology test.
+The contest file contains seed, generation and summed quarter units for
+complete and reference. Divide each sum by 65,536 for daily energy.
+
+### Reproduce or continue
+
+Use Bash, Python 3 and g++ with C++17 and UBSan. The suite regenerates
+432 population checkpoints and 96 paired contest results. It checks
+the raw log digest, compares summaries, verifies restart for all seven
+designs and independently replays 5,376 individual mapping scores plus
+the silent and reset controls with the Python VM.
+
+```sh
+bash experiments/tides_suite.sh
+g++ -std=c++17 -O3 experiments/generalists.cpp -o tides
+./tides run 0 181000 500 coast.state > gen500.json
+./tides run 0 181000 1000 coast.state > gen1000.json
+```
+
+Arguments after run select design, seed, absolute generation and
+checkpoint file. Checkpoints include the population and pedigree.
+They are written every 100 generations and on completion. Use a single
+writer per path. History storage grows linearly with generations.
+The suite leaves individual scores in `tides.jsonl`. Each score is in
+quarter units across 64 days, ordered by test shuffle then mapping.
 
 ## v27.0 · The evolution of evolvability
 

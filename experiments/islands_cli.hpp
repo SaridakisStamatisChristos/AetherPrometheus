@@ -16,11 +16,11 @@ int number(const string& token, int low, int high) {
     return x;
 }
 
-void save(const State& s, const string& path) {
+void save(const State& s, const string& path, const string& format = "ISLANDS27") {
     string tmp = path+".tmp";
     ofstream out(tmp);
     out.exceptions(ios::failbit | ios::badbit);
-    out << "ISLANDS27 " << s.seed << ' ' << s.mode << ' ' << s.history.size() << '\n';
+    out << format << ' ' << s.seed << ' ' << s.mode << ' ' << s.history.size() << '\n';
     for (const auto& c : s.pop) {
         out << c.rate << ' ' << c.original << ' ' << c.copy << ' ' << c.g.table
             << ' ' << c.g.nodes.size();
@@ -39,7 +39,7 @@ void save(const State& s, const string& path) {
     filesystem::rename(tmp, path);
 }
 
-State loadState(const string& path) {
+State loadState(const string& path, const string& format = "ISLANDS27") {
     ifstream in(path);
     auto get = [&](int lo, int hi) {
         int x;
@@ -47,7 +47,7 @@ State loadState(const string& path) {
         return x;
     };
     string tag;
-    require(bool(in >> tag) && tag == "ISLANDS27");
+    require(bool(in >> tag) && tag == format);
     State s{get(1, 1000000), get(0, Modes-1), {}, {}};
     int steps = get(0, 100000000);
     for (int i = 0; i < N; ++i) {

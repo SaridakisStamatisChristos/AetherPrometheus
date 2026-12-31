@@ -1,0 +1,42 @@
+Panel 181000 energy per day except passes (individual count)
+design generation native withheld minimum passes silent reset ecology secondary
+complete 120 4.978174 4.864998 4.518649 0 4.995041 4.964518 3.118896 0.446116
+residents 120 4.98639 4.917388 4.5441 0 5.005086 4.977214 3.12057 0.435369
+stable 120 5.351602 4.907878 4.208633 0 5.000712 4.971517 3.158091 0.444214
+private 120 5.118806 4.984573 4.755196 0 4.999491 4.991048 2.001938 0.104599
+refill 120 5.152816 4.928864 4.613894 0 5.000102 4.97168 2.729685 0.327866
+forget 120 4.888006 4.872382 4.456441 0 4.998957 4.985514 3.100591 0.442912
+reference 120 6.593651 4.957434 3.234085 0 4.995804 4.988932 2.482335 0.237462
+complete minus reference withheld -0.09244 wins 1 losses 23 ties 0 p 2.98e-06
+complete minus reference minimum 1.28456 wins 20 losses 4 ties 0 p 0.00154388
+complete minus reference ecology 0.63656 wins 23 losses 1 ties 0 p 2.98e-06
+mixed contest complete / reference 3.36554 2.985716
+mixed contest 0.37982 wins 19 losses 5 ties 0 p 0.006610751
+complete 1000 5.151747 4.920945 4.400141 0 5.002518 4.964355 3.185582 0.452652
+reference 1000 8.947463 4.988579 0.987724 0 4.997406 4.999023 2.982859 0.338064
+complete minus reference withheld -0.06763 wins 1 losses 23 ties 0 p 2.98e-06
+complete minus reference minimum 3.41242 wins 24 losses 0 ties 0 p 1.19e-07
+complete minus reference ecology 0.20272 wins 21 losses 3 ties 0 p 0.000277162
+mixed contest complete / reference 3.309226 3.427722
+mixed contest -0.1185 wins 6 losses 18 ties 0 p 0.022655845
+Panel 182000 energy per day except passes (individual count)
+design generation native withheld minimum passes silent reset ecology secondary
+complete 120 5.008654 4.893836 4.625885 0 4.99855 4.974447 3.288706 0.481572
+residents 120 4.979013 4.914747 4.516169 0 4.994202 4.976725 3.261688 0.476028
+stable 120 5.391788 4.89346 4.167676 0 5.00089 4.933105 3.266942 0.478978
+private 120 5.297476 4.961659 4.638939 0 5.0 4.972819 2.236303 0.16689
+refill 120 5.261848 4.952264 4.454806 0 4.999746 4.979004 2.757629 0.335022
+forget 120 4.896599 4.893525 4.45374 0 4.999059 4.987305 3.250081 0.479833
+reference 120 6.415824 4.965071 3.490453 0 5.0 4.995931 2.486801 0.231949
+complete minus reference withheld -0.07124 wins 1 losses 23 ties 0 p 2.98e-06
+complete minus reference minimum 1.13543 wins 20 losses 4 ties 0 p 0.00154388
+complete minus reference ecology 0.80191 wins 24 losses 0 ties 0 p 1.19e-07
+mixed contest complete / reference 3.390946 2.887433
+mixed contest 0.50351 wins 23 losses 1 ties 0 p 2.98e-06
+complete 1000 5.299372 4.929406 4.244245 0 5.002213 4.977376 3.320465 0.479899
+reference 1000 8.583387 4.97391 1.418958 0 4.992727 4.97168 2.962189 0.327881
+complete minus reference withheld -0.0445 wins 5 losses 19 ties 0 p 0.006610751
+complete minus reference minimum 2.82529 wins 24 losses 0 ties 0 p 1.19e-07
+complete minus reference ecology 0.35828 wins 22 losses 2 ties 0 p 3.5882e-05
+mixed contest complete / reference 3.337765 3.240508
+mixed contest 0.09726 wins 16 losses 8 ties 0 p 0.151589632

@@ -85,13 +85,14 @@ int edit(Individual& child, Evolution& e, bool allowCopy) {
     return 1;
 }
 
-void advance(State& s, bool reverse = false, int offset = 0) {
+void advance(State& s, bool reverse = false, int offset = 0, const int* external = nullptr) {
     int t = int(s.history.size()) + offset;
     // Independent per-generation streams make a checkpoint sufficient for replay.
     Evolution selection{mt19937(uint32_t(s.seed)+uint32_t(t)*1000003u), 4};
     Evolution variation{mt19937(uint32_t(s.seed)+uint32_t(t)*1000033u+500000u), 4};
     int score[N];
-    for (int k = 0; k < 4; ++k) {
+    if (external) copy_n(external, N, score);
+    else for (int k = 0; k < 4; ++k) {
         auto days = habitat(s.seed, t >= 900 ? t+1 : t, k, reverse, s.mode == Moving);
         for (int i = k*width; i < (k+1)*width; ++i)
             score[i] = play(s.pop[i].g, days, Normal)[2];

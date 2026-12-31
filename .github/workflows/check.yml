@@ -234,3 +234,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: bash experiments/islands_suite.sh
+  generalists:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash experiments/tides_suite.sh
