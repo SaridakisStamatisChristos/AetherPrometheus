@@ -1,6 +1,116 @@
-# AetherPrometheus · v22.0 · The origins of doubt
+# AetherPrometheus · v23.0 · The origins of experimentation
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v23.0 · The origins of experimentation
+
+Can a population evolve actions whose only benefit is information for
+later decisions? In this controlled follow-up to v22, agents paid to
+change a gate after committing to a harvest. In replication, reversing
+a single paid reading changed the next choice 92.37% of the time.
+A simple fixed schedule still beat every evolved population.
+
+### Two explanations for the same river
+
+Each day both gates start at the same random binary level. One hidden
+gate controls downstream flow and is the productive harvest location.
+The driver starts fair and switches with probability 8% each day.
+Passive observations look identical under either explanation.
+
+1. Choose a harvest gate using the current level and private state.
+2. Leave both gates alone or pay two energy to flip either one temporarily.
+3. Observe the level of the controlling gate downstream. Update state
+   for tomorrow. The gates reset and the intervention has no lasting
+   physical effect.
+
+A correct harvest pays ten energy. Agents never see harvest outcomes
+or energy balances. This deliberately isolates intervention as the only
+source of information about the driver. Selection uses total harvest
+minus costs. There is no bonus for intervening, switching or learning.
+
+As in v22, random tables map state and input to actions and successor
+states. Here each row specifies a harvest, a gate operation and a next
+state for each possible flow. All agents begin in state zero. Each of
+120 generations shares a new 64-day river across 64 agents. The best
+of three random draws reproduces per birth with a 70% chance of one
+attempted table edit. Controls evolve separately with one state or
+with four states and a random driver for readings only.
+
+### Two independent panels
+
+Each panel uses 24 seed pairs per comparison. Each final population,
+including recent mutants, is frozen and evaluated for 512 fresh days.
+All three designs face the same test river per seed. The first three
+rows are percentages. Remaining rows give net energy per day.
+
+| Measure | Initial | Replication |
+|---|---:|---:|
+| Paid interventions | 46.05% | 47.15% |
+| Correct harvest | 79.76% | 81.11% |
+| Correct harvest with random readings after intervention | 48.72% | 49.00% |
+| Normal | 7.055 | 7.168 |
+| Disable operations and remove fees | 4.813 | 5.067 |
+| Randomize the driver for readings only | 3.978 | 4.011 |
+| Invert every paid reading | 1.079 | 0.929 |
+| Reset state daily | 3.733 | 4.046 |
+| Evolved with random readings | 4.944 | 4.834 |
+| Evolved with one state | 4.922 | 4.695 |
+| Fixed driver | 8.316 | 8.568 |
+| 2% daily switch probability | 7.954 | 8.162 |
+| 25% daily switch probability | 5.452 | 5.478 |
+| Independent daily driver | 4.109 | 4.174 |
+| Hand-coded intervention every day | 7.191 | 7.193 |
+| Hand-coded intervention every third day | 7.903 | 7.896 |
+
+Disabling operations reduced energy in 24/24 seed pairs in each panel.
+The periodic reference starts by harvesting gate zero, intervenes from
+day one and carries forward the last identified driver. The three-day
+schedule beat the evolved populations in 48/48 comparisons. It benefits
+from a supplied decoding rule and timer. The report includes all tested
+intervals and exploratory two-sided exact sign tests by seed, dropping
+ties with no multiple-comparison adjustment.
+
+### What did one operation accomplish?
+
+First, substitute the opposite reading at each naturally occurring
+intervention with a following day. Keep tomorrow's level fixed. The next
+harvest choice changed in 91.06% and 92.37% of cases, averaged by seed.
+
+Next, cancel just one operation, refund its cost and provide the passive
+reading instead. Both copies then act freely on identical future rivers.
+The table reports mean cumulative energy for acting minus skipping.
+Only operations with eight future days qualify. We average within each
+population first. Overlapping comparisons cannot be added together.
+
+| Horizon | Initial | Replication |
+|---|---:|---:|
+| Same day | −2.00 | −2.00 |
+| Through next day | +1.76 | +2.43 |
+| Through four more days | +4.91 | +6.32 |
+| Through eight more days | +5.25 | +6.84 |
+
+The behavior demonstrates profitable use of delayed information within
+this designed task. A learned association between an action and a
+reading suffices. The experiment cannot establish deliberate planning
+or an internal causal model. When the driver changes independently each
+day, agents still pay for obsolete information and earn less than the
+expected five energy from freely guessing.
+
+### Reproduce offline
+
+Run with Python 3 and GNU coreutils from the repository root.
+The checksum covers all 144 frozen populations, scores and branching
+counts. A separate interpreter checks all nine aggregate score triples
+per population using the same river generator. Contract tests compare
+the branching calculations with full replay on synthetic trajectories.
+
+```sh
+python3 experiments/gates_checks.py
+python3 experiments/gates_campaign.py gates.jsonl
+sha256sum --check experiments/gates.sha256
+python3 experiments/gates_checks.py gates.jsonl
+python3 experiments/gates_report.py gates.jsonl
+```
 
 ## v22.0 · The origins of doubt
 
