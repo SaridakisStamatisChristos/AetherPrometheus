@@ -203,3 +203,14 @@ jobs:
       - run: sha256sum --check experiments/gates.sha256
       - run: python3 experiments/gates_checks.py gates.jsonl
       - run: python3 experiments/gates_report.py gates.jsonl
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/relay_checks.py
+      - run: python3 experiments/relay_campaign.py relay.jsonl
+      - run: sha256sum --check experiments/relay.sha256
+      - run: python3 experiments/relay_checks.py relay.jsonl > examples.json
+      - run: diff -u experiments/relay_examples.json examples.json
+      - run: python3 experiments/relay_report.py relay.jsonl
+      - run: python3 experiments/relay_adapters.py relay.jsonl

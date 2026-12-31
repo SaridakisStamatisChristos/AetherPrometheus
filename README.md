@@ -1,6 +1,122 @@
-# AetherPrometheus · v23.0 · The origins of experimentation
+# AetherPrometheus · v24.0 · The origins of theory
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v24.0 · The origins of theory
+
+Can a controller use the result of an experiment on a different device?
+In replication, **963 of 1,536** variable-size controllers solved every
+possible route in this binary wiring model, including arbitrarily long
+routes. Another **207** solved every training case but failed on a longer
+route. We can identify the shortest failure for each of them.
+
+### A source and a destination
+
+The source uses v23's two gates. They start at the same observed level.
+An agent can leave them alone or pay two energy to flip one and see the
+resulting flow. The hidden driver selects which gate controls the flow.
+At a separate device the same driver selects an input port. A sequence
+of straight and crossed links carries food from that port to one of two
+outlets. The controller reads the links in order and chooses an outlet
+once. A correct harvest pays ten energy. No outcome feedback is available.
+
+Each source row maps the initial level to an operation and two successor
+states indexed by flow. Each state specifies a final choice and successors
+for straight and crossed links. Founders have four randomly wired states.
+Mutations can edit entries, split a state or remove one. A fixed-size
+control allows only entry edits. A second variable-size control evolves
+with a random source driver independent of the destination.
+
+Each generation uses all 60 combinations of two levels, two drivers and
+all binary routes of length zero through three. No staged curriculum,
+bonus for transfer or state-count cost is used. Each of 64 births takes
+the best of three random draws by net energy, with a 70% chance of a
+mutation attempt. After 160 generations all controllers are frozen.
+Two panels each use 24 seeds per design. Agent counts include descendants
+with identical genomes. The seed is the unit for paired comparisons.
+
+### Exact transfer results
+
+| Measure | Initial | Replication |
+|---|---:|---:|
+| Variable-size controllers fitting all training cases | 1,196 | 1,170 |
+| Correct at every length | 898 | 963 |
+| Populations with at least one all-length solution | 24/24 | 24/24 |
+| Mean states, including unreachable states | 15.36 | 14.54 |
+| Correct at length 3 | 95.96% | 95.76% |
+| Correct at length 4 | 94.43% | 94.72% |
+| Correct at length 8 | 90.82% | 92.12% |
+| Correct at length 32 | 85.01% | 87.69% |
+| Length 32 with interventions disabled | 50% | 50% |
+| Length 32 with state reset after the source | 50% | 50% |
+| Length 32 with independent destination | 50% | 50% |
+| Length 32 with inverted paid reading | 14.99% | 12.31% |
+| Fixed-size control at length 32 | 88.18% | 86.45% |
+| Random-source training control at length 32 | 50% | 50% |
+
+An exact lookup keyed by level, gate-zero intervention result and whole
+route solves all training cases. Its default left choice scores 50% on
+new lengths. A supplied two-state solution can achieve 100% and eight
+net energy. At length 32 variable-size populations averaged 6.505 and
+6.780 energy. They beat free guessing in 22 and 23 seed pairs and the
+fixed control in 12 and 17 respectively. The size advantage is
+inconclusive. The report includes exploratory two-sided exact sign tests
+excluding ties without multiplicity adjustment.
+
+### How to check infinitely many routes
+
+For each source case, pair the controller state with the correct port.
+Follow both possible links from every reachable pair. Straight links
+preserve the correct port and crossed links swap it. Breadth-first
+search returns the first wrong output. If the search finishes without
+a mismatch, every possible continuation stays inside the checked set
+of at most twice the state count. Dynamic programming counts the exact
+number of correct paths at each reported depth.
+
+An independent checker propagates the difference between left and right
+target counts at each state. For an n-state controller every reachable
+state has a path of length at most n−1. Agreement through n checks
+every outgoing edge from one such path per state. Thus the output
+label of each reachable state is consistent under both transitions,
+which suffices by induction. The checker verifies every shortest failure
+length and replays its witness.
+
+[Two frozen examples](experiments/relay_examples.json) show the first
+replication controller in each category. At seed 1420001, index zero,
+level zero and driver zero, route 1110 sends food right. The controller
+chooses left. A one denotes a crossing. The first two rows encode the
+source, with operation zero for passive and one or two for flipping the
+first or second gate. The remaining rows encode states starting at zero.
+
+### Where transfer breaks
+
+In a follow-up, replace each of five links by a pair of pins. Assembly A
+uses 00 for straight and 01 for crossed. Assembly B uses 11 and 10
+respectively. Both preserve the same physical routes. Across all 128
+source and route combinations, replication accuracy was 94.02% directly,
+91.45% on A and 91.94% on B. The two assemblies elicited the same choice
+90.51% of the time.
+
+Reversing the sensor labels on the five direct links without warning
+reduced accuracy to 5.98%. With odd length this changes the expected
+parity and there is no calibration signal. This is a boundary of the
+task. The proof covers familiar link semantics in new combinations.
+A finite controller suffices, so these results do not establish an
+explicit scientific theory or discovery of unfamiliar physical laws.
+
+### Reproduce offline
+
+Use Python 3 and GNU coreutils from the repository root.
+
+```sh
+python3 experiments/relay_checks.py
+python3 experiments/relay_campaign.py relay.jsonl
+sha256sum --check experiments/relay.sha256
+python3 experiments/relay_checks.py relay.jsonl > examples.json
+diff -u experiments/relay_examples.json examples.json
+python3 experiments/relay_report.py relay.jsonl
+python3 experiments/relay_adapters.py relay.jsonl
+```
 
 ## v23.0 · The origins of experimentation
 
