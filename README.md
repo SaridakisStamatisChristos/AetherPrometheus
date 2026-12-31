@@ -1,6 +1,129 @@
-# AetherPrometheus · v24.0 · The origins of theory
+# AetherPrometheus · v25.0 · The origins of understanding
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v25.0 · The origins of understanding
+
+**Calibration emerged under cheap sensing. Transfer to unfamiliar
+symbol meanings failed.** In replication, agents tested a symbol on
+86.34% of days at a cost of 0.25 energy, compared with 1.34% at a cost
+of two. Accuracy rose from 53.92% to 71.79% on familiar wiring but
+reached only 48.97% on two withheld sensor conventions. A supplied
+scanner reached 95.27% on those same withheld tests.
+
+### What changes from v24
+
+This follow-up keeps the two-port routing problem and replaces the
+known link labels with four symbols. A hidden wiring table maps each
+symbol to straight (0) or crossed (1). Food starts on the left. Once per
+day, before seeing the route, the agent can send a pulse from the left
+through any one symbol to observe its outlet. It can also skip the test.
+It then reads a route one symbol at a time and chooses an outlet once.
+A correct harvest pays ten energy. Selection uses only harvest minus
+pulse costs. No signal identifies the wiring, announces changes, reveals
+meal outcomes or rewards learning.
+
+The four training tables are 0011, 1100, 0101 and 1010. The remaining
+balanced tables 0110 and 1001 are withheld except in the explicit
+all-tables control. These are new combinations of familiar symbols.
+Training routes have one, two or three links with probabilities 60%,
+20% and 20%. Wiring is redrawn every 16 days and may repeat.
+
+### Evolving controllers and three comparisons
+
+A random four-state table specifies a pulse action, successors for
+silence and both readings, four symbol transitions, an end transition
+and an outlet in each state. Mutation can edit a field, split a state
+or remove one. A joint controller carries the end transition into the
+next day. The split design preserves the post-pulse state while a
+temporary copy processes the route. Both use the same evolving table.
+That separation is an architectural choice supplied by the experiment.
+
+Each design has two independent panels of 24 seeds. Populations of
+64 evolve for 180 generations, each with a fresh 64-day lifetime.
+Each offspring copies the best of three random draws with a 70% chance
+of a mutation attempt. Frozen populations then play 512 new days per
+condition. Each lifetime starts in state zero.
+
+1. With two-energy pulses the original variable-size design rarely
+   investigated. Controls used four fixed states, random readings or
+   training on all six tables.
+2. On fresh seeds we compared joint and split state plus a split
+   random-reading control. To balance opposite outlets, each generation
+   used the four training tables in random order with identical routes
+   across the four blocks. Tests still use independently drawn routes.
+3. On another two panels we compared both prices under that balanced
+   design, with separate random-reading controls. The price comparison
+   matches initial populations, environments and random seeds. These
+   sequential follow-ups are exploratory.
+
+### Frozen results
+
+| Measure | Initial | Replication |
+|---|---:|---:|
+| Original variable-size accuracy | 52.12% | 51.88% |
+| Balanced split accuracy, first follow-up | 55.72% | 55.07% |
+| Matched split accuracy, full price | 52.91% | 53.92% |
+| Matched split accuracy, cheap pulses | 73.73% | 71.79% |
+| Cheap pulses, trained on random readings | 53.88% | 53.05% |
+| Cheap pulses, withheld wiring | 49.47% | 48.97% |
+| Cheap pulses, five links on familiar wiring | 60.03% | 58.66% |
+| Cheap pulses, five links on withheld wiring | 49.99% | 49.77% |
+| Cheap pulses, net energy per day | 7.147 | 6.963 |
+
+Lower price improved accuracy in 24/24 and 23/24 seed pairs. In both
+panels, disabling pulses or replacing readings with random bits reduced
+net energy in 24/24 pairs. Resetting memory between days reduced it
+in 22/24 and 18/24 pairs with one replication tie. The hand-coded
+scanner cycles through the four symbols, stores each latest reading
+and computes the route using those readings. It beat the evolved
+populations on familiar wiring in 48/48 comparisons. Repeated symbols
+can cancel on even routes, so a no-information policy can exceed 50%
+on mixed lengths. The report uses exploratory two-sided exact sign
+tests across seeds, excluding ties, without multiplicity adjustment.
+
+### Recovery, state reuse and unfamiliar mechanisms
+
+After 16 single-link days, reverse every symbol meaning without warning.
+For the cheap split design, replication accuracy was 64.90% on the
+first new day, 78.44% on days two through four, and 79.02% on days
+nine through sixteen. The agent can test a symbol even on day one.
+These measurements show recovery in performance. They cannot establish
+that agents explicitly recognize a reversal.
+
+A separate diagnostic copies the same state after 16 pulse opportunities
+into all four single-link devices and all 64 three-link devices with no
+further sensing. Replication accuracy on familiar mappings fell from
+79.21% to 65.19%. Reversing link order preserves the correct answer
+but agents agreed with their own original choice only 74.43% of the
+time. Replacing the final link by a valve that always sends food to
+its left-input result reduced accuracy to 50.57%. Such a valve is
+indistinguishable from an ordinary link using left-input pulses alone.
+
+An exhaustive graph search pairs controller state with the correct
+port after each nonempty route. For each symbol it follows the actual
+transition and toggles the port only for a crossing. Exhausting the
+reachable pairs without an error proves correctness for every nonempty
+length under that mapping. Just 49 of 6,144 replication controller and
+familiar-table pairs passed, and zero of 3,072 withheld pairs passed.
+These counts include related agents. They do not measure independent
+discoveries or demonstrate general understanding.
+
+### Reproduce offline
+
+Use Python 3 and GNU coreutils from the repository root. The log stores
+528 frozen populations. An independent interpreter checks the eight
+aggregate score triples and reversal measurements for each population
+using the shared world generator.
+
+```sh
+python3 experiments/calibration_checks.py
+python3 experiments/calibration_campaign.py calibration.jsonl
+sha256sum --check experiments/calibration.sha256
+python3 experiments/calibration_checks.py calibration.jsonl
+python3 experiments/calibration_report.py calibration.jsonl
+python3 experiments/calibration_transfer.py calibration.jsonl
+```
 
 ## v24.0 · The origins of theory
 

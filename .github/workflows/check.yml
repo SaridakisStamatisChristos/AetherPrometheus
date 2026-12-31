@@ -214,3 +214,13 @@ jobs:
       - run: diff -u experiments/relay_examples.json examples.json
       - run: python3 experiments/relay_report.py relay.jsonl
       - run: python3 experiments/relay_adapters.py relay.jsonl
+  calibration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 experiments/calibration_checks.py
+      - run: python3 experiments/calibration_campaign.py calibration.jsonl
+      - run: sha256sum --check experiments/calibration.sha256
+      - run: python3 experiments/calibration_checks.py calibration.jsonl
+      - run: python3 experiments/calibration_report.py calibration.jsonl
+      - run: python3 experiments/calibration_transfer.py calibration.jsonl
