@@ -1,6 +1,124 @@
-# AetherPrometheus · v25.0 · The origins of understanding
+# AetherPrometheus · v26.0 · The origins of abstraction
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v26.0 · The origins of abstraction
+
+**The graph programs did not reliably learn variable binding.** Across
+five designs, no frozen controller passed all 24 binding cases. A
+hand-written program using the same instruction set passed every case.
+On the replication panel it reached 95.46% accuracy on withheld symbol
+mappings, where the base evolved programs reached 48.92%.
+
+### A graph that can change during life
+
+This controlled follow-up to v25 replaces state tables with small
+programs. Four entry points handle choosing a pulse, receiving the
+reading, seeing each symbol and choosing the outlet. Entry points may
+share nodes. Programs start with 12 random nodes, six writable byte
+registers, a current input and a constant one. The low bit of register
+zero chooses an outlet. Its value modulo nine selects silence or one
+of eight symbol and input-port combinations before the route is visible.
+
+* Each node has a normal and alternate edge. Programs can copy, add,
+  XOR, load literals, branch on equality and stop. A call saves the
+  continuation. Return resumes it, allowing nested reusable subroutines.
+* Writes allocate sparse cells at register-selected addresses. Reads
+  from unwritten cells yield zero. Programs can bind a value to a key
+  and retrieve it later. The reference scanner uses the symbol as key.
+* A link instruction can redirect a node's normal edge for the rest
+  of the lifetime or until another edit. The override takes effect on
+  subsequent visits. Register values select both endpoints.
+* Heritable edits redirect entries, change instructions, insert nodes,
+  copy a successor or delete a node and repair its incoming edges.
+  Only the inherited graph passes to offspring. Registers, cells and
+  modified links start empty at birth.
+
+The event budget is 12 instructions, including calls. A stack is local
+to one event. Registers, cells and link changes persist between events.
+The event budget and byte addressing are finite. The graph size has no
+separate preset ceiling.
+
+### Procedural worlds and selection
+
+Wiring is sampled at birth and redrawn with probability 1/16 each
+subsequent day. Each link has a uniform symbol. Routes start with one
+link and continue with probability 1/3 after each link. This produces
+fresh routes without a curriculum or a fixed maximum route length.
+The symbol alphabet and underlying training mechanisms remain finite.
+
+As in v25, food starts on the left. Tables 0011, 1100, 0101 and 1010
+specify which of four symbols swap the ports. A paid pulse through
+one symbol can enter either port. The outlet is observed before the
+route, with no harvest feedback. A correct meal pays ten energy and a
+pulse costs 0.25. Nothing else affects selection. Every generation
+uses 64 days shared by 64 agents. The best of three random draws
+reproduces per birth, with a 70% mutation attempt rate. After 180
+generations all inherited graphs are frozen.
+
+Two panels each use 24 seeds per design. Designs 0–2 share seeds.
+Design 0 has all base operations, 1 holds the node count at 12 and 2
+disables lifetime rewiring during evolution. For design 2 the static
+replay is its native condition. Its ordinary replay re-enables rewiring.
+A follow-up on new seeds gives both designs 3 and 4 a mutable 16-bit
+truth table for a Boolean operation on two two-bit operands. In 3
+three spare input registers stay zero. In 4 they retain the last pulse
+action, reading and route symbol. Both start from identical genomes.
+
+### Frozen transfer tests
+
+Each evaluation uses 256 new days. The two withheld mappings are 0110
+and 1001. In the unseen valve mechanism, symbols zero and one force
+their output independently of the input port. Right-port probes can
+distinguish this change. A separate length-five test is a distribution
+shift since geometric training routes can already reach five links.
+
+| Accuracy | Initial | Replication |
+|---|---:|---:|
+| Base graph on ordinary wiring | 50.32% | 50.25% |
+| Fixed node count on ordinary wiring | 50.70% | 49.92% |
+| Rewiring disabled in evolution and replay | 50.76% | 50.78% |
+| Base graph on withheld mappings | 50.04% | 48.92% |
+| Base graph on valves | 49.22% | 49.58% |
+| Base graph on five links | 49.19% | 51.27% |
+| Truth table with transient inputs | 51.51% | 50.92% |
+| Truth table with retained inputs | 53.28% | 50.79% |
+| Retained inputs on withheld mappings | 51.92% | 50.69% |
+| Reference scanner on base panel withheld mappings | 96.01% | 95.46% |
+
+The scanner cycles through four left-port pulses and uses indirect
+writes and reads to accumulate the parity of the route. It is an
+authored feasibility check and never enters evolution. A forced valve
+can invalidate its assumed parity rule.
+
+For the binding diagnostic, restart each controller under each of six
+mappings. Give it 16 days of single-symbol routes cycling through all
+four symbols. From the same history test all four possible next
+symbols separately. A pulse is still allowed before that symbol.
+Passing all cases would demonstrate successful behavior on this finite
+test. It would not by itself establish an internal abstraction.
+
+[Full results](experiments/abstraction_results.txt) include energy,
+operation counts, binding tests and replays disabling pulses, memory
+cells, calls, rewiring or persistence between days. Counts include
+related genomes. Comparisons use seeds as units with exploratory
+two-sided exact sign tests, dropping ties and without multiplicity
+adjustment. The results constrain these designs and search budgets.
+They do not rule out other ways of evolving the behavior.
+
+### Reproduce offline
+
+Run with Bash, g++ supporting C++17 and UBSan, Python 3 and GNU coreutils.
+
+```sh
+bash experiments/abstraction_suite.sh
+```
+
+The suite runs graph contracts, regenerates all 240 populations, checks
+the log digest and compares the report. An independent Python VM
+regenerates the worlds and checks the aggregate scores and operation
+counts across 138,240 frozen trajectories. The local log
+`abstraction.jsonl` contains every genome and its population's scores.
 
 ## v25.0 · The origins of understanding
 
