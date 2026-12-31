@@ -85,7 +85,7 @@ tests across seeds, excluding ties, without multiplicity adjustment.
 ### Recovery, state reuse and unfamiliar mechanisms
 
 After 16 single-link days, reverse every symbol meaning without warning.
-For the cheap split design, replication accuracy was 64.90% on the
+For the cheap split design, replication accuracy was 64.89% on the
 first new day, 78.44% on days two through four, and 79.02% on days
 nine through sixteen. The agent can test a symbol even on day one.
 These measurements show recovery in performance. They cannot establish
@@ -108,6 +108,8 @@ length under that mapping. Just 49 of 6,144 replication controller and
 familiar-table pairs passed, and zero of 3,072 withheld pairs passed.
 These counts include related agents. They do not measure independent
 discoveries or demonstrate general understanding.
+
+[Full campaign results](experiments/calibration_results.txt) include the control arms, paired comparisons and transfer counts.
 
 ### Reproduce offline
 

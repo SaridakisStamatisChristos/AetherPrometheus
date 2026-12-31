@@ -44,7 +44,7 @@ def report(data, base):
         ("split", "split_sham") if base in FOLLOWUP else ("split_low", "split_low_sham"))
     rows = panel[main]
     print("transfer same, changed, recovery and purchases (1, 2-4, 5-8, 9-16)",
-          [round(mean(r["transfer"][i] for r in rows)/(SIZE*32*d), 5)
+          [round(mean(r["transfer"][i] for r in rows)/(SIZE*32*d), 8)
            for i, d in enumerate((4, 4, 1, 3, 4, 8, 1, 3, 4, 8))])
     net = [r["scores"]["normal"][2]/(SIZE*DAYS) for r in rows]
     for arm in ("deny", "sham", "reset", "invert"):

@@ -1,0 +1,79 @@
+Panel 1510000 pulses, correct, net, novel correct, long correct, novel long
+variable 0.024317 0.521217 5.163539 0.509375 0.501019 0.502143
+fixed 0.038648 0.524796 5.170659 0.505564 0.49993 0.502288
+sham 0.020625 0.512891 5.087662 0.50428 0.503698 0.502524
+all 0.029789 0.518079 5.121213 0.503133 0.49703 0.501813
+transfer same, changed, recovery and purchases (1, 2-4, 5-8, 9-16) [0.49810282, 0.50189718, 0.5037028, 0.49816895, 0.50123596, 0.50536092, 0.01985677, 0.02072483, 0.02114868, 0.02071635]
+energy vs deny -0.041107 wins 1 losses 23 ties 0 two-sided p 2.9802322387695312e-06
+energy vs sham 0.007357 wins 18 losses 4 ties 2 two-sided p 0.004343509674072266
+energy vs reset 0.063802 wins 14 losses 10 ties 0 two-sided p 0.5412561893463135
+energy vs invert 0.015282 wins 17 losses 5 ties 2 two-sided p 0.01690053939819336
+energy vs sham training 0.075877 wins 16 losses 8 ties 0 two-sided p 0.15158963203430176
+energy vs scanner -2.343297 wins 0 losses 24 ties 0 two-sided p 1.1920928955078125e-07
+Panel 1520000 pulses, correct, net, novel correct, long correct, novel long
+variable 0.022045 0.518791 5.143822 0.508457 0.49637 0.494685
+fixed 0.031565 0.511973 5.0566 0.509425 0.497766 0.501906
+sham 0.020412 0.514189 5.101069 0.504248 0.503707 0.500298
+all 0.024367 0.50839 5.035164 0.50877 0.501076 0.498792
+transfer same, changed, recovery and purchases (1, 2-4, 5-8, 9-16) [0.49581401, 0.50418599, 0.4958903, 0.50246175, 0.50037638, 0.50251261, 0.01692708, 0.01951769, 0.01884969, 0.01842499]
+energy vs deny -0.033943 wins 0 losses 24 ties 0 two-sided p 1.1920928955078125e-07
+energy vs sham 0.007228 wins 13 losses 9 ties 2 two-sided p 0.5234670639038086
+energy vs reset 0.023115 wins 7 losses 17 ties 0 two-sided p 0.06391465663909912
+energy vs invert 0.016965 wins 15 losses 7 ties 2 two-sided p 0.13380050659179688
+energy vs sham training 0.042753 wins 13 losses 11 ties 0 two-sided p 0.8388197422027588
+energy vs scanner -2.366269 wins 0 losses 24 ties 0 two-sided p 1.1920928955078125e-07
+Panel 1530000 pulses, correct, net, novel correct, long correct, novel long
+joint 0.019271 0.531544 5.276896 0.505199 0.510153 0.505169
+split 0.010868 0.557186 5.550125 0.495065 0.491049 0.498418
+split_sham 0.011066 0.556978 5.547643 0.494757 0.498463 0.496387
+transfer same, changed, recovery and purchases (1, 2-4, 5-8, 9-16) [0.50036621, 0.49963379, 0.5012207, 0.49970161, 0.49583944, 0.49562073, 0.01139323, 0.01036241, 0.01082357, 0.01094564]
+energy vs deny -0.026377 wins 0 losses 15 ties 9 two-sided p 6.103515625e-05
+energy vs sham -0.003377 wins 4 losses 10 ties 10 two-sided p 0.1795654296875
+energy vs reset -0.00058 wins 10 losses 8 ties 6 two-sided p 0.8145294189453125
+energy vs invert -0.004804 wins 3 losses 11 ties 10 two-sided p 0.057373046875
+energy vs sham training 0.002482 wins 13 losses 11 ties 0 two-sided p 0.8388197422027588
+energy vs scanner -1.96078 wins 0 losses 24 ties 0 two-sided p 1.1920928955078125e-07
+Panel 1540000 pulses, correct, net, novel correct, long correct, novel long
+joint 0.019334 0.527416 5.235494 0.494834 0.49835 0.502651
+split 0.006916 0.550677 5.492938 0.50205 0.5033 0.498909
+split_sham 0.014548 0.567132 5.642227 0.498627 0.497862 0.503702
+transfer same, changed, recovery and purchases (1, 2-4, 5-8, 9-16) [0.49983724, 0.50016276, 0.49058024, 0.50015598, 0.50276184, 0.49826558, 0.00748698, 0.00689019, 0.00655111, 0.00673421]
+energy vs deny -0.013629 wins 1 losses 14 ties 9 two-sided p 0.0009765625
+energy vs sham 0.001149 wins 6 losses 8 ties 10 two-sided p 0.79052734375
+energy vs reset -0.006271 wins 8 losses 8 ties 8 two-sided p 1
+energy vs invert 0.002752 wins 7 losses 7 ties 10 two-sided p 1
+energy vs sham training -0.149289 wins 12 losses 12 ties 0 two-sided p 1
+energy vs scanner -2.004946 wins 0 losses 24 ties 0 two-sided p 1.1920928955078125e-07
+Panel 1550000 pulses, correct, net, novel correct, long correct, novel long
+split_low 0.90527 0.737306 7.146742 0.494705 0.600334 0.499949
+split_low_sham 0.021814 0.538807 5.382616 0.497162 0.498131 0.49603
+split 0.005789 0.529086 5.279279 0.502828 0.506386 0.496731
+split_sham 0.0089 0.546099 5.443194 0.493092 0.503382 0.496662
+transfer same, changed, recovery and purchases (1, 2-4, 5-8, 9-16) [0.53141276, 0.46858724, 0.66192627, 0.80439589, 0.80928548, 0.81596883, 0.94156901, 0.84006076, 0.91385905, 0.90997314]
+energy vs deny 2.050803 wins 24 losses 0 ties 0 two-sided p 1.1920928955078125e-07
+energy vs sham 2.105967 wins 24 losses 0 ties 0 two-sided p 1.1920928955078125e-07
+energy vs reset 1.084209 wins 22 losses 2 ties 0 two-sided p 3.5881996154785156e-05
+energy vs invert 4.123117 wins 24 losses 0 ties 0 two-sided p 1.1920928955078125e-07
+energy vs sham training 1.764126 wins 24 losses 0 ties 0 two-sided p 1.1920928955078125e-07
+energy vs scanner -2.091376 wins 0 losses 24 ties 0 two-sided p 1.1920928955078125e-07
+scanner novel accuracy 0.9539388020833334
+accuracy vs full cost 0.20822 wins 24 losses 0 ties 0 two-sided p 1.1920928955078125e-07
+Panel 1560000 pulses, correct, net, novel correct, long correct, novel long
+split_low 0.863416 0.717929 6.963432 0.489703 0.586599 0.49773
+split_low_sham 0.054092 0.530473 5.291208 0.501036 0.501784 0.500598
+split 0.013364 0.539178 5.365054 0.495514 0.498397 0.500399
+split_sham 0.010695 0.547412 5.452726 0.50128 0.508878 0.49803
+transfer same, changed, recovery and purchases (1, 2-4, 5-8, 9-16) [0.52571615, 0.47428385, 0.64894613, 0.78441705, 0.79153951, 0.79015605, 0.90934245, 0.79964193, 0.88757324, 0.88846842]
+energy vs deny 1.754997 wins 24 losses 0 ties 0 two-sided p 1.1920928955078125e-07
+energy vs sham 1.954074 wins 24 losses 0 ties 0 two-sided p 1.1920928955078125e-07
+energy vs reset 0.554827 wins 18 losses 5 ties 1 two-sided p 0.010622024536132812
+energy vs invert 3.89558 wins 24 losses 0 ties 0 two-sided p 1.1920928955078125e-07
+energy vs sham training 1.672224 wins 24 losses 0 ties 0 two-sided p 1.1920928955078125e-07
+energy vs scanner -2.290149 wins 0 losses 24 ties 0 two-sided p 1.1920928955078125e-07
+scanner novel accuracy 0.9527180989583334
+accuracy vs full cost 0.17875 wins 23 losses 1 ties 0 two-sided p 2.9802322387695312e-06
+Single link, three links, clamp, reversed-order agreement, exact
+1550000 trained [0.809448, 0.666262, 0.513613, 0.747823, 0.001953] exact 12 of 6144
+1550000 withheld [0.488281, 0.501043, 0.499547, 0.749766, 0.0] exact 0 of 3072
+1560000 trained [0.792074, 0.651868, 0.505694, 0.744339, 0.007975] exact 49 of 6144
+1560000 withheld [0.479085, 0.496908, 0.495331, 0.748149, 0.0] exact 0 of 3072
