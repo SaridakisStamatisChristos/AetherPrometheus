@@ -42,11 +42,10 @@ int destination(const Day& d) {
 }
 
 // Random streams for weather and routes do not depend on population actions.
-Census life(const State& s, int design, int tick) {
+template<class Decide, class Feed>
+Census ecology(int seed, int design, int tick, Decide decide, Feed feed) {
     Census c;
-    vector<Machine> minds;
-    for (auto& agent : s.pop) minds.emplace_back(agent.g, Normal);
-    mt19937 weather(uint32_t(s.seed)+uint32_t(tick)*7919u);
+    mt19937 weather(uint32_t(seed)+uint32_t(tick)*7919u);
     auto routes = world(int(weather()%2000000000)+1, daysPerLife, Normal);
     Stocks stock, gardens{};
     for (auto& bank : stock) bank.fill(160);
@@ -82,12 +81,6 @@ Census life(const State& s, int design, int tick) {
         array<int, N> site{}, patch{}, hit{}, bill{};
         Stocks demand{}, visitors{};
         for (int i = 0; i < N; ++i) {
-            auto& m = minds[i];
-            if (design == Forget) {
-                m.r.fill(0);
-                m.links.clear();
-                m.cells.clear();
-            }
             int home = i/width;
             bool travel = design != Residents && design != Reference &&
                           (i%width+offset)%width < width/2;
@@ -95,7 +88,7 @@ Census life(const State& s, int design, int tick) {
             c.migrations += site[i] != home;
             Day& d = routes[day];
             d.code = location[site[i]];
-            int choice = choose(m, d, bill[i]);
+            int choice = decide(i, d, bill[i]);
             hit[i] = choice == destination(d);
             patch[i] = 2*d.route.back()+choice;
             demand[site[i]][patch[i]] += hit[i];
@@ -121,12 +114,26 @@ Census life(const State& s, int design, int tick) {
             c.consumed += meal;
             c.pulses += bill[i];
             // Last meal is visible to the next pulse decision, never the current one.
-            if (design != Reference) minds[i].r[10] = meal;
+            if (design != Reference) feed(i, meal);
         }
         for (int k = 0; k < 4; ++k) for (int j = 0; j < 8; ++j)
             gardens[k][j] = min(640, gardens[k][j]*15/16+seedsNext[k][j]);
     }
     return c;
+}
+
+Census life(const State& s, int design, int tick) {
+    vector<Machine> minds;
+    for (auto& agent : s.pop) minds.emplace_back(agent.g, Normal);
+    return ecology(s.seed, design, tick, [&](int i, const Day& d, int& bill) {
+        auto& m = minds[i];
+        if (design == Forget) {
+            m.r.fill(0);
+            m.links.clear();
+            m.cells.clear();
+        }
+        return choose(m, d, bill);
+    }, [&](int i, int meal) { minds[i].r[10] = meal; });
 }
 
 void grow(State& s, int design) {

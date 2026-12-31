@@ -1,6 +1,178 @@
-# AetherPrometheus · v28.0 · The evolution of generalists
+# AetherPrometheus · v29.0 · The evolution of development
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v29.0 · The evolution of development
+
+**241 of 3,072 developmental controllers passed the v28 transfer
+screen after 1,000 generations.** Blocking growth or hiding meal
+feedback eliminated all 241 passes. But 149 random founders and
+216 descendants of random reproduction passed too. The new architecture
+makes the behavior accessible. The evidence for a reliable advantage
+from selection is weak.
+
+### One controller, two histories
+
+![Alternating and grouped symbol histories for the same controller](experiments/development_trace.svg)
+
+Both histories present each symbol 16 times under the same mapping
+1010. With grouped symbols the controller grew four cells and got
+60 meals. With alternating symbols it grew three and got 30. The
+first four decisions in the alternating history all failed. The same
+unoccupied sites kept sharing a single cell, so learning about one
+symbol could change the response to another.
+
+This example was selected after testing. Among developmental passers
+at generation 1,000, we chose the best worst-case net energy across
+eight fresh orders and all 16 binary mappings. We then tried each of
+24 symbol permutations under all six balanced mappings, both cycling
+the four symbols and grouping them in blocks of 16. The figure shows
+the lowest-scoring sequence under each arrangement. This controller
+passed 78/144 cycling cases and 144/144 grouped cases. Of the 241
+original passers, 46 cleared every cycling case and 101 cleared every
+grouped case.
+
+[Day-by-day trace](experiments/development_trace.csv) · [Inherited edits](experiments/development_edits.csv)
+
+### What grows
+
+The simulator reuses v28's shared ecology, local competitors, migration,
+seasonal scarcity, shocks, depletion and seed dispersal. A controller
+starts each lifetime with one cell at site zero. Four potential sites
+correspond to the four sensory symbols. **This correspondence is
+provided by the architecture.** A new cell copies the founding cell's
+current bit and type. Unoccupied sites use the founder until its
+division rule fires. Cells persist for the 32-day lifetime.
+
+Three inherited gene segments each specify seven fields. In order,
+they are the signal, memory update, division, connection, type switch,
+decay and pulse rules. A type selects which segment a cell expresses.
+The first five fields are mutable truth tables. Their inputs are:
+
+| Operation | Inputs or effect |
+|---|---|
+| Signal | Current bit, incoming route signal, neighbor bit and pulse reading |
+| Memory update | Current bit, last local output, outlet choice and whether food arrived |
+| Division | Founder's bit and incoming signal |
+| Connection | Previous active site's last output and local output |
+| Type switch | Updated bit and whether food arrived |
+
+The founding type selects silence or one of eight pulses before seeing
+the route. A pulse costs 0.25 energy. Its reading initializes the route
+signal. Silence initializes it to zero. A visited cell can connect to
+the previous distinct site when the two sites differ. An incoming
+one-bit message resets the connection's age. A daily aging step removes
+an edge after its age exceeds one plus the type's decay field. Cell
+updates and cyclic type switches occur only after harvest and only for
+visited cells. Types, cell state and links are never inherited.
+
+A meal pays at most ten energy. Every live cell costs 2/128 energy
+per day and every incoming edge costs 1/128. Selection uses harvested
+energy minus pulses and maintenance. No transfer cases, growth targets,
+intelligence scores or complexity bonuses influence reproduction.
+
+### Evolution and controls
+
+Each generation contains four local populations of 16. Each birth
+samples three local candidates with replacement and copies the best
+net energy earner. A random local donor supplies a random segment
+with probability 1/4. With probability 0.7 one field is targeted for
+a bit flip or redraw. The neutral control copies the first sampled
+candidate regardless of payoff. Its remaining operators are identical.
+This is a new controller and reproduction scheme, so comparisons to
+v28 across versions cannot isolate the effect of growth.
+
+Two panels use 24 independent seeds each. All nine designs are tested
+at birth and after 120 generations. Four continue through 1,000.
+The same initial genomes are used for each design within a seed.
+
+| ID | Design | Difference from the developmental treatment |
+|---|---|---|
+| 0 | Develop | One founder and all developmental operations |
+| 1 | Fixed | Four cells at birth, permanent ring, one type, mutable state |
+| 2 | Single | No division |
+| 3 | No contact | No incoming links |
+| 4 | One type | No type switching |
+| 5 | No meal | Meal feedback hidden during updates |
+| 6 | Free | No maintenance during evolution, ordinary costs at test |
+| 7 | Flexible | Four cells at birth, plastic links and types |
+| 8 | Neutral | Random reproduction |
+
+### Transfer and counterfactuals
+
+As in v28, each mapping test starts from birth and gives 64 single-link
+decisions with feedback. Four training mappings and two withheld ones
+are each tried in two shuffled orders. A pass requires more than five
+net energy per day on **every** test. Five is the free constant-choice
+benchmark. Maintenance makes that threshold slightly harder here.
+
+| Passes out of 1,536 per panel | Initial | Replication |
+|---|---:|---:|
+| Develop, random founders | 81 | 68 |
+| Develop, generation 120 | 89 | 111 |
+| Develop, generation 1,000 | 138 | 103 |
+| Fixed, generation 1,000 | 136 | 119 |
+| Flexible, generation 1,000 | 189 | 237 |
+| Neutral, generation 1,000 | 122 | 94 |
+
+At generation 1,000, development beat neutral reproduction on pass
+counts in 12 of 24 initial seeds and 10 of 24 replication seeds.
+The design starting with all four plastic cells had the most passes.
+Mean developmental earnings on the two withheld mappings were 4.912
+and 4.654. Passing individuals were a minority in both panels.
+
+Keeping the same 241 developmental passers and changing one condition
+at a time left 195 passes without incoming messages, 57 without type
+switches and 147 without pruning. None passed without division or
+without meal feedback. These interventions also change later activity
+and maintenance. They establish dependence under these conditions,
+not a universal requirement for developing controllers.
+
+Among those 241, 131 passed eight additional orders on all balanced
+mappings. Only 56 passed those orders across all 16 possible mappings.
+Only one passed a separate challenge using all 64 three-link routes
+in a single shuffled order under each balanced mapping. Success on
+single symbols does not demonstrate general route composition.
+
+[Full report](experiments/development_results.txt) · [Per-seed results](experiments/development_runs.csv)
+
+In the CSV, ecology measures a fresh shared lifetime, withheld and
+worst are mean test energy per day, and passes through reversal count
+individuals. Follow-up counts are restricted to original passers.
+Reversal measures the second half of a 64-day test with the mapping
+complemented after day 32. Cells is the daily mean live count. Links,
+cuts, switches and messages are lifetime counts per agent. Upkeep is
+daily energy. The independent unit is the seed. The exploratory paired
+sign tests omit ties and have no multiplicity correction.
+
+### Reproduce, continue and trace
+
+Use Bash, Python 3 and g++ with C++17 and UBSan.
+
+```sh
+bash experiments/development_suite.sh
+g++ -std=c++17 -O3 experiments/development.cpp -o grow
+./grow run 0 191005 500 organism.state > gen500.json
+./grow run 0 191005 1000 organism.state > gen1000.json
+./grow trace 0 191005 1000 50 > ancestry.jsonl
+```
+
+Run takes design, seed, absolute generation and checkpoint path.
+It resumes a matching checkpoint and saves every 100 generations and
+at completion. Use one writer per path. Trace deterministically rebuilds
+a selected slot's three segment histories backwards from the requested
+generation, up to 10,000. The three segments of slot 50 originated in
+founder slots 54, 54 and 53. The edits table records actual changes
+along those paths. Columns and slots are zero-indexed.
+
+The suite leaves all 1,056 population snapshots in `development.jsonl`.
+An independent Python interpreter checks all 12 original mapping scores
+and the withheld silent and memory-wipe totals for all 67,584 controller
+snapshots, including relatives and repeated time points. It reuses the
+logged test orders. The full ecological and follow-up simulations are
+protected by deterministic rerun comparisons. The suite also checks
+restart in all nine designs, verifies ancestry, and regenerates the
+report, trace and figure.
 
 ## v28.0 · The evolution of generalists
 

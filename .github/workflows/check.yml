@@ -239,3 +239,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: bash experiments/tides_suite.sh
+  development:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash experiments/development_suite.sh
