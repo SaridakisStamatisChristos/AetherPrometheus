@@ -1,6 +1,145 @@
-# AetherPrometheus · v26.0 · The origins of abstraction
+# AetherPrometheus · v27.0 · The evolution of evolvability
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v27.0 · The evolution of evolvability
+
+Local selection produced specialists. After 1,000 generations, home
+energy improved over generation 120 in all 48 full-model runs. On a
+new wiring convention the advantage over fresh founders failed to
+replicate. The strongest result concerns adaptation to a specific
+environment. Faster evolution in general remains an open question.
+
+### What changes in v27
+
+The simulator reuses the v26 graph VM with retained inputs and mutable
+truth tables. Four islands each start with 16 random programs. On each
+island one of the four familiar wiring conventions persists across days
+and generations. All islands see the same sequence of routes. Every
+generation starts a fresh 32-day lifetime. A meal pays ten energy and a
+pulse costs 0.25. No measure of learning, diversity or novelty enters
+selection.
+
+* The first of three randomly sampled parents with maximal net energy
+  reproduces. Equal scores allow neutral drift. The primary parent's
+  mutation probability starts at 70%. Each birth has a 10% chance to
+  change it by five percentage points in either direction, bounded by
+  zero and 100%. The resulting probability governs one attempted edit.
+* Edits can copy a successor node and route an edge through the copy,
+  insert a random node, delete a node, redirect an entry or change an
+  instruction or truth-table bit. A copy can subsequently diverge.
+* One quarter of births attempt crossover. A distinct random donor
+  with the same node count can supply the suffix after a nonzero cut.
+  Its edges remain valid by construction. Unless pooling is enabled,
+  both parents come from the offspring's island.
+* The pedigree records primary and donor slots, attempted edit, rate
+  and primary parent energy for every birth. Tracing both parents
+  counts genealogical ancestors, including donors whose code may no
+  longer contribute. Following primary edges alone measures bottlenecks
+  along the clonal lines.
+
+### Paired adaptation experiment
+
+After 120 generations, evaluate the frozen population, then fork it.
+One branch stays home and another experiences the opposite wiring on
+each island. A third branch restarts from the original random founders.
+Give all three 40 generations with matched routes and generation-level
+random streams. Evaluate each on the same fresh 128-day home, reversed
+and withheld tests. The withheld test uses v26's two unseen mappings
+with occasional changes. Reversals swap familiar mappings. They are
+unfamiliar to a particular isolated island but present elsewhere.
+
+The response is net energy per day on reversed wiring after selection
+there minus energy on that same test after continued home selection.
+It measures the effect of selection in the new environment. The separate
+founder comparison asks whether prior evolution improved the endpoint
+after an equal opportunity to adapt.
+
+| Design and mode number | Initial response | Replication response |
+|---|---:|---:|
+| 0 · Full model | +1.430 | +1.283 |
+| 1 · Mutation chance fixed at 70% | +1.507 | +1.426 |
+| 2 · Random insertion replaces duplication | +1.794 | +1.347 |
+| 3 · No crossover | +1.303 | +1.261 |
+| 4 · Parents sampled across all islands | +0.011 | +0.007 |
+| 5 · Random reproduction regardless of energy | 0.000 | 0.000 |
+| 6 · Wiring redrawn during life | +0.046 | −0.059 |
+
+Mode 6 shares changing wiring across islands. Its reversal complements
+that changing stream. The drift branches produce identical genomes
+because their reproduction ignores energy. The full model's reversal
+response was positive in 23/24 seeds in each panel. Its advantage over
+fixed mutation, random insertion or no crossover was inconsistent.
+Pooling nearly eliminated local adaptation. At generation 120, the
+full model averaged four surviving primary founders and 8.04 ancestors
+including donors in replication. Pooling left 1.125 and 2.875.
+
+The duplication diagnostic tracks the last pair until another copy,
+deletion or crossover. It replaces the copy with the current source
+instruction and retests home energy. In replication, 4.92 of 64 agents
+on average had a tracked pair with different instructions and only
+0.17 showed a score change. This limited test can miss earlier
+divergence, effects in other environments and changes with equal payoff.
+
+### Longer follow-up
+
+After inspecting the first 1,000-generation restart test, we extended
+all 48 full-model seeds. These exploratory continuations share the
+first 120 generations with the shorter runs. Later training keys skip
+the home test key and use a separate range to avoid overlapping
+neighboring runs.
+
+| Full model | Initial | Replication |
+|---|---:|---:|
+| Home energy at 120 generations | 5.986 | 5.909 |
+| Home energy at 1,000 | 7.862 | 8.160 |
+| Withheld energy at 1,000 | 4.943 | 4.980 |
+| Mean mutation chance at 1,000 | 42.66% | 45.60% |
+| Reversed energy before adaptation at 1,000 | 2.982 | 2.744 |
+| Reversed energy after 40 generations there | 5.704 | 5.687 |
+| Fresh founders after the same 40 generations | 5.167 | 5.668 |
+| Experienced populations beating fresh founders | 20/24 | 10/24 |
+
+With 120 generations of history, experienced populations beat fresh
+founders in 9/24 and 11/24 comparisons. With 1,000 generations the
+initial advantage did not repeat. Stronger specialization can increase
+the reversal response simply by lowering the stay-home branch's score.
+Lower mutation rates alone do not establish greater evolvability.
+The reports use paired two-sided exact sign tests by seed, excluding
+ties, with no adjustment for multiple exploratory comparisons.
+
+[Main report](experiments/islands_results.txt) · [336 runs](experiments/islands_runs.jsonl) · [Extended report](experiments/islands_extended.txt) · [48 long runs](experiments/islands_extended.jsonl)
+
+In the raw records, before, stay, flip and fresh contain summed home,
+reversed and withheld energy in quarter units, summed mutation rates
+in percentage points, divergent pair count and changed-score count.
+Divide energy by 32,768 and rates by 64 to obtain the reported means.
+
+### Reproduce and resume
+
+Use Bash, Python 3 and g++ with C++17 support. The suite compares all
+384 records and both reports, checks cross-process restart in each
+mode, and independently reconstructs the pedigree and pre-fork scores
+of seed 171000 per mode using Python. It also checks a 1,000-generation
+restart against an uninterrupted run.
+
+```sh
+bash experiments/islands_suite.sh
+g++ -std=c++17 -O3 experiments/evolvability.cpp -o islands
+./islands run 171000 0 500 island.state
+./islands run 171000 0 1000 island.state
+./islands assay island.state
+./islands lineage island.state 0 > ancestry.csv
+```
+
+The run arguments are seed, mode, absolute target generation and file.
+An existing checkpoint resumes with matching seed and mode. Writes use
+a temporary file and rename every 100 generations and at exit. Keep one
+writer per path. History is kept in memory and on disk and grows linearly
+with generations. The assay leaves the checkpoint untouched. In the
+lineage CSV a donor of −1 means no crossover. Edit codes 0 through 4
+mean no edit, field edit, duplication, random insertion and deletion.
+Generation zero founders appear as parents of the first generation.
 
 ## v26.0 · The origins of abstraction
 

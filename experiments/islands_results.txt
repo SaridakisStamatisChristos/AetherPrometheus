@@ -1,0 +1,48 @@
+Panel 171000
+mode home reversed novel rate% stay-reversed flip-reversed fresh-reversed gain founders primary recent cross dup divergent effect
+full 5.98638 3.95432 4.90041 69.72005 3.88162 5.31208 5.26274 1.43046 8.54167 4 8.95833 460.16667 543.91667 6.45833 0
+fixed 6.14749 3.97878 4.91519 70.0 3.90235 5.40901 5.10423 1.50666 8.08333 4 8.29167 461.70833 552 5.25 0.29167
+no-copy 5.94842 4.05571 4.89145 68.82487 3.88238 5.67625 5.24973 1.79387 8.20833 4 8.375 474.29167 0 0 0
+asexual 5.76346 4.22513 4.89863 69.3099 4.12803 5.43146 5.27033 1.30343 4.04167 4.04167 6.25 0 543.70833 7.04167 0
+pooled 4.9386 4.99925 4.93128 70.15625 5.0403 5.05179 4.96385 0.01149 2.875 1.04167 5.16667 341 557.54167 5.16667 0.33333
+drift 4.93671 4.90327 4.85192 70.86914 4.91529 4.91529 4.92958 0.0 10.375 4.04167 9.08333 424.79167 543.54167 4.95833 0.08333
+moving 4.95926 4.94642 4.88379 69.56706 4.90747 4.95328 4.94941 0.04581 9.04167 4.04167 8.58333 451.95833 537.83333 3.70833 0
+experienced minus fresh full 0.04934 wins 9 losses 15 ties 0 p 0.307456255
+experienced minus fresh fixed 0.30478 wins 15 losses 8 ties 1 p 0.210039616
+experienced minus fresh no-copy 0.42652 wins 15 losses 8 ties 1 p 0.210039616
+experienced minus fresh asexual 0.16113 wins 15 losses 8 ties 1 p 0.210039616
+experienced minus fresh pooled 0.08794 wins 13 losses 11 ties 0 p 0.838819742
+experienced minus fresh drift -0.01429 wins 9 losses 15 ties 0 p 0.307456255
+experienced minus fresh moving 0.00387 wins 12 losses 10 ties 2 p 0.831811905
+full response 1.43046 wins 23 losses 1 ties 0 p 2.98e-06
+response full minus fixed -0.0762 wins 8 losses 16 ties 0 p 0.151589632
+response full minus no-copy -0.36341 wins 8 losses 16 ties 0 p 0.151589632
+response full minus asexual 0.12703 wins 17 losses 7 ties 0 p 0.063914657
+response full minus pooled 1.41897 wins 23 losses 1 ties 0 p 2.98e-06
+response full minus drift 1.43046 wins 23 losses 1 ties 0 p 2.98e-06
+response full minus moving 1.38465 wins 23 losses 1 ties 0 p 2.98e-06
+home full minus drift 1.04967 wins 24 losses 0 ties 0 p 1.19e-07
+Panel 172000
+mode home reversed novel rate% stay-reversed flip-reversed fresh-reversed gain founders primary recent cross dup divergent effect
+full 5.90854 4.14856 4.9175 69.38477 4.10155 5.38407 5.49447 1.28252 8.04167 4 9.16667 468 542.75 4.91667 0.16667
+fixed 5.88874 4.15399 4.936 70.0 3.97869 5.40429 5.60152 1.42559 7.79167 4 9.29167 470.75 543.5 5.91667 0.04167
+no-copy 6.00372 4.02086 4.88675 67.91667 3.95818 5.30533 5.53154 1.34716 8.58333 4 9.08333 480.75 0 0 0
+asexual 5.88948 4.19321 4.87319 68.72396 4.08447 5.34523 5.51294 1.26076 4 4 7.08333 0 531.375 9.66667 0.04167
+pooled 4.96952 4.97732 4.94538 67.89388 5.01057 5.01726 4.98492 0.00669 2.875 1.125 4.66667 353.08333 536.45833 4.25 0
+drift 4.97443 4.95691 4.92829 70.27669 4.98982 4.98982 4.983 0.0 9.54167 4 9.58333 421.91667 536.125 5.41667 0.08333
+moving 4.99766 4.99185 4.95099 68.3724 5.02333 4.96476 4.96252 -0.05857 8.66667 4 10.08333 463.45833 538.625 4.66667 0
+experienced minus fresh full -0.11039 wins 11 losses 13 ties 0 p 0.838819742
+experienced minus fresh fixed -0.19723 wins 12 losses 12 ties 0 p 1
+experienced minus fresh no-copy -0.2262 wins 8 losses 16 ties 0 p 0.151589632
+experienced minus fresh asexual -0.16771 wins 10 losses 13 ties 1 p 0.677639484
+experienced minus fresh pooled 0.03234 wins 15 losses 8 ties 1 p 0.210039616
+experienced minus fresh drift 0.00682 wins 10 losses 14 ties 0 p 0.541256189
+experienced minus fresh moving 0.00224 wins 7 losses 16 ties 1 p 0.093139648
+full response 1.28252 wins 23 losses 1 ties 0 p 2.98e-06
+response full minus fixed -0.14308 wins 10 losses 14 ties 0 p 0.541256189
+response full minus no-copy -0.06464 wins 13 losses 11 ties 0 p 0.838819742
+response full minus asexual 0.02176 wins 10 losses 14 ties 0 p 0.541256189
+response full minus pooled 1.27583 wins 24 losses 0 ties 0 p 1.19e-07
+response full minus drift 1.28252 wins 23 losses 1 ties 0 p 2.98e-06
+response full minus moving 1.34109 wins 23 losses 1 ties 0 p 2.98e-06
+home full minus drift 0.9341 wins 23 losses 1 ties 0 p 2.98e-06

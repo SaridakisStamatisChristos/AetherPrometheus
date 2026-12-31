@@ -1,0 +1,18 @@
+Panel 171000
+stage home reversed withheld rate% divergent effect
+before 7.86209 2.98178 4.94277 42.65625 1.125 0.0
+stay 7.90567 2.97388 4.94286 42.63346 0.54167 0.0
+flip 4.20766 5.70448 4.89767 44.58984 0.70833 0.0
+fresh 4.65197 5.16678 4.88235 70.1888 7.5 0.33333
+full response 2.7306 wins 24 losses 0 ties 0 p 1.19e-07
+experienced minus fresh 0.5377 wins 20 losses 4 ties 0 p 0.00154388
+home change from 120 1.87571 wins 24 losses 0 ties 0 p 1.19e-07
+Panel 172000
+stage home reversed withheld rate% divergent effect
+before 8.15996 2.74395 4.98005 45.59896 0.70833 0.04167
+stay 8.09804 2.74184 4.97882 44.6875 0.79167 0.0
+flip 4.27872 5.68708 4.86691 46.63737 1.29167 0.0
+fresh 4.38643 5.66794 4.87945 70.0944 7.29167 0.0
+full response 2.94523 wins 24 losses 0 ties 0 p 1.19e-07
+experienced minus fresh 0.01914 wins 10 losses 14 ties 0 p 0.541256189
+home change from 120 2.25143 wins 24 losses 0 ties 0 p 1.19e-07
