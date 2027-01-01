@@ -1,6 +1,99 @@
-# AetherPrometheus · v30.0 · The origins of a nervous system
+# AetherPrometheus · v31.0 · Inherited ground
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v31.0 · Inherited ground
+
+**Movement paid for itself in all 48 worlds. The ground bore the cost.**
+Descendants started each lifetime among depleted patches and worn terrain.
+At generation 1,000 they typically moved on 29 of 32 days and shared a
+patch with competitors on 11. Restoring the soil alone increased daily
+net energy in every population, even with starting food held fixed.
+
+![Food, wear and occupancy at four times in the first persistent world](experiments/landscape.svg)
+
+The figure follows the first seed, 211000, in its generation 1,000
+evaluation. Food bars saturate at 18 quarter units. Dots show survivors
+after feeding. The terrain above is the cumulative result of a thousand
+generations of visits, harvests and uneven recovery.
+
+### What did the descendants inherit?
+
+We copied the full population and landscape immediately before evaluation.
+Each replay uses identical starting positions and rain. Only the indicated
+initial condition or mechanism changes. Daily net energy is averaged over
+all 64 starting organisms, including those that die.
+
+| Generation 1,000 replay | Panel A | Panel B |
+|---|---:|---:|
+| Inherited world | 0.522 | 0.528 |
+| Movement disabled, saving its cost | 0.122 | 0.115 |
+| Wear cleared, food unchanged | 0.820 | 0.819 |
+| Both wear and food reset | 1.179 | 1.175 |
+| Internal contact signals muted | 0.523 | 0.530 |
+
+The last four rows measure effects across interacting populations.
+An intervention changes where others eat and what remains tomorrow.
+Silencing contacts retains wiring costs and leaves the local field intact.
+We found no consistent energy benefit from contact signals. In separate
+evolution runs, single-cell populations beat developing ones in 36 of 48
+worlds. At generation 120 the blind control averaged 0.520 energy per day
+against 0.512 with sensors. A simple strategy of moving frequently could
+explain the gains. These results do not establish intelligent navigation.
+
+### The world
+
+- Each generation begins with 64 new v30 bodies at random sites on a
+  wrapping 12×12 grid. Body state and positions reset. Food and wear
+  persist. Three-candidate tournaments within four breeding groups use
+  final reserves alone. All groups share one physical landscape.
+- The most energetic cell's former probe gene specifies rest or one of
+  four directions and a vote polarity. The body processes two symbols,
+  here and ahead. Each encodes food availability and the presence of
+  another organism. The cellular vote decides whether to take the step.
+  Movement consumes 12/128 energy when the driving cell can pay.
+- Decisions use a common snapshot. Arrivals divide food equally up to
+  four energy each. Integer remainders stay in place. Each visitor adds
+  one wear up to 15. Encounters are competition for shared resources.
+- Patches start at six energy and hold up to 16. Fertility alternates
+  every eight days. Rain supplies a quarter or three quarters of an
+  energy unit with probability (16 − wear)/16. Daily recovery removes
+  one wear with probability 2, 6, 10 or 14 out of 16 by region.
+  An initial uniform 1/16 recovery trial nearly saturated the terrain.
+  We retained it as the slow control. The comparisons are exploratory.
+
+### Reproduce the campaign
+
+Run from the root with Bash, g++ (C++17), Python 3 and sha256sum.
+
+```bash
+bash experiments/landscape_suite.sh
+g++ -std=c++17 -O3 experiments/landscape.cpp -o /tmp/world31
+/tmp/world31 trace 0 211000 1000 > days.jsonl
+python3 experiments/landscape_view.py days.jsonl > world.svg
+```
+
+[Results and paired sign tests](experiments/landscape_results.txt) ·
+[Raw population data](experiments/landscape.csv) ·
+[Simulator](experiments/landscape.cpp)
+
+Seeds 211000–211023 and 212000–212023 form two panels. Each seed is one
+replicate. Tests are two-sided, omit ties and have no multiplicity correction.
+All eight arms run through generation 120. Persistent, reset, single-cell
+and random reproduction continue to 1,000. The other arms disable movement,
+prevent wear, mask sensory cues or use slow recovery. Evaluations use a
+separate weather stream and never affect reproduction.
+
+CSV columns in order are seed, arm (0–7 in report order), generation,
+initial food, initial wear, net, moves, shared organism-days, distinct
+visited sites, surviving cells, surviving bodies, contact activations,
+harvest, costs and four replay nets (fresh, wear cleared, frozen, muted).
+Food and harvest use quarter units. Costs and nets use 128 ticks per unit.
+The report gives moves and shared days per starting body, food and wear
+per patch, and effects as inherited net minus replay net. The trace emits
+day, food, wear, positions (−1 for dead), demand and realized growth.
+The figure audit checks the persistent arm's movement, food and wear
+transitions against those records.
 
 ## v30.0 · The origins of a nervous system
 

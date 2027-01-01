@@ -29,6 +29,7 @@ struct Body {
     const DNA& dna;
     int mode;
     array<Cell, sites> cell{};
+    bool muted = false;
     int alive = 1<<center, fired = 0, choice = 0, inlet = center;
     int births = 0, deaths = 0, formed = 0, pruned = 0, switched = 0;
     int transported = 0, costs = 0, harvested = 0, signals = 0;
@@ -59,7 +60,7 @@ struct Body {
                 else concentration += cell[j].field;
             }
             int stimulus = exposed && mode != NoSensing && bit(g[Receptor], symbol);
-            int synaptic = mode != SilentLinks && (fired & c.links) != 0;
+            int synaptic = !muted && mode != SilentLinks && (fired & c.links) != 0;
             signals += synaptic;
             int local = synaptic || concentration >= 6;
             int index = stimulus + 2*c.memory + 4*local + 8*(bit(fired,i)^pulse);
@@ -88,6 +89,10 @@ struct Body {
             costs += 32;
         }
         int pulse = a ? d.outlet((a-1)%4,(a-1)/4,Normal) : 0;
+        return vote(d,pulse);
+    }
+
+    int vote(const Day& d, int pulse) {
         for (int x : d.route) sense(x, pulse);
         int votes = 0;
         for (int mask = alive; mask; mask &= mask-1) {
@@ -200,10 +205,7 @@ vector<Body> seasonRun(const Run& r, int tick, int mode) {
     return bodies;
 }
 
-void advance(Run& r) {
-    auto bodies = seasonRun(r,r.age,r.mode);
-    array<int,N> scores{};
-    for (int i=0;i<N;++i) scores[i] = bodies[i].energy();
+void reproduce(Run& r, const array<int,N>& scores) {
     mt19937 rng(r.seed+uint32_t(r.age)*1000003u+7000000u);
     array<DNA,N> next;
     for (int i=0;i<N;++i) {
@@ -224,6 +226,13 @@ void advance(Run& r) {
     }
     r.pop.swap(next);
     ++r.age;
+}
+
+void advance(Run& r) {
+    auto bodies = seasonRun(r,r.age,r.mode);
+    array<int,N> scores{};
+    for (int i=0;i<N;++i) scores[i] = bodies[i].energy();
+    reproduce(r,scores);
 }
 
 int test(const DNA& dna, int mode, const vector<Day>& routes, int code) {

@@ -249,3 +249,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: bash experiments/morph_suite.sh
+  landscape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash experiments/landscape_suite.sh
