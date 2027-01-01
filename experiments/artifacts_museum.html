@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prometheus · Museum of tools</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;padding:3vw;background:#09171e;color:#edf6f5;font:16px system-ui}
+small,button,select,output{font:14px monospace}small{color:#74dfc8}
+h1{font-size:clamp(30px,5vw,54px);margin:10px 0;letter-spacing:-.05em}
+p{color:#b6cfd9;line-height:1.55}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:15px 0}
+input{flex:1;min-width:80px;accent-color:#74dfc8}button,select{color:white;background:#193642;padding:10px;border:1px solid #41616c;border-radius:8px;cursor:pointer}
+button:hover{outline:2px solid #74dfc8}main{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+section{padding:18px;border-radius:15px;border:1px solid #24404a;background:#10242e;min-width:0}
+#map{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:12px 0}
+#map button{aspect-ratio:1;padding:0;border:0;border-radius:4px;font-size:13px}
+#map .active{outline:2px solid #ffbc68}strong{font:30px monospace;color:#ffbc68}
+#path{max-height:270px;overflow:auto}#path button{display:block;width:100%;margin:5px 0;text-align:left}
+#truth{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:15px 0}
+#truth span{text-align:center;border-radius:5px;padding:8px 0;font:14px monospace}
+@media(max-width:700px){main{grid-template-columns:1fr}section{padding:12px}#map button{font-size:11px}}
+</style>
+<body><small>AETHERPROMETHEUS / 36 · SEED 261000</small><h1>Museum of tools</h1>
+<div class="row"><select id="world" aria-label="Experiment"><option>Durable tools</option><option>Direct-wire inheritance</option></select>
+<button id="case">Featured tool</button><button id="play">Play</button></div>
+<div class="row"><input type="range" min="0" max="128" id="time" aria-label="Census"><output id="clock"></output></div>
+<main><section><small id="population"></small><div id="map"></div>
+<p>Each square is a patch. Numbers show successful choices out of 15. Teal marks tools whose maker has died. Blue marks living makers. Select a patch to inspect its tool.</p>
+<small>ROUTING TEST / ALL NONEMPTY INPUTS</small><div id="truth"></div>
+<p>Each mask adds 1 for north, 2 for east, 4 for south and 8 for west when food is present. Arrows show the tool’s choice. Red indicates a miss.</p>
+</section><section><small id="location"></small><h2 id="title"></h2><strong id="score"></strong><p id="info"></p>
+<small>TOOL ANCESTRY</small><div id="path"></div><p>Choose an ancestor to see its complete record, including uses after this census. The ancestry list follows the primary source and links any second input.</p></section></main>
+<script>
+const data=/*REPLAY*/null,$=id=>document.getElementById(id);
+let timer,patch=20;
+const current=()=>data[$('world').selectedIndex];
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function inspect(id){
+ const all=current().items,r=all[id];
+ $('path').replaceChildren();$('truth').replaceChildren();
+ $('title').textContent=r?'Tool #'+id:'Empty patch';
+ $('score').textContent=r?r.quality+' / 15':'';
+ $('info').textContent=r?'Made at '+r.born/100+' by #'+r.maker+' from founder #'+r.root+'. '+(r.death?'Maker died at '+r.death/100+'. ':'')+'Across the full replay, '+r.uses+' uses, including '+r.post+' after the maker died.':'Choose an occupied patch.';
+ if(!r)return;
+ for(let m=1;m<=15;m++){
+ const d=r.sig>>>(2*m)&3,el=document.createElement('span');
+ el.textContent=m+' '+'↑→↓←'[d];el.style.background=m>>d&1?'#165e54':'#863a49';$('truth').append(el)}
+ function add(k,tag){
+ const item=all[k],b=document.createElement('button');
+ b.textContent=tag+' #'+k+' · '+item.quality+'/15 · maker '+item.maker;
+ b.onclick=()=>inspect(k);$('path').append(b)}
+ for(let k=id;k;k=all[k].source){
+ add(k,['Publish','Edit','Merge'][all[k].op-4]);if(all[k].other)add(all[k].other,'↳ Donor')}
+}
+function draw(){
+ const [t,n,...cells]=current().frames[+$('time').value];
+ $('clock').textContent='t '+t;
+ $('population').textContent=n+' LIVING · '+cells.filter(x=>x[0]).length+' TOOLS';
+ $('map').replaceChildren();
+ cells.forEach(([id,alive],p)=>{
+ const b=document.createElement('button');b.title='Patch '+p+' · #'+id;
+ if(id){b.textContent=current().items[id].quality;b.style.background=alive?'#27578a':'#166257'}
+ if(p===patch)b.className='active';
+ b.onclick=()=>{stop();patch=p;draw()};$('map').append(b)});
+ $('location').textContent='PATCH '+patch+' / AT CENSUS';
+ inspect(cells[patch][0]);
+}
+function featured(){
+ stop();const id=$('world').selectedIndex?651:613;
+ patch=current().items[id].patch;
+ $('time').value=current().frames.findIndex(f=>f[patch+2][0]===id);draw()
+}
+$('world').onchange=featured;$('case').onclick=featured;$('time').oninput=()=>{stop();draw()};
+$('play').onclick=()=>{if(timer)return stop();if(+$('time').value===128)$('time').value=0;
+ $('play').textContent='Pause';timer=setInterval(()=>{$('time').stepUp();draw();if(+$('time').value===128)stop()},350)};
+if(data)featured();
+</script></body></html>

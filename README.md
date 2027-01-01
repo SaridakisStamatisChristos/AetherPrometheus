@@ -1,6 +1,18 @@
-# AetherPrometheus · v35.0 · Invention by composition
+# AetherPrometheus · v36.0 · The museum of tools
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v36.0 · The museum of tools
+
+A tool outlived its maker by over 9,000 time units. An organism from
+a different founding family revised it, improving its score from 8/15
+to 14/15. Its personal routing circuit could score at most 12/15.
+
+[Evidence and reproduction](experiments/ARTIFACTS.md) · [Results](experiments/artifacts_results.txt)
+
+Open museum.html in the **museum-of-tools** artifact from a successful
+[Discovery run](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+and select Direct-wire inheritance to inspect the two makers.
 
 ## v35.0 · Invention by composition
 

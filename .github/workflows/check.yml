@@ -317,3 +317,23 @@ jobs:
             invention.jsonl
             ancestry.csv
             experiments/invention_results.txt
+  artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash experiments/artifacts_suite.sh
+      - run: python3 experiments/artifacts_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: museum-of-tools
+          if-no-files-found: error
+          path: |
+            museum.html
+            artifacts.csv
+            heritage.csv
+            external.csv
+            provenance.json
+            wire.json
+            durable-events.csv
+            wire-events.csv
+            experiments/artifacts_results.txt

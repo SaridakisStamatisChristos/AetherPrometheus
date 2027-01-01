@@ -133,6 +133,7 @@ struct Lab : Universe {
         tools.erase(a.id);
         Universe::remains(a);
     }
+    virtual int route(lives::Individual& a,int mask) { return tools.at(a.id).code.evaluate(mask); }
     void encounter(lives::Individual& a,int command,int moved) override {
         Universe::encounter(a,command,moved);
         if (experiment==Disconnected || intervention==1) return;
@@ -143,7 +144,7 @@ struct Lab : Universe {
         int mask=0;
         for (int d=0;d<4;++d) mask|=(h.food[r][step(p,d)]>0)<<d;
         if (experiment==Scramble || intervention==2) mask=noise()%16;
-        int dir=tools.at(a.id).code.evaluate(mask);
+        int dir=route(a,mask);
         if (intervention==3) dir=transplant.evaluate(mask);
         int q=step(p,dir);
         reserve-=4;
