@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prometheus · Institution atlas</title>
+<style>
+*{box-sizing:border-box}body{background:#101b22;color:#eef6ef;font:16px/1.5 system-ui;margin:4vw auto;padding:0 5vw;max-width:950px}
+h1{font:clamp(30px,5vw,54px) Georgia;margin:.25em 0}small,strong{color:#8de5ce}
+select,button{background:#21333d;color:white;border:1px solid #536872;border-radius:4px;padding:.5em;cursor:pointer;font:inherit}
+header,section{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0;align-items:center}
+input{flex:1;min-width:80px;accent-color:#8de5ce}
+main{display:grid;grid-template-columns:3fr 2fr;gap:24px}
+#map{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-self:start}
+#map button{aspect-ratio:1;padding:0;border:0;color:#101b22;font:bold clamp(9px,1.3vw,14px) monospace}
+#map button:focus,#map button:hover,#map .selected{outline:2px solid white}
+article{border-top:1px solid #58737f;padding-top:12px}p{color:#bed1d4}
+@media(max-width:650px){main{grid-template-columns:1fr}}
+</style>
+<body>
+<small>AETHERPROMETHEUS &nbsp; / &nbsp; 38.0 &nbsp; / &nbsp; FIELD ATLAS</small>
+<h1>Who gets access?</h1>
+<p>Colour identifies a mark. Each hexadecimal number encodes the posted rule. Select a patch to inspect it.</p>
+<header><label>Seed <select id="seed"></select></label>
+<select id="scenario" aria-label="History"><option>Full history</option><option>Control</option><option>Erase</option><option>Relocate</option><option>Invert</option></select></header>
+<section><button id="play">Play</button><input id="time" aria-label="Frame" type="range" min="0" value="0"><strong id="clock"></strong></section>
+<main><div id="map"></div><article><strong id="detail"></strong><p id="bits"></p><div id="stats"></div>
+<p>Forks start at 2,048. Totals include the shared past. The control retains all original records.</p></article></main>
+<script>
+const data=WORLD_DATA, $=id=>document.getElementById(id);
+const colors=['#73d3ba','#ffa87e','#d1abf0','#c1de79','#67c1f5','#ffc957','#fa90aa','#d1e2ee'];
+let patch=82,timer;
+for(const s of Object.keys(data)) $('seed').add(new Option(s,s));
+function draw(){
+ const histories=data[$('seed').value], k=$('scenario').selectedIndex, frames=histories[k];
+ $('time').max=frames.length-1;
+ const i=+$('time').value,r=frames[i],grid=r.slice(36),x=grid[patch]-1;
+ $('clock').textContent='Time '+r[2];
+ $('map').replaceChildren(...grid.map((v,j)=>{
+   const b=document.createElement('button');
+   b.setAttribute('aria-label','Patch '+j);
+   if(v){b.style.background=colors[(v-1)>>8]; b.textContent=((v-1)&255).toString(16).padStart(2,'0')}
+   if(j===patch)b.className='selected';
+   b.onclick=()=>{patch=j;draw();$('map').children[j].focus()}; return b
+ }));
+ $('detail').textContent='Patch '+patch+(x<0?' · no record':' · mark '+(x>>8)+' · rule '+(x&255));
+ $('bits').textContent=x<0?'Ordinary store access applies.':'Permitted input indices before referral → '+(Array.from({length:8},(_,n)=>n).filter(n=>x>>n&1).join(', ')||'none')+'. Add 1 for matching mark, 2 for positive owner memory and 4 for own goods.';
+ $('stats').innerHTML=[['Occupied patches',grid.filter(Boolean).length],['Living',r[3]],['Post-author copies',r[10]],['Permits',r[13]],['Refusals',r[14]],['Reversals',r[16]],['Repaid loans',r[19]],['Token transfers',r[22]],...(k?[['Matching occupied control patches',grid.filter((v,j)=>v&&v===histories[1][i][36+j]).length]]:[])].map(([a,b])=>a+' · <strong>'+b+'</strong>').join('<br>');
+}
+$('seed').onchange=$('time').oninput=draw;
+$('scenario').onchange=()=>{$('time').value=0;draw()};
+$('play').onclick=()=>{
+ if(timer){clearInterval(timer);timer=null;$('play').textContent='Play';return}
+ $('play').textContent='Pause';
+ timer=setInterval(()=>{$('time').value=(+$('time').value+1)%(+$('time').max+1);draw()},360)
+};
+draw();
+</script></body></html>

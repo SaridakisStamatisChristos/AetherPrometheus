@@ -124,6 +124,10 @@ struct Society : Workshop {
     void connect(int a,int b) {
         if (a!=b) links.insert(minmax(a,b));
     }
+    virtual bool denied(lives::Individual& a,const Store& s,const Parcel& parcel) {
+        return (arm37==NoPublic && parcel.owner!=a.id) ||
+               (s.expires>now && s.lock!=plans.at(a.id).tag);
+    }
     void encounter(lives::Individual& a,int command,int moved) override {
         Workshop::encounter(a,command,moved);
         if (arm37==Baseline) return;
@@ -173,8 +177,7 @@ struct Society : Workshop {
             box={};
         } else if (op==Draw && box.food<0 && !s.goods.empty() && shock!=2 && shock!=6) {
             auto parcel=s.goods.back();
-            if ((arm37==NoPublic && parcel.owner!=id) ||
-                (s.expires>now && s.lock!=plans.at(id).tag)) {
+            if (denied(a,s,parcel)) {
                 ++stat.blocked;
                 event('X',id,p);
                 return;

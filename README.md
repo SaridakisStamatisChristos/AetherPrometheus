@@ -1,8 +1,8 @@
-# AetherPrometheus · v37.0 · The emergence of civilization
+# AetherPrometheus · v38.0 · [Institutions](experiments/POLITY.md)
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-A store remained active after all 15 initial visitors died. [Explore v37, the settlement atlas and the full results](experiments/COMMONS.md).
+[Previous release · v37 settlement atlas](experiments/COMMONS.md)
 
 ## v36.0 · The museum of tools
 

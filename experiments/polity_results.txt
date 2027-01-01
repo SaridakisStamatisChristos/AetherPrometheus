@@ -1,0 +1,98 @@
+Panel 281000 totals across 24 seeds at 4096
+arm alive copies legacy joint permits refusals referrals reversals loans repaid trades mismatches signal-effect memory-effect same-mark-links shared
+full 1891 567607 417623 27612 9812 17873 1621 808 296704 71736 43339 1687572 738806 76951 103445 10138
+v37 1909 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7957
+no-records 1887 0 0 0 0 0 0 0 253978 63929 41162 1459061 780014 68949 48827 9776
+no-recall 1881 562814 409331 30406 3945 6984 602 295 309855 98842 48918 1489593 831900 0 124400 4645
+no-loans 1917 593357 437223 30955 3487 5952 531 260 0 0 44487 1426658 795191 7972 11920 3853
+no-tokens 1889 584233 438828 29680 6139 11527 920 446 325176 89786 0 1715053 703009 84623 105001 6585
+no-reports 1891 509076 375595 24445 6921 13445 984 504 284646 63770 28833 0 0 69803 86256 6887
+no-referral 1982 564466 413103 28909 3754 9241 0 0 301137 74238 45008 1609800 740569 77364 104686 4189
+shared full minus v37 90.875 wins 11 losses 13 ties 0 p 0.838819742
+shared full minus no-records 15.08333 wins 13 losses 11 ties 0 p 0.838819742
+shared full minus no-recall 228.875 wins 14 losses 10 ties 0 p 0.541256189
+shared full minus no-loans 261.875 wins 13 losses 11 ties 0 p 0.838819742
+shared full minus no-tokens 148.04167 wins 10 losses 14 ties 0 p 0.541256189
+shared full minus no-reports 135.45833 wins 14 losses 10 ties 0 p 0.541256189
+shared full minus no-referral 247.875 wins 10 losses 9 ties 5 p 1
+16384 survivors 24
+coexist 1884 worlds 24
+turnover 12 worlds 8
+split 266 worlds 20
+rejoined 14 worlds 7
+control 2048 occupied 2745 same nonempty code as control 2745
+control 2176 occupied 2752 same nonempty code as control 2752
+control 2304 occupied 2780 same nonempty code as control 2780
+control 2560 occupied 2830 same nonempty code as control 2830
+control 3072 occupied 2900 same nonempty code as control 2900
+control 4096 occupied 2789 same nonempty code as control 2789
+erase 2048 occupied 0 same nonempty code as control 0
+erase 2176 occupied 2726 same nonempty code as control 31
+erase 2304 occupied 2756 same nonempty code as control 3
+erase 2560 occupied 2721 same nonempty code as control 1
+erase 3072 occupied 2664 same nonempty code as control 1
+erase 4096 occupied 2691 same nonempty code as control 1
+shared erase minus control -124.5 wins 11 losses 10 ties 3 p 1
+relocate 2048 occupied 2745 same nonempty code as control 67
+relocate 2176 occupied 2789 same nonempty code as control 20
+relocate 2304 occupied 2801 same nonempty code as control 5
+relocate 2560 occupied 2856 same nonempty code as control 0
+relocate 3072 occupied 2679 same nonempty code as control 0
+relocate 4096 occupied 2799 same nonempty code as control 1
+shared relocate minus control -153.16667 wins 11 losses 12 ties 1 p 1
+invert 2048 occupied 2745 same nonempty code as control 0
+invert 2176 occupied 2689 same nonempty code as control 19
+invert 2304 occupied 2709 same nonempty code as control 3
+invert 2560 occupied 2755 same nonempty code as control 0
+invert 3072 occupied 2709 same nonempty code as control 1
+invert 4096 occupied 2767 same nonempty code as control 1
+shared invert minus control -181.29167 wins 11 losses 12 ties 1 p 1
+Panel 282000 totals across 24 seeds at 4096
+arm alive copies legacy joint permits refusals referrals reversals loans repaid trades mismatches signal-effect memory-effect same-mark-links shared
+full 1834 545297 398726 27479 2327 4884 410 204 272295 70137 38335 1483503 713022 76023 92314 2562
+v37 1825 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4021
+no-records 1898 0 0 0 0 0 0 0 270837 70558 42191 1554374 770945 71293 52476 4151
+no-recall 1909 595012 437191 30619 6193 10058 916 359 303681 89015 50338 1647944 738295 0 110218 5895
+no-loans 1911 592007 437508 28316 3829 6744 577 286 0 0 55158 1481994 742886 9637 14190 4848
+no-tokens 1882 538968 389848 28495 4102 6791 580 277 293982 79442 0 1559505 663354 73886 94251 4693
+no-reports 1876 616406 451283 31267 5254 10249 907 444 276295 59707 41636 0 0 69631 92366 5776
+no-referral 1869 551624 401718 27594 4123 10994 0 0 279573 69083 38881 1441851 803905 74707 95067 4722
+shared full minus v37 -60.79167 wins 7 losses 17 ties 0 p 0.063914657
+shared full minus no-records -66.20833 wins 13 losses 11 ties 0 p 0.838819742
+shared full minus no-recall -138.875 wins 11 losses 13 ties 0 p 0.838819742
+shared full minus no-loans -95.25 wins 10 losses 14 ties 0 p 0.541256189
+shared full minus no-tokens -88.79167 wins 8 losses 16 ties 0 p 0.151589632
+shared full minus no-reports -133.91667 wins 9 losses 15 ties 0 p 0.307456255
+shared full minus no-referral -90 wins 8 losses 11 ties 5 p 0.647605896
+16384 survivors 24
+coexist 1835 worlds 24
+turnover 14 worlds 5
+split 273 worlds 24
+rejoined 9 worlds 7
+control 2048 occupied 2628 same nonempty code as control 2628
+control 2176 occupied 2606 same nonempty code as control 2606
+control 2304 occupied 2558 same nonempty code as control 2558
+control 2560 occupied 2648 same nonempty code as control 2648
+control 3072 occupied 2665 same nonempty code as control 2665
+control 4096 occupied 2583 same nonempty code as control 2583
+erase 2048 occupied 0 same nonempty code as control 0
+erase 2176 occupied 2566 same nonempty code as control 31
+erase 2304 occupied 2614 same nonempty code as control 3
+erase 2560 occupied 2728 same nonempty code as control 1
+erase 3072 occupied 2744 same nonempty code as control 2
+erase 4096 occupied 2817 same nonempty code as control 2
+shared erase minus control -5.625 wins 12 losses 10 ties 2 p 0.831811905
+relocate 2048 occupied 2628 same nonempty code as control 55
+relocate 2176 occupied 2593 same nonempty code as control 37
+relocate 2304 occupied 2605 same nonempty code as control 0
+relocate 2560 occupied 2618 same nonempty code as control 2
+relocate 3072 occupied 2529 same nonempty code as control 1
+relocate 4096 occupied 2716 same nonempty code as control 2
+shared relocate minus control 23.08333 wins 14 losses 8 ties 2 p 0.286278725
+invert 2048 occupied 2628 same nonempty code as control 0
+invert 2176 occupied 2563 same nonempty code as control 34
+invert 2304 occupied 2568 same nonempty code as control 3
+invert 2560 occupied 2529 same nonempty code as control 0
+invert 3072 occupied 2772 same nonempty code as control 1
+invert 4096 occupied 2836 same nonempty code as control 0
+shared invert minus control 6.58333 wins 14 losses 9 ties 1 p 0.404872894

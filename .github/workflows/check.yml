@@ -356,3 +356,20 @@ jobs:
             routes37.json
             experiments/commons_results.txt
             experiments/commons_audit.txt
+  polity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash experiments/polity_suite.sh
+      - run: python3 experiments/polity_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: institution-atlas
+          if-no-files-found: error
+          path: |
+            institution-atlas.html
+            polity.csv
+            branches38.csv
+            ledger38.csv
+            experiments/polity_results.txt
+            experiments/polity_audit.txt
