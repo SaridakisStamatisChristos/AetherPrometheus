@@ -244,3 +244,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: bash experiments/development_suite.sh
+  morphogenesis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash experiments/morph_suite.sh

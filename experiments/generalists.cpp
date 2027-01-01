@@ -89,6 +89,8 @@ Census ecology(int seed, int design, int tick, Decide decide, Feed feed) {
             Day& d = routes[day];
             d.code = location[site[i]];
             int choice = decide(i, d, bill[i]);
+            // A body with no surviving cells abstains from foraging.
+            if (choice == -1) { patch[i] = -1; continue; }
             hit[i] = choice == destination(d);
             patch[i] = 2*d.route.back()+choice;
             demand[site[i]][patch[i]] += hit[i];
@@ -108,6 +110,7 @@ Census ecology(int seed, int design, int tick, Decide decide, Feed feed) {
                 seedsNext[k][j ^ 1] = value*hungry/3;
         }
         for (int i = 0; i < N; ++i) {
+            if (patch[i] < 0) continue;
             int meal = hit[i] ? shares[site[i]][patch[i]] : bonus[site[i]][patch[i]];
             if (!hit[i]) c.secondary += meal;
             c.energy[i] += meal-bill[i];

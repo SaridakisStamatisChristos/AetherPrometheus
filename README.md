@@ -1,6 +1,104 @@
-# AetherPrometheus · v29.0 · The evolution of development
+# AetherPrometheus · v30.0 · The origins of a nervous system
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v30.0 · The origins of a nervous system
+
+**Selection improved energy collection, but solitary cells still won.**
+Each body starts as one cell. Evolution can change where it grows,
+which inputs its cells respond to and when neighbors exchange signals.
+At generation 1,000 the average body had five surviving cells. Disabling
+transmission through contacts changed the transfer scores of 2,721 of
+3,072 genomes. The average effect was small and changed sign between
+panels. We found no consistent advantage from those signals.
+
+![One body developing over 32 days](experiments/morph_body.svg)
+
+Read left to right after each meal. Color tracks current gene expression.
+A line combines either direction of contact. The ring marks activity on
+the final symbol and E is total stored energy. For visibility we picked
+the most contact activations among full bodies with a cell death,
+pruning and at least five surviving cells at generation 1,000. This
+unusually active individual grew nine daughters, lost one cell and
+ended with 48.23 energy. Its daily gain was below the population mean.
+
+### Did a body pay for itself?
+
+Each panel uses 24 separate four-island simulations with 64 agents each.
+Net is daily energy gained in a fresh 32-day competitive season. Passes
+count genomes earning strictly above five net energy per day in **every**
+isolated test. Each test starts from one cell with two energy units and
+runs 64 days. Two balanced symbol orders cross six mappings, including
+two withheld from training. Scores never feed back into evolution.
+
+| Generation 1,000 | Net A | Net B | Final cells A / B | Passes A / B |
+|---|---:|---:|---:|---:|
+| Developing | 3.043 | 2.943 | 4.90 / 5.10 | 0 / 0 |
+| Division disabled | 3.162 | 3.126 | 1.00 / 0.99 | 6 / 0 |
+| Random reproduction | 2.847 | 2.705 | 6.57 / 6.02 | 2 / 0 |
+
+Developing populations beat neutral populations in 20/24 and 23/24
+paired seeds. Solitary populations beat developing ones in 18/24 and
+20/24. These comparisons include how competitors reshape food supplies.
+To isolate signaling we also replayed identical genomes without contact
+transmission while retaining link formation and its energy costs.
+The full body's mean daily advantage was +0.0201 and −0.0083.
+The [full tables](experiments/morph_results.txt) give exploratory
+two-sided sign tests over paired seed means, excluding ties, without
+multiple-testing adjustment. The 64 agents in a population are related.
+
+### What can evolve?
+
+- A genome has four expression states. Each carries receptor, firing,
+  memory, division, switching, death, contact, direction, daughter,
+  motor and probe rules. Every exposed cell receives the current symbol.
+  No symbol has an assigned location. A paid probe initiated by the
+  highest-energy cell broadcasts its result.
+- Each symbol advances the 3×3 lattice synchronously. A decaying integer
+  field spreads locally. Directed contacts carry the preceding spike.
+  A majority vote selects a bank, with ties going left. These interfaces
+  and the four-state limit are designed assumptions. Cell roles and
+  connections can vary during life.
+- Food enters at the chosen edge of the living body. Adjacent cells
+  exchange one fifth of their energy difference, rounded toward zero.
+  Daily updates rebuild incoming links from paired activity, charge
+  maintenance, update memory and allow death, switching and division.
+  A daughter shares the parent's remaining reserves after division costs.
+  A body with no surviving cells stops foraging.
+- The v28 ecology supplies migration, depletion, secondary food and
+  shocks. Local tournaments compare only final reserves. Each offspring
+  can inherit a segment from another local donor and mutate. Neither
+  complexity nor transfer performance earns a bonus. A useful nervous
+  system remains an open question.
+
+### Reproduce v30
+
+Run from the repository root with Bash, g++ (C++17), Python 3 and
+sha256sum. The suite regenerates 1,008 snapshots across seeds 201000–201023
+and 202000–202023. All nine designs run to 120 generations. Full, solitary
+and neutral continue to 1,000. The suite checks the archive digest,
+restarts, energy accounting, tables and figure. An independent Python
+interpreter checks all 12 scores for one slot per snapshot and every
+passing genome, covering 12,600 scores.
+
+```bash
+bash experiments/morph_suite.sh
+g++ -std=c++17 -O3 experiments/morphogenesis.cpp -o /tmp/body30
+/tmp/body30 run 0 201012 120 body.state > first.json
+/tmp/body30 run 0 201012 1000 body.state > final.json
+/tmp/body30 trace 0 201012 1000 10 > days.jsonl
+python3 experiments/morph_view.py days.jsonl > body.svg
+```
+
+Designs 0–8 follow table order in the full results. The fixed-edge control
+connects all existing neighbors on each daily update. Blind disables
+route receptors and paid probes but retains meal feedback. The archive
+`morph.jsonl` records four genes per agent followed by lifetime counters
+and transfer scores. Counters are harvest, costs, net, births, deaths,
+switches, contacts added and removed, receiving activations, absolute
+energy transported and surviving cells. Raw energy uses 128 ticks per unit.
+Report flow is cumulative in energy units. Transfer scores follow mapping
+order 12, 3, 10, 5, 6, 9 for each recorded order.
 
 ## v29.0 · The evolution of development
 
