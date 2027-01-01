@@ -1,6 +1,125 @@
-# AetherPrometheus · v32.0 · Overlapping lives
+# AetherPrometheus · v33.0 · The cost of living together
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v33.0 · The cost of living together
+
+**When raids and defense costs stopped, populations grew larger in
+44 of 48 paired histories.** Three were smaller and one tied. The
+average difference was 8.28 living organisms across the four subsequent
+censuses. The intervention removes both losses to conflict and the
+cost of maintaining defenses. It cannot separate those effects.
+
+![Specialist counts alternate while attack and defense approach their limits](experiments/relations.svg)
+
+In 48 worlds followed to time 16,384, the two specialist diets traded
+places as the dominant resource changed. Average attack strength rose
+from 2.05 at the first census to 2.94 on a 0–3 scale. Average defense
+rose from 1.43 to 2.82. The gap between attacking past opponents and
+facing past attackers narrowed. The bounded traits leave little room
+for further escalation. The experiment cannot establish an open-ended
+arms race.
+
+### Who helped whom?
+
+During the first 4,096 time units, **407,976 distinct pairs** exchanged
+at least one energy gift. Of those, 35,432 gave in both directions.
+Of 5,648 pairs that exchanged food, 526 did so more than once, with
+a maximum of seven exchanges. A separate event reader reconstructs
+positions, parentage, and pair histories for all 48 community runs.
+It checks each interaction against co-location and reconciles the totals
+with the simulator. The observations do not establish intentional
+reciprocity or stable symbiosis.
+
+| Extended community runs | Total through time 16,384 |
+|---|---:|
+| Worlds still populated | 48 / 48 |
+| Encounters | 30,020,170 |
+| Gifts | 2,519,746 |
+| Raids attempted | 16,164,377 |
+| Raids blocked | 7,640,718 |
+| Direct kills | 1,129,536 |
+| Completed food exchanges | 16,063 |
+| Steps using copied headings | 9,802,821 |
+
+Close relatives accounted for 20.2% of encounters, 33.4% of marker
+matches and 24.4% of gifts. Close means parent, child or sibling.
+Inherited markers correlate with ancestry. Organisms cannot read
+the family tree. These aggregate shares alone cannot distinguish
+kin preference from local encounters and differences in reserves.
+
+### Mechanics
+
+The v32 event queue, developing bodies, local births and persistent
+terrain run together. Each founder also receives an interaction policy.
+At birth a one-in-five draw can change a marker bit, attack or defense
+strength, a following rule, scavenging or one response. Reproductive
+success still depends on reserves. There is no social score.
+
+- **Encounters.** An organism samples one neighbor on its patch.
+  An eight-entry inherited table uses marker equality, relative strongest
+  cell reserves and whether the same partner was encountered last.
+  Available responses are ignore, give, raid and offer. The last partner
+  updates for both participants.
+- **Movement.** Before moving, an organism can copy a co-located
+  neighbor's last heading according to marker match. Its cellular
+  vote still controls whether it steps. Copying can preserve an
+  already identical direction. This measure does not imply flocking.
+- **Energy and conflict.** A gift transfers 32 ticks. Maintaining
+  defense costs up to three ticks per action. Raids cost 4–16 ticks
+  and can transfer up to 32–128 ticks from one cell. Attack versus
+  defense determines penetration probability. A fully drained body
+  dies immediately and its queued action is skipped.
+- **Exchange.** Both policies must offer. Each processes a different
+  local food for its partner, paying eight ticks per participant.
+  The patch loses both portions. The conversion rule makes completed
+  exchanges immediately beneficial, while opportunity costs and future
+  population effects remain open. No pair receives a bonus for trading.
+- **Scavenging.** Half of residual energy at death enters a local
+  store that decays each weather update. Scavengers can recover up to
+  48 ticks per visit. Completely drained victims leave no reserves.
+- **Succession.** The spatial bias of new food switches every 512
+  time units. Existing stores, bodies and ancestry persist. Comparing
+  current attack against the previous census's defense and vice versa
+  uses all possible pairings of inherited strengths within each world.
+  This calculation measures penetration probabilities, not fitness.
+
+### Reproduce the campaign
+
+[Results](experiments/relations_results.txt) · [Pair histories by seed](experiments/relations_pairs.txt) · [Simulator](experiments/relations.cpp) · [Audit](experiments/relations_audit.py)
+
+Run from the root with Bash, g++ (C++17), Python 3 and sha256sum.
+
+```bash
+bash experiments/relations_suite.sh
+g++ -std=c++17 -O3 experiments/relations.cpp -o /tmp/community
+/tmp/community run 0 231000 16384
+/tmp/community trace 0 231000 4096 > events.csv
+```
+
+The two panels use seeds 231000–231023 and 232000–232023. Each
+world is a replicate. Modes 0–9 in report order are community, isolated,
+peace, no gifts, no trade, no carrion, masked markers, no following,
+stable food geography and frozen social inheritance. Isolation disables
+direct social mechanisms while retaining resource competition and
+crowding cues. Masking treats all markers as unequal. Freezing stops
+social mutation while ordinary genome mutation continues.
+
+All ten modes run from birth to 4,096. Nine additional branches replay
+the community history through 2,048 and then change one condition.
+The report checks agreement at the branch census and compares paired
+mean population sizes at 2,560, 3,072, 3,584 and 4,096. The extended
+community runs reproduce the same early history. Sign tests are
+exploratory, two-sided, omit ties and have no multiplicity correction.
+
+CI saves 7,536 census records in the community-censuses artifact.
+The [report reader](experiments/relations_report.py) defines column
+order. Quantities are cumulative except live state and the cross-time
+assay. Energy uses 128 ticks per unit. Event rows contain time in
+hundredths, type, actor, partner or parent, position and value.
+B/D mark birth/death, M movement, G gift, R/X successful/blocked raid,
+T exchange and S scavenging. Values give birth reserves, deposited
+remains, movement direction or transaction amount as applicable.
 
 ## v32.0 · Overlapping lives
 

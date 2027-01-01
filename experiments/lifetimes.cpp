@@ -54,14 +54,14 @@ struct Habitat {
     explicit Habitat(int seed): rain(seed+9000000) {
         for (int p=0;p<area;++p) food[0][p]=food[1][p]=12;
     }
-    void grow(int day,int arm) {
+    void grow(int day,int arm,int flip=0) {
         if (arm==Famine) return;
         for (int p=0;p<area;++p) {
             unsigned r=rain();
             int x=p%12/3,y=p/12/3;
             if (wear[p] && int(r%16)<2+4*((3*x+y)%4)) --wear[p];
             if (int((r>>8)%16)<wear[p]) continue;
-            int resource=(x+y+int((r>>16)%8==0))%2;
+            int resource=(x+y+flip+int((r>>16)%8==0))%2;
             auto& stock=food[resource][p];
             stock=min(32,stock+1+int((day/8+x+y)%2==0));
         }
@@ -126,12 +126,20 @@ struct Ecosystem {
         int p=arm==Disperse ? int(placement()%area) : step(a.pos,placement()%4);
         add(child,p,&a);
     }
+    // Optional environment hooks. The original lifetime experiment uses
+    // the defaults and retains its exact event and random streams.
+    virtual ~Ecosystem()=default;
+    virtual int orient(Individual&,int command) { return command; }
+    virtual void encounter(Individual&,int,int) {}
+    virtual void remains(Individual&) {}
+    virtual void newborn(Individual&) {}
+    virtual void weather() { h.grow(day,arm); }
     void act(Individual& a) {
         ++actions;
         auto& b=a.body;
         auto& driver=b.cell[a.strongest()];
-        int command=a.genes.dna[driver.type][Probe];
-        int p=a.pos,q=command ? step(p,(command-1)%4) : p;
+        int command=orient(a,a.genes.dna[driver.type][Probe]);
+        int start=a.pos,p=a.pos,q=command ? step(p,(command-1)%4) : p;
         int pref=a.genes.affinity;
         auto sense=[&](int site) {
             int value=pref*h.food[0][site]+(4-pref)*h.food[1][site];
@@ -148,6 +156,7 @@ struct Ecosystem {
             spent+=12;
             ++moves;
         }
+        encounter(a,command,p!=start);
         contacts+=h.occupants[p]>1;
         h.wear[p]=min(15,h.wear[p]+1);
         int meal=0;
@@ -174,6 +183,7 @@ struct Ecosystem {
         spent+=b.costs-before;
         // Age-dependent mortality applies after feeding to every individual.
         if (!b.alive || int(clock()%100000)<min(100000LL,1LL*age*age/2)) {
+            remains(a);
             spent+=b.energy();
             if (history) *history<<now<<",D,"<<a.id<<','<<a.pos<<'\n';
             --h.occupants[p];
@@ -181,7 +191,9 @@ struct Ecosystem {
             live.erase(a.id);
             return;
         }
+        int previous=created;
         bud(a,meal);
+        if (created!=previous) newborn(a);
         queue.emplace(now+80+clock()%41,a.id);
     }
     void until(int time) {
@@ -189,7 +201,8 @@ struct Ecosystem {
         while (!queue.empty() && queue.top().first<=time) {
             auto [t,id]=queue.top();
             queue.pop();
-            while ((day+1)*scale<=t) h.grow(++day,arm);
+            if (!live.count(id)) continue; // An encounter may have killed a queued actor.
+            while ((day+1)*scale<=t) { ++day; weather(); }
             now=last=t;
             act(*live.at(id));
         }

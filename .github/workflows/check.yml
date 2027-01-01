@@ -266,3 +266,17 @@ jobs:
           path: |
             lifetimes.csv
             long32.csv
+  relationships:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash experiments/relations_suite.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: community-censuses
+          if-no-files-found: error
+          path: |
+            relations.csv
+            forks.csv
+            succession.csv
+            experiments/relations_pairs.txt
