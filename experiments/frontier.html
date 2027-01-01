@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prometheus · Field observatory</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:3vw;max-width:1120px;background:#09171e;color:#eef6f4;font:16px system-ui}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,label,button,select{font:13px monospace;letter-spacing:.04em}small{color:#74dfc8}h1{font-size:clamp(25px,4vw,48px);margin:7px 0 22px;letter-spacing:-.05em}
+main{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;margin-top:18px}section{background:#10242e;border:1px solid #24404a;border-radius:16px;padding:18px;min-width:0}
+button,select,label{background:#193642;border:1px solid #41616c;border-radius:7px;padding:10px;color:white;cursor:pointer}
+button:hover,label:hover{background:#286052}#play{background:#6ad7ba;color:#082420;font-weight:bold;min-width:75px}
+input[type=range]{accent-color:#6ad7ba;flex:1;min-width:80px}#grid{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:18px 0}
+#grid button{aspect-ratio:1;border:0;border-radius:3px;padding:0;font:600 14px monospace;text-shadow:0 1px 3px #000}
+#grid button.active{outline:2px solid white;outline-offset:1px}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+strong{font:26px monospace;display:block;margin-top:5px}
+p{font-size:14px;color:#b5cdd7;line-height:1.6}#detail{font:14px/1.65 monospace;white-space:pre-wrap;max-height:270px;overflow:auto}
+svg{width:100%;margin:12px 0;background:#0b1c25;border-radius:6px;cursor:pointer}
+@media(max-width:720px){main{grid-template-columns:1fr}section{padding:12px}}
+</style>
+<header><div><small>AETHERPROMETHEUS / 34</small><h1>Field observatory</h1></div>
+<label>Open replay<input type="file" id="file" hidden accept=".jsonl,.ndjson,.txt"></label></header>
+<div class="row"><button id="play">Play</button><input id="seek" type="range" min="0" value="0" aria-label="Census">
+<select id="speed" aria-label="Playback speed"><option value="800">½×</option><option value="400" selected>1×</option><option value="100">4×</option></select>
+<output id="time"></output></div>
+<p role="alert" id="error"></p>
+<main><section><div class="row"><small id="seed"></small>
+<select id="layer" aria-label="Map layer"><option>Food</option><option>Construction</option><option>Signals</option><option>Wear</option><option>Network size</option></select></div>
+<div id="grid"></div><p id="legend"></p>
+<small>PATCH INSPECTOR</small><div id="detail"></div></section>
+<section><small>WORLD CENSUS</small><div id="stats"></div>
+<small>POPULATION THROUGH TIME</small>
+<svg viewBox="0 0 400 135" id="chart" aria-label="Population history"></svg>
+<small>STRUCTURAL INHERITANCE</small>
+<p id="inherit"></p><p>Each insertion or deletion starts a new structural lineage. Retained changes reached ten descendant births without a further length change. Point mutations can still occur.</p>
+<p>The map shows sampled states. Numbers count occupants. Select a patch to inspect its inhabitants or click the graph to jump through time.</p></section></main>
+<script id="data" type="application/json">[]</script>
+<script>
+const $=id=>document.getElementById(id);
+let frames=[],timer=null,patch=0;
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function load(data){
+ const row=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isSafeInteger);
+ if(!data.length||!data.every(f=>row([f.seed,f.time,f.births,f.deaths,f.innovations,f.retained],6)&&
+ Array.isArray(f.land)&&f.land.length===144&&f.land.every(x=>row(x,8))&&Array.isArray(f.life)&&
+ f.life.every(x=>row(x,12)&&x[1]>=0&&x[1]<144)))throw Error('Choose a v34 view JSONL file.');
+ stop();frames=data;$('seek').max=data.length-1;$('seek').value=0;
+ patch=data[0].life[0]?.[1]??0;$('error').textContent='';render()
+}
+function render(){
+ if(!frames.length)return;
+ const i=+$('seek').value,f=frames[i],layer=$('layer').selectedIndex;
+ $('seed').textContent='SEED '+f.seed;$('time').textContent='t '+f.time+' / '+frames.at(-1).time;
+ const groups=Array.from({length:144},()=>[]);
+ f.life.forEach(a=>groups[a[1]].push(a));
+ $('grid').replaceChildren();
+ f.land.forEach(([a,b,w,s,...sig],p)=>{
+ const group=groups[p],avg=group.reduce((v,r)=>v+r[6],0)/(group.length||1);
+ const colors=['rgb('+[18+b*6,42+a*5,54+a*3]+')','hsl('+(s<0?27:166)+' 63% '+(12+3*Math.abs(s))+'%)',
+ 'hsl(256 70% '+(13+11*Math.max(...sig))+'%)','hsl(24 70% '+(11+3*w)+'%)','hsl(194 65% '+Math.min(65,12+2*avg)+'%)'];
+ const cell=document.createElement('button');cell.style.background=colors[layer];cell.textContent=group.length||'';
+ cell.title='Patch '+p+' · '+group.length+' living';cell.setAttribute('aria-label',cell.title);
+ if(p===patch)cell.className='active';
+ cell.onclick=()=>{patch=p;render()};$('grid').append(cell)
+ });
+ $('legend').textContent=['Green shows food A. Red shows food B.','Teal favors A. Amber favors B. Brightness shows strength.','Purple shows the strongest local channel.','Amber shows accumulated wear.','Brighter blue means more nodes per occupant.'][layer];
+ const [a,b,w,s,...sig]=f.land[patch];
+ $('detail').textContent='Patch '+patch+' · A '+a+' · B '+b+' · wear '+w+'\nStructure '+s+' · signals '+sig.join(' ')+'\n'+
+ (groups[patch].map(x=>'\n#'+x[0]+' from #'+x[10]+' · root '+x[2]+' · depth '+x[3]+'\n'+x[6]+' nodes · '+x[9]+' adjusted · '+x[5]+' energy ticks\nMutation '+(100*x[7]/16)+'% · structural ID '+x[8]).join('\n')||'Unoccupied');
+ $('stats').replaceChildren();
+ const n=f.life.length,avg=f.life.reduce((v,r)=>v+r[6],0)/(n||1);
+ for(const [name,v] of [['Living',n],['Mean nodes',avg.toFixed(2)],['Births',f.births],['Deaths',f.deaths],['Built patches',f.land.filter(r=>r[3]).length],['Active channels',f.land.reduce((v,r)=>v+r.slice(4).filter(Boolean).length,0)]]){
+ const el=document.createElement('div'),num=document.createElement('strong');el.textContent=name;num.textContent=v;el.append(num);$('stats').append(el)}
+ const max=frames.reduce((m,r)=>Math.max(m,r.life.length),1),x=j=>j*380/Math.max(1,frames.length-1)+10;
+ $('chart').innerHTML='<polyline stroke="#74dfc8" stroke-width="2" fill="none" points="'+frames.map((r,j)=>x(j)+','+(123-110*r.life.length/max)).join(' ')+'"/><path stroke="#ffb065" d="M'+x(i)+' 4v126"/>';
+ $('inherit').textContent=f.innovations+' length changes · '+f.retained+' retained · '+new Set(f.life.map(r=>r[8]).filter(Boolean)).size+' structural lineages alive';
+}
+$('seek').oninput=render;$('layer').onchange=render;
+$('chart').onclick=e=>{const box=$('chart').getBoundingClientRect();$('seek').value=Math.round(((e.clientX-box.left)/box.width*400-10)/380*(frames.length-1));render()};
+$('play').onclick=()=>{if(timer)return stop();if(!frames.length)return;if(+$('seek').value===frames.length-1)$('seek').value=0;
+ $('play').textContent='Pause';timer=setInterval(()=>{$('seek').stepUp();render();if(+$('seek').value===frames.length-1)stop()},+$('speed').value)};
+$('speed').onchange=()=>{if(timer){stop();$('play').click()}};
+$('file').onchange=async e=>{try{load((await e.target.files[0].text()).trim().split(/\r?\n/).map(x=>JSON.parse(x)))}catch{$('error').textContent='Could not read the replay. Choose a v34 view JSONL file.'}};
+const demo=JSON.parse($('data').textContent);if(demo.length)load(demo);else $('error').textContent='Open a JSONL replay generated with the view command.';
+</script></html>

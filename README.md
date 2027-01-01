@@ -1,6 +1,119 @@
-# AetherPrometheus · v33.0 · The cost of living together
+# AetherPrometheus · v34.0 · The open-ended evolution engine
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v34.0 · The open-ended evolution engine
+
+**What happens when the machinery of inheritance can itself evolve?**
+Across 48 worlds the mean controller grew from 6 to 14.27 nodes.
+The mean inherited probability of attempting a controller mutation fell
+from 25% to 16.18%. These changes occurred alongside substantial
+turnover. They do not establish that larger networks were advantageous.
+In particular, the mutation operator proposes twice as many insertions
+as deletions when both are possible.
+
+### Explore a world offline
+
+Download the **frontier-observatory** artifact from a successful
+[Discovery run](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml),
+extract it and open observatory.html. The file embeds 129 snapshots
+of seed 241000. Scrub or play the timeline, select food, construction,
+signals, wear or network size, then inspect a patch. Open replay accepts
+other JSONL histories. All rendering runs locally.
+
+[Simulator](experiments/frontier.cpp) · [Results and paired comparisons](experiments/frontier_results.txt) · [Checkpoint format](experiments/frontier_state.hpp)
+
+### What the extended campaign measured
+
+| Across 48 full worlds at time 16,384 | Count |
+|---|---:|
+| Worlds still populated | 48 |
+| Actions | 62,205,079 |
+| Births | 2,680,288 |
+| Insertions and deletions | 209,182 |
+| Structural changes retained through ten descendant births | 18,732 |
+| Actions whose output mask changed with incoming signals | 5,515,084 |
+| Actions whose output mask changed with learned weights | 14,515,589 |
+| Food conversions after the last builder died | 1,073,259 |
+
+Signal and learning effects compare the current output against a
+one-step recalculation with incoming signals or learned offsets removed.
+Other state is held fixed. Multiple outputs can request the same movement
+and some actions cannot be afforded. These measures show controller
+sensitivity. They cannot establish language, useful learning or adaptation.
+
+We also restored identical worlds at time 2,048 and changed one
+mechanism per branch. No intervention showed a consistent population
+advantage across both panels at the 5% sign-test threshold. The panels
+are exploratory, with multiple comparisons and no multiplicity correction.
+
+### How the ten capabilities fit together
+
+1. **Variable genomes.** Each v33 organism inherits a second genome
+   of 1–64 nodes. It can gain a new node, duplicate one, lose one or
+   attempt a point edit. The mutation rate itself is heritable.
+2. **Different architectures.** Every node reads a sensor and one
+   prior node state, applies a signed weight and bias, and activates
+   a motor bit. Insertion and deletion can rewire recurrent paths
+   because source indices wrap at the current genome length.
+3. **Evolving interfaces.** Receptors sample local conditions, nearby
+   food gradients, the previous cellular vote and signals. Motor bits
+   steer or stop the existing body, control vote polarity, broadcast
+   or build. The lowest active direction takes priority.
+4. **Construction.** Spending 12 ticks changes a patch's signed
+   structure by one. Strength is capped at 12 in either direction
+   and decays one step every eight time units. A structure can
+   redirect one existing food portion per weather update.
+5. **Communication.** Four local channels cost two ticks each to
+   write. A message lasts four weather updates unless overwritten.
+   Organisms cannot read their own most recent emission on a channel.
+6. **Lifetime plasticity.** When source and receiver were both active,
+   a change in reserves can adjust the connection in an inherited
+   direction. Learned offsets saturate at ±4 and reset at birth.
+7. **Ecological niches.** Building can change the local resource mix
+   for specialist diets, including after the last builder dies.
+   The two food types and conversion physics remain designed assumptions.
+8. **Innovation tracking.** Each length change gets an ID linked to
+   the prior ID. Retention counts ten births carrying that ID across
+   the lineage, allowing point edits. It is neither ten serial generations
+   nor evidence of fitness. The ledger records structural events.
+9. **Restartable universes.** Local checkpoints preserve pending
+   events, living genomes, learning, terrain, interactions, random
+   streams and lineage counters. Runs save every 512 elapsed units
+   and at the requested endpoint. Use trusted local files. The checksum
+   detects accidental corruption. The CLI currently supports up to
+   one million time units per history.
+10. **Field observatory.** A self-contained replay shows sampled
+    histories, ancestry, network sizes, learned offsets by count and
+    mutation probabilities. Snapshots can miss short-lived events.
+
+### Reproduce or extend
+
+From the repository root with Bash, g++ (C++17), Python 3 and sha256sum:
+
+```bash
+bash experiments/frontier_suite.sh
+g++ -std=c++17 -O3 experiments/frontier.cpp -o /tmp/universe
+/tmp/universe run 0 241000 4096 world.state
+/tmp/universe run 0 241000 32768 world.state
+/tmp/universe view 0 241000 8192 32 > replay.jsonl
+/tmp/universe ledger 0 241000 4096 > changes.csv
+```
+
+The run command resumes when the state file exists. View and ledger
+replay deterministically from the seed. Ledger columns are time in
+hundredths, structural ID, prior ID, parent, child, operation (0 new,
+1 duplicate, 2 delete), and new length.
+
+Modes 0–7 follow [report order](experiments/frontier_report.py).
+The controls freeze length, remove learned weights, suppress reception,
+disable structures, disconnect recurrent inputs, fix mutation probability
+or suppress emission. All eight run to 4,096 for seeds 241000–241023
+and 242000–242023. Full worlds continue to 16,384. The matched branches
+use the same eight modes and the same saved starting state. We compare
+seed-level mean populations over four observations per window. CI
+checks all 5,760 records, exact restoration, structural ancestry,
+controller responses, energy conservation and browser playback.
 
 ## v33.0 · The cost of living together
 

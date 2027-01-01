@@ -280,3 +280,20 @@ jobs:
             forks.csv
             succession.csv
             experiments/relations_pairs.txt
+  frontier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash experiments/frontier_suite.sh
+      - run: python3 experiments/frontier_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontier-observatory
+          if-no-files-found: error
+          path: |
+            observatory.html
+            frontier.csv
+            frontier_forks.csv
+            frontier.jsonl
+            innovations.csv
+            experiments/frontier_results.txt

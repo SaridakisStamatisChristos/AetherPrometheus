@@ -1,0 +1,81 @@
+Census means and cumulative counts per world
+time arm survivors population nodes/body mutation_probability lengths retained signal_effect learning_effect legacy
+512 full 48 71.917 6.6092 0.30826 4.792 12.938 2249.708 10545.208 2751.938
+512 fixed-length 48 70.646 6.0 0.30179 1 0 2249.146 10896.958 2749.854
+512 static-weights 48 73.417 6.7855 0.30752 5.208 13.312 1979.688 0 2764.354
+512 deaf 48 74.438 6.7571 0.31017 4.917 13.229 0 9925.458 2478
+512 no-works 48 71.938 6.616 0.30492 5.292 12.375 2168.417 9483.146 0
+512 no-wires 48 71.375 6.5849 0.29274 5.312 13.938 2391.354 0 2878.75
+512 fixed-rate 48 72.146 6.5452 0.25 4.938 13.271 1768 10457.938 2935.75
+512 quiet 48 75.729 6.9034 0.28877 5.125 13.146 0 11286.917 2434.021
+4096 full 48 82.75 9.4434 0.24333 5.667 122.667 23006.708 77063.542 12685.146
+4096 fixed-length 48 82.229 6.0 0.20175 1 0 21481.125 82753.896 11430.104
+4096 static-weights 48 80.604 11.1975 0.26552 5.812 137.896 23416.292 0 14430.042
+4096 deaf 48 79.604 11.0772 0.26556 5.417 131.354 0 80341.938 12758.583
+4096 no-works 48 82.125 9.9739 0.2314 5.542 131.542 28663.562 82532.542 0
+4096 no-wires 48 79.438 10.8573 0.26952 5.75 147.958 32776.917 0 14382.812
+4096 fixed-rate 48 80.604 8.893 0.25 5.792 125.812 13070.562 70377.562 13726.688
+4096 quiet 48 80.479 10.519 0.19868 5.021 118 0 89766.646 11690.854
+8192 full 48 82.479 10.8383 0.18886 4.938 222.542 54855.917 152869.375 17862.271
+16384 full 48 83.125 14.2739 0.16184 4.5 390.25 114897.583 302408.104 22359.562
+Panel 241000 full minus control, population
+from birth fixed-length -3.25 wins 8 losses 16 ties 0 p 0.151589632
+from birth static-weights -2.19792 wins 10 losses 14 ties 0 p 0.541256189
+from birth deaf -1.52083 wins 11 losses 12 ties 1 p 1
+from birth no-works -1.58333 wins 11 losses 13 ties 0 p 0.838819742
+from birth no-wires 0.17708 wins 12 losses 11 ties 1 p 1
+from birth fixed-rate -0.08333 wins 12 losses 10 ties 2 p 0.831811905
+from birth quiet -2.16667 wins 9 losses 15 ties 0 p 0.307456255
+switched fixed-length -0.29167 wins 11 losses 13 ties 0 p 0.838819742
+switched static-weights 0.28125 wins 12 losses 12 ties 0 p 1
+switched deaf 0.03125 wins 13 losses 10 ties 1 p 0.677639484
+switched no-works 0.51042 wins 11 losses 13 ties 0 p 0.838819742
+switched no-wires 0.09375 wins 11 losses 11 ties 2 p 1
+switched fixed-rate 0.48958 wins 11 losses 11 ties 2 p 1
+switched quiet -1.16667 wins 11 losses 13 ties 0 p 0.838819742
+Panel 242000 full minus control, population
+from birth fixed-length 0.5625 wins 14 losses 9 ties 1 p 0.404872894
+from birth static-weights 2.0625 wins 15 losses 9 ties 0 p 0.307456255
+from birth deaf 1.75 wins 12 losses 12 ties 0 p 1
+from birth no-works 0.04167 wins 12 losses 12 ties 0 p 1
+from birth no-wires 2.26042 wins 12 losses 12 ties 0 p 1
+from birth fixed-rate 1.08333 wins 16 losses 8 ties 0 p 0.151589632
+from birth quiet -0.55208 wins 13 losses 11 ties 0 p 0.838819742
+switched fixed-length 0.95833 wins 12 losses 11 ties 1 p 1
+switched static-weights 0.8125 wins 15 losses 9 ties 0 p 0.307456255
+switched deaf 1.30208 wins 13 losses 10 ties 1 p 0.677639484
+switched no-works -0.07292 wins 12 losses 12 ties 0 p 1
+switched no-wires 0.89583 wins 14 losses 9 ties 1 p 0.404872894
+switched fixed-rate 2.77083 wins 17 losses 6 ties 1 p 0.034689665
+switched quiet -0.26042 wins 13 losses 11 ties 0 p 0.838819742
+Extended totals at 16384
+live 3990
+births 2680288
+deaths 2679370
+depth 32752
+actions 62205079
+nodes 56953
+lengths 216
+rate 10332
+learned 15875
+insert 139797
+delete 69385
+point 348490
+retained 18732
+families 498
+largest 2074
+updates 96675450
+broadcasts 51936848
+heard 13571120
+signal_effect 5515084
+learning_effect 14515589
+builds 2420300
+converted 4961430
+legacy 1073259
+built 511
+steers 46203680
+A 2370
+B 1553
+kills 962655
+gifts 1888849
+trades 11643
