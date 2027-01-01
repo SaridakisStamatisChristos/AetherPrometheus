@@ -337,3 +337,22 @@ jobs:
             durable-events.csv
             wire-events.csv
             experiments/artifacts_results.txt
+  commons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash experiments/commons_suite.sh
+      - run: python3 experiments/commons_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: settlement-atlas
+          if-no-files-found: error
+          path: |
+            settlement-atlas.html
+            commons.csv
+            shocks.csv
+            chronicle.csv
+            technology37.csv
+            routes37.json
+            experiments/commons_results.txt
+            experiments/commons_audit.txt

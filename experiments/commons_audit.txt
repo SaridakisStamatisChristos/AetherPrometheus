@@ -1,0 +1,3 @@
+tool uses by organisms born after the maker died 399073 of 453434
+patch 44 time 7456 8128 windows 21 initial visitors 15 initial visitors dead before final window 15 overlap 0 shared withdrawals 69
+verified visits 1207069 deposits 7635 withdrawals 7359

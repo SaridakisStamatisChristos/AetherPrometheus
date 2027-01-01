@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prometheus · Settlement atlas</title>
+<style>
+*{box-sizing:border-box}body{background:#0b171d;color:#edf6f5;margin:auto;max-width:1120px;padding:3vw;font:16px system-ui}
+small,button,select,output{font:14px monospace}small{color:#8ce4c5;letter-spacing:.04em}
+h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.05em;margin:12px 0}
+p{color:#bed1dc;line-height:1.55}.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0}
+button,select{background:#183442;color:white;border:1px solid #41616c;border-radius:8px;padding:10px;cursor:pointer}
+input{flex:1;min-width:100px;accent-color:#74dfc8}
+main{display:grid;grid-template-columns:1.12fr 1fr;gap:16px}
+section{padding:18px;border-radius:15px;border:1px solid #24404a;background:#10242e;min-width:0}
+#map{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:12px 0}
+#map button{aspect-ratio:1;padding:0;border:0;border-radius:3px;font-size:13px}
+#map button:hover,#map .active{outline:2px solid #ffbc68}
+strong{font:26px monospace;color:#ffbc68;display:block;margin-top:3px}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+svg{width:100%;margin:12px 0;background:#0b1c25;border-radius:6px;cursor:pointer}
+#detail{white-space:pre-line;font:15px/1.6 monospace}
+@media(max-width:700px){main{grid-template-columns:1fr}section{padding:12px}#map button{font-size:11px}}
+</style>
+<body><small>AETHERPROMETHEUS / 37 · WORLD 271017</small><h1>Settlement atlas</h1>
+<div class="row"><select id="scenario" aria-label="Scenario"><option>Long history</option><option>No drought</option><option>12-unit drought</option><option>48-unit drought</option></select>
+<button id="feature">Patch 44</button><button id="play">Play</button></div>
+<div class="row"><input type="range" min="0" id="time" aria-label="Census"><output id="clock"></output></div>
+<main><section><div class="row"><small>PATCHES</small><select id="layer" aria-label="Layer"><option>Stores</option><option>Occupants</option><option>Continuity</option><option>Tools</option></select></div>
+<div id="map"></div><p id="legend"></p>
+<small>PATCH INSPECTOR</small><div id="detail"></div></section>
+<section><small>CENSUS</small><div id="stats"></div>
+<small>POPULATION THROUGH TIME</small>
+<svg viewBox="0 0 400 135" id="chart" aria-label="Population history"></svg>
+<p id="interpret"></p>
+<small>WHAT COUNTS AS A SETTLEMENT?</small>
+<p>A store, at least two repeat visitors and a withdrawal from someone else’s deposit in each of three consecutive 32-unit windows. This measures continuity of activity. It cannot establish permanent residence.</p>
+</section></main>
+<script>
+const data=/*REPLAY*/null,$=id=>document.getElementById(id);
+let timer,patch=44;
+const historyRows=()=>data.views[$('scenario').selectedIndex];
+function pause(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function draw(){
+ const rows=historyRows(),i=+$('time').value,[t,n,g,s,w,r,...cells]=rows[i],mode=$('layer').selectedIndex;
+ $('clock').textContent='t '+t+' / '+rows.at(-1)[0];
+ $('map').replaceChildren();
+ cells.forEach(([level,stock,pop,streak,tool,lock],p)=>{
+ const b=document.createElement('button');b.title='Patch '+p;
+ const values=[stock,pop,streak,tool?1:0];
+ const v=values[mode];b.textContent=v||(mode===0&&level?'·':'');
+ const intensity=[level*5,pop*11,streak*6,tool?28:0][mode];
+ b.style.background='hsl('+([lock?25:166,204,266,45][mode])+' 52% '+(13+Math.min(38,intensity))+'%)';
+ if(p===patch)b.className='active';
+ b.onclick=()=>{pause();patch=p;draw()};$('map').append(b)});
+ $('legend').textContent=['Stock counts inside stores. A dot marks an empty store. Amber marks an active claim.','Living bodies on each patch.','Consecutive qualifying windows.','Patches with a physical tool.'][mode];
+ const [a,b,c,d,e,l]=cells[patch];
+ const flow=data.routes.filter(([k,x,y])=>k===i&&(x===patch||y===patch));
+ $('detail').textContent='Patch '+patch+' · '+c+' occupants\nStock '+b+' / '+2*a+' · '+(l?'claimed':'unlocked')+'\nContinuity '+d*32+' time units\nTool '+(e?'#'+e:'absent')+
+ ($('scenario').selectedIndex===0?'\nCargo routes this window\n'+(flow.map(([k,x,y,z])=>x+' → '+y+' × '+z).join(', ')||'None'):'');
+ $('stats').replaceChildren();
+ for(const [title,value] of [['Living',n],['Groups',g],['Settlements',s],['Shared draws',w],['Built patches',cells.filter(x=>x[0]).length],['Stored portions',cells.reduce((v,x)=>v+x[1],0)]]){
+ const el=document.createElement('div'),num=document.createElement('strong');el.textContent=title;num.textContent=value;el.append(num);$('stats').append(el)}
+ const x=j=>10+380*j/(rows.length-1),max=Math.max(...rows.map(z=>z[1]));
+ $('chart').innerHTML=($('scenario').selectedIndex>1?'<path stroke="#d77c65" d="M'+x(64)+' 5v125"/>':'')+'<polyline stroke="#74dfc8" stroke-width="2" fill="none" points="'+rows.map((z,j)=>x(j)+','+(123-110*z[1]/max)).join(' ')+'"/><path stroke="#ffbc68" d="M'+x(i)+' 4v126"/>';
+ $('interpret').textContent=$('scenario').selectedIndex?'The branches share a checkpoint at time 2,048. Compare population paths by changing the scenario. Shared draws are cumulative.':'From 7,456 to 8,128 patch 44 qualified for 21 windows. All 15 initial visitors died before the final window. Select a patch to see its cargo routes.';
+}
+function select(i){pause();$('time').max=historyRows().length-1;$('time').value=i;draw()}
+function feature(){$('scenario').selectedIndex=0;patch=44;$('layer').selectedIndex=2;select(254)}
+$('feature').onclick=feature;$('scenario').onchange=()=>select(66);
+$('time').oninput=()=>{pause();draw()};$('layer').onchange=draw;
+$('chart').onclick=e=>{const box=$('chart').getBoundingClientRect();select(Math.round(((e.clientX-box.left)/box.width*400-10)/380*(historyRows().length-1)))};
+$('play').onclick=()=>{if(timer)return pause();if($('time').value===$('time').max)$('time').value=0;
+ $('play').textContent='Pause';timer=setInterval(()=>{$('time').stepUp();draw();if($('time').value===$('time').max)pause()},250)};
+if(data)feature();
+</script></body></html>

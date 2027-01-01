@@ -1,0 +1,97 @@
+Census means and cumulative events per world
+time arm alive live built stored shared remote swaps formed settled streak specialists
+512 open 48 72.104 89.417 23.396 88.438 162.875 53.396 2.729 0.333 1.896 59.271
+512 baseline 48 72.354 0 0 0 0 0 0 0 0 0
+512 stationary-cargo 48 69.188 88.438 3.333 8.438 0 28.042 0.917 0 1.125 60.708
+512 private 48 70.688 84.271 32.208 0 51.875 0 0 0 0 56.083
+512 no-objects 48 74.833 80.5 30.625 53.792 104.25 30.083 1.354 0.5 1.854 52.917
+512 no-return 48 73.646 101.312 21.938 70.521 101.271 14.667 1.771 0.5 1.854 62.021
+2048 open 48 73.333 84.854 53.042 336.646 526.417 158.125 7.333 0 3.167 163.646
+2048 baseline 48 77.896 0 0 0 0 0 0 0 0 0
+2048 stationary-cargo 48 77.042 75.812 6.479 41.5 0 296.833 4.958 0.021 1.792 191.917
+2048 private 48 78.833 83.625 102.271 0 186.083 0 0 0 0 141.854
+2048 no-objects 48 78.979 71.396 32.688 191.667 411.688 123.167 4.229 0 3.188 143.354
+2048 no-return 48 76.729 86.833 27.333 259.542 332.688 45.604 4.833 0.375 2.479 137.083
+4096 open 48 78.146 68.521 35.729 482.896 758.854 345.729 12.562 0.062 4.042 273.75
+4096 baseline 48 78.833 0 0 0 0 0 0 0 0 0
+4096 stationary-cargo 48 77.562 58.771 9.479 78.396 0 629.646 9.604 0 2.021 329.75
+4096 private 48 79.625 79.417 101.646 0 340.667 0 0 0 0 234.042
+4096 no-objects 48 78.646 66.229 44.146 264.75 557.104 169.792 6.104 0.042 3.938 246.917
+4096 no-return 48 78 84.75 59.479 633.542 841.979 124.833 12.479 0.854 4.188 299.25
+16384 open 48 81.333 60.333 38.792 1420.75 2226.229 855.396 36.438 0.271 6.917 989.917
+Extended totals and worlds with positive values
+live 3904 48
+births 2453141 48
+deaths 2452309 48
+built 2896 48
+stored 1862 25
+held 373 37
+builds 528188 48
+joint 296652 48
+loads 827314 48
+puts 120652 48
+takes 97414 48
+shared 68196 48
+remote 106859 48
+blocked 20149 48
+claims 2424773 48
+swaps 41059 48
+eaten 478561 48
+lost 346518 48
+legacy 40777 48
+qualified 62147 48
+specialists 47516 48
+builders 19576 48
+gatherers 21759 48
+depositors 2433 45
+traders 3748 45
+groups 6 3
+formed 1749 48
+dissolved 1737 48
+biggest 547 48
+settled 13 3
+streak 332 48
+roads 198 11
+uses 27335044 48
+post 24338486 48
+rediscovered 314012 48
+oldUses 731328 48
+revivals 270 22
+returns 61200 48
+transferred 38291560 48
+attempts 56322033 48
+World with longest run (21, 271017)
+Ever qualifying 45
+Branch alive-at-end collapsed recovered mean living at 2048 2060 2080 2096 2112 2176 2304 2560 3072
+normal 48 0 0 73.33 76.4 77.15 75.42 76.77 76.27 75.38 77.65 77.35
+  earlier floor objects reused after gap 270 worlds 22
+dry 48 47 46 73.33 22.85 44.52 98.71 89.42 75.77 77.35 77.62 77.62
+  earlier floor objects reused after gap 628 worlds 35
+dry-locked 48 48 46 73.33 23 44.81 94.67 89.23 77.81 76.42 76.88 77.08
+  earlier floor objects reused after gap 678 worlds 34
+dry-no-tools 47 48 46 73.33 23.21 44.04 98.52 88.25 74.77 75 75.6 76.48
+  earlier floor objects reused after gap 0 worlds 0
+prolonged 0 48 0 73.33 22.85 0.46 0.04 0 0 0 0 0
+  earlier floor objects reused after gap 0 worlds 0
+no-tools 48 0 0 73.33 76.73 78.29 77.27 75.96 78.71 76.27 77.94 78.73
+  earlier floor objects reused after gap 0 worlds 0
+locked 48 0 0 73.33 77.21 76.77 74.85 76.58 76.04 76.42 76.6 76.5
+  earlier floor objects reused after gap 280 worlds 24
+Economic flow. Worlds with positive pre-shock shared draws or swaps, at least half lost, recovered to 80 percent
+normal 43 26 10
+dry 43 31 9
+prolonged 43 38 0
+Panel 271000 paired mean population difference across 2176, 2304, 2560, 3072
+normal minus dry 0.38542 wins 13 losses 11 ties 0 p 0.838819742
+normal minus no-tools -1.16667 wins 12 losses 12 ties 0 p 1
+normal minus locked 0.70833 wins 12 losses 10 ties 2 p 0.831811905
+dry minus dry-locked 0.79167 wins 10 losses 11 ties 3 p 1
+dry minus dry-no-tools 0.57292 wins 13 losses 11 ties 0 p 0.838819742
+dry minus prolonged 77.34375 wins 24 losses 0 ties 0 p 1.19e-07
+Panel 272000 paired mean population difference across 2176, 2304, 2560, 3072
+normal minus dry -1.25 wins 11 losses 12 ties 1 p 1
+normal minus no-tools -1.33333 wins 13 losses 11 ties 0 p 0.838819742
+normal minus locked -0.16667 wins 9 losses 9 ties 6 p 1
+dry minus dry-locked -0.69792 wins 7 losses 10 ties 7 p 0.629058838
+dry minus dry-no-tools 2.6875 wins 13 losses 11 ties 0 p 0.838819742
+dry minus prolonged 76.84375 wins 24 losses 0 ties 0 p 1.19e-07
