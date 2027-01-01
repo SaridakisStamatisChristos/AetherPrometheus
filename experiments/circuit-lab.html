@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prometheus · Circuit lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:4vw;background:#09171e;color:#eef6f4;font:16px system-ui}
+small,.mono,button{font:14px monospace}small{color:#74dfc8;letter-spacing:.06em}
+h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.04em;margin:10px 0}
+p{color:#b6cfd9;line-height:1.55}main{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0}
+section{padding:21px;border-radius:16px;border:1px solid #24404a;background:#10242e;min-width:0}
+button{color:white;background:#193642;padding:11px;border:1px solid #466372;border-radius:8px;cursor:pointer}
+button:hover{border-color:white}button[aria-pressed=true]{background:#196b61}
+button.selected{outline:2px solid #ffbc68}button.off{background:#892f38}
+#compass{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,64px);gap:8px;margin:22px 0}
+#compass button{padding:3px}#compass span{display:grid;place-items:center;grid-area:2/2;color:#ffbc68;font-size:30px}
+#results{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}
+#results button{padding:10px 0}#gates{display:grid;gap:6px;margin:14px 0}
+#score{font-size:35px;font-weight:650}#answer{min-height:45px}
+@media(max-width:680px){main{grid-template-columns:1fr}section{padding:14px}}
+</style>
+<body><small>AETHERPROMETHEUS / 35</small>
+<h1>Inside an evolved circuit</h1>
+<p id="source"></p>
+<main><section><small>01 / NEIGHBORHOOD</small>
+<p>Toggle food in each direction. Teal marks stocked neighbors. The gold outline shows the circuit’s choice.</p>
+<div id="compass"><span id="arrow"></span></div>
+<p id="answer"></p>
+<small>02 / ALL NONEMPTY PATTERNS</small>
+<div id="score"></div><div id="results"></div>
+<p>Choose a pattern to inspect it. Red marks a miss. Direct wires can solve at most 12 of these 15 cases.</p>
+</section><section><small>03 / LOGIC BENCH</small>
+<p>Each NAND gate returns zero only when both inputs are one. Toggle any gate to force its output to zero.</p>
+<div id="gates"></div><div class="mono" id="output"></div>
+<p><button id="reset">Restore all gates</button></p>
+<p id="notes"></p></section></main>
+<script>
+const data={"seed": 251010, "slot": 50924, "key": 4009693715, "original": 47, "first": 50440, "time": 16135.26, "parent": 4009693457, "streak": 7, "x": 16, "y": 13, "gates": [[0, 5], [2, 6], [3, 5], [8, 1], [6, 9], [8, 0], [0, 11], [10, 12], [7, 13], [6, 10], [14, 15]]};
+const el=id=>document.getElementById(id);
+let mask=10;const disabled=new Set();
+const labels=['N','E','S','W','0','1'],arrows=['↑','→','↓','←'];
+const name=i=>labels[i]??'g'+(i-5);
+function run(m){
+ const v=[m&1,m>>1&1,m>>2&1,m>>3&1,0,1];
+ data.gates.forEach(([a,b],i)=>v.push(disabled.has(i)?0:1-(v[a]&v[b])));
+ return {v,d:v[data.x]+2*v[data.y]};
+}
+function button(parent,text,click,on,selected,off){
+ const b=document.createElement('button');b.textContent=text;b.onclick=click;
+ b.setAttribute('aria-pressed',String(!!on));
+ if(selected)b.classList.add('selected');if(off)b.classList.add('off');
+ el(parent).append(b);return b
+}
+function draw(){
+ const {v,d}=run(mask);
+ el('arrow').textContent=arrows[d];
+ document.querySelectorAll('#compass button').forEach(b=>b.remove());
+ ['1/2','2/3','3/2','2/1'].forEach((pos,i)=>{
+ const b=button('compass',labels[i]+' '+(v[i]?'full':'empty'),()=>{mask^=1<<i;draw()},v[i],d===i);
+ b.style.gridArea=pos});
+ el('answer').textContent=mask?('Selected '+labels[d]+(v[d]?' · Food available':' · Miss')):'All empty. This case is excluded from scoring.';
+ el('results').replaceChildren();let total=0;
+ for(let m=1;m<=15;m++){
+ const out=run(m).d,hit=m>>out&1;total+=hit;
+ button('results',m+' '+arrows[out],()=>{mask=m;draw()},hit,m===mask,!hit);
+ }
+ el('score').textContent=total+' / 15';
+ el('gates').replaceChildren();
+ data.gates.forEach(([a,b],i)=>button('gates',name(i+6)+' = NAND('+name(a)+', '+name(b)+') → '+v[i+6],
+ ()=>{if(disabled.has(i))disabled.delete(i);else disabled.add(i);draw()},v[i+6],false,disabled.has(i)));
+ el('output').textContent='Address = '+name(data.x)+' + 2 × '+name(data.y)+' = '+d;
+}
+if(data){
+ el('source').textContent='World '+data.seed+' · Organism '+data.slot+' · First perfect birth in this world at time '+data.time;
+ el('notes').textContent='The original circuit contains '+data.original+' gates. Removing duplicates and unreachable gates leaves '+data.gates.length+'. Both versions agree on all 16 inputs.';
+ el('reset').onclick=()=>{disabled.clear();draw()};draw();
+}else el('source').textContent='Open the packaged circuit-lab.html in the invention artifact.';
+</script></body></html>

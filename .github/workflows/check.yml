@@ -297,3 +297,23 @@ jobs:
             frontier.jsonl
             innovations.csv
             experiments/frontier_results.txt
+  invention:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash experiments/invention_suite.sh
+      - run: python3 experiments/invention_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: invention-lab
+          if-no-files-found: error
+          path: |
+            circuit-lab.html
+            observatory.html
+            invention.csv
+            transplants.csv
+            circuits.csv
+            champion.txt
+            invention.jsonl
+            ancestry.csv
+            experiments/invention_results.txt

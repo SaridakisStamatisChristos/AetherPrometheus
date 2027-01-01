@@ -1,6 +1,27 @@
-# AetherPrometheus · v34.0 · The open-ended evolution engine
+# AetherPrometheus · v35.0 · Invention by composition
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v35.0 · Invention by composition
+
+**A descendant evolved a routing rule that no founder could express.**
+Given four neighboring patches, it selected one containing food in all
+15 nonempty patterns. The best starting circuit handles 12. Even two
+added NAND gates can only reach 14. The simulator never scores these
+patterns during reproduction.
+
+[Interactive circuit](experiments/circuit-lab.html) · [Methods and reproduction](experiments/INVENTION.md) · [Results](experiments/invention_results.txt)
+
+Download circuit-lab.html and open it locally to toggle inputs and
+disable gates. The **invention-lab** artifact from a successful
+[Discovery run](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+also contains the population observatory, ancestry, circuits and trials.
+
+All 24 held-out worlds moved more food per attempt with the selected
+circuit than with their best direct wiring, averaging two fresh terrain
+conditions per world. Population size showed no reliable gain against
+the resident circuits. The design solves a specific routing problem.
+The sensors, physical actions and gate grammar remain human-designed.
 
 ## v34.0 · The open-ended evolution engine
 

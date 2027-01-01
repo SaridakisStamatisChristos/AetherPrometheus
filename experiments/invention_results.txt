@@ -1,0 +1,80 @@
+up to 0 gates 36 distinct functions, ceiling 12
+up to 1 gates 166 distinct functions, ceiling 13
+up to 2 gates 730 distinct functions, ceiling 14
+time arm live mean_score above12 above13 perfect outside_2_gate_class worlds_above12 worlds_perfect imports transfers actions births
+0 compose 3072 7.9531 0 0 0 0 0 0 0 0 0 0
+512 compose 3464 10.6094 232 88 0 162 23 0 208 1215908 1678079 61699
+512 wires 3664 10.5273 0 0 0 0 0 0 0 1225449 1724875 63781
+512 vertical 3620 10.6191 177 81 0 205 22 0 0 1213016 1719324 65097
+512 disconnected 3593 8.2035 36 7 0 253 10 0 231 0 1692469 68651
+512 scramble 3707 7.8986 22 15 0 344 7 0 235 1093101 1732918 64982
+512 one-gate 3551 10.403 21 0 0 0 7 0 27 1190325 1669393 61615
+512 two-gates 3480 10.6385 69 25 0 0 14 0 74 1222220 1652474 59678
+2048 compose 3893 11.6265 516 385 0 675 28 0 1727 5183236 7319407 288082
+2048 wires 3816 11.1331 0 0 0 0 0 0 0 5091517 7399699 302229
+2048 vertical 3768 11.5287 459 194 0 676 20 0 0 5191580 7367786 298948
+2048 disconnected 3877 8.0111 55 9 0 933 10 0 2334 0 7440970 329984
+2048 scramble 3746 7.9669 79 6 0 950 12 0 2019 4082828 7417900 300557
+2048 one-gate 3735 11.0918 68 0 0 0 8 0 125 5096237 7281553 291251
+2048 two-gates 3853 11.3312 386 97 0 0 22 0 255 5244223 7220354 279363
+4096 compose 3829 12.1914 1061 719 20 1157 28 1 3541 10694145 15126314 607366
+4096 wires 3880 11.2598 0 0 0 0 0 0 0 10260250 15159353 630000
+4096 vertical 3830 12.0911 1023 601 0 853 28 0 0 10838217 15097751 621317
+4096 disconnected 3829 7.8715 53 11 0 1555 6 0 5320 0 15270200 674265
+4096 scramble 3770 7.9785 72 52 0 1579 5 0 4688 7830044 15035946 630606
+4096 one-gate 3876 11.4572 129 0 0 0 16 0 237 10397965 15061950 610911
+4096 two-gates 3909 11.7411 411 137 0 0 18 0 378 10684667 14959044 612976
+16384 compose 3975 12.6652 1844 1501 10 1676 30 1 10680 43984251 62273468 2502417
+Panel 251000 mean screen score per living circuit at 4096
+compose minus wires 1.02246 wins 23 losses 1 ties 0 p 2.98e-06
+compose minus vertical 0.16487 wins 14 losses 10 ties 0 p 0.541256189
+compose minus disconnected 4.36207 wins 24 losses 0 ties 0 p 1.19e-07
+compose minus scramble 4.35654 wins 24 losses 0 ties 0 p 1.19e-07
+compose minus one-gate 0.81786 wins 21 losses 3 ties 0 p 0.000277162
+compose minus two-gates 0.56012 wins 18 losses 5 ties 1 p 0.010622025
+Panel 252000 mean screen score per living circuit at 4096
+compose minus wires 0.81593 wins 22 losses 2 ties 0 p 3.5882e-05
+compose minus vertical 0.03085 wins 12 losses 12 ties 0 p 1
+compose minus disconnected 4.22568 wins 23 losses 1 ties 0 p 2.98e-06
+compose minus scramble 4.01458 wins 24 losses 0 ties 0 p 1.19e-07
+compose minus one-gate 0.61095 wins 21 losses 3 ties 0 p 0.000277162
+compose minus two-gates 0.3268 wins 14 losses 10 ties 0 p 0.541256189
+Transfer panel 251000 averaging both climates within each seed
+portions/attempt native off noise perfect best-fixed-direct (ID) 0.7303 0 0.4934 0.8542 0.7343 8
+perfect minus per-world best direct 0.10907 wins 24 losses 0 ties 0 p 1.19e-07
+perfect minus native 0.12391 wins 24 losses 0 ties 0 p 1.19e-07
+population native off noise perfect best-fixed-direct (ID) 82.375 83.4792 85.1042 84.1042 84.25 9
+perfect minus per-world best direct -8.20833 wins 3 losses 21 ties 0 p 0.000277162
+perfect minus native 1.72917 wins 14 losses 8 ties 2 p 0.286278725
+births native off noise perfect best-fixed-direct (ID) 245.7292 268.1042 252.8958 243.2083 268.6875 24
+perfect minus per-world best direct -36.83333 wins 1 losses 23 ties 0 p 2.98e-06
+perfect minus native -2.52083 wins 9 losses 15 ties 0 p 0.307456255
+gross energy ticks native off noise perfect best-fixed-direct (ID) 227858 211686 225326 229071.3333 227396.6667 8
+perfect minus per-world best direct -718 wins 7 losses 17 ties 0 p 0.063914657
+perfect minus native 1213.33333 wins 17 losses 7 ties 0 p 0.063914657
+Transfer panel 252000 averaging both climates within each seed
+portions/attempt native off noise perfect best-fixed-direct (ID) 0.7353 0 0.4889 0.8563 0.7423 8
+perfect minus per-world best direct 0.10756 wins 24 losses 0 ties 0 p 1.19e-07
+perfect minus native 0.12105 wins 24 losses 0 ties 0 p 1.19e-07
+population native off noise perfect best-fixed-direct (ID) 82.4792 82.6458 83.8542 83.0625 84.7292 20
+perfect minus per-world best direct -8.83333 wins 0 losses 24 ties 0 p 1.19e-07
+perfect minus native 0.58333 wins 14 losses 10 ties 0 p 0.541256189
+births native off noise perfect best-fixed-direct (ID) 237.3958 261.7083 240.9583 232.7917 260.2083 4
+perfect minus per-world best direct -38.47917 wins 0 losses 23 ties 1 p 2.38e-07
+perfect minus native -4.60417 wins 9 losses 15 ties 0 p 0.307456255
+gross energy ticks native off noise perfect best-fixed-direct (ID) 226793.8333 210930 223518 226318.5 226456.5 33
+perfect minus per-world best direct -2242 wins 6 losses 18 ties 0 p 0.022655845
+perfect minus native -475.33333 wins 10 losses 14 ties 0 p 0.541256189
+Transfer panel 253000 averaging both climates within each seed
+portions/attempt native off noise perfect best-fixed-direct (ID) 0.7582 0 0.5235 0.8795 0.7581 8
+perfect minus per-world best direct 0.11386 wins 24 losses 0 ties 0 p 1.19e-07
+perfect minus native 0.1213 wins 24 losses 0 ties 0 p 1.19e-07
+population native off noise perfect best-fixed-direct (ID) 80.8958 83.9792 83.3542 82.5625 83.8333 10
+perfect minus per-world best direct -10.08333 wins 0 losses 23 ties 1 p 2.38e-07
+perfect minus native 1.66667 wins 14 losses 9 ties 1 p 0.404872894
+births native off noise perfect best-fixed-direct (ID) 246.1875 269.2083 252.125 240.5833 266.5417 4
+perfect minus per-world best direct -39.25 wins 0 losses 24 ties 0 p 1.19e-07
+perfect minus native -5.60417 wins 6 losses 18 ties 0 p 0.022655845
+gross energy ticks native off noise perfect best-fixed-direct (ID) 227656 213509.6667 226556.1667 228804 227907.6667 33
+perfect minus per-world best direct -2505.66667 wins 2 losses 22 ties 0 p 3.5882e-05
+perfect minus native 1148 wins 15 losses 9 ties 0 p 0.307456255
