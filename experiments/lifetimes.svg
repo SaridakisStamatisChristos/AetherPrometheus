@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 470" fill="#e1edf7" font-family="monospace">
+<title>Population by inherited resource affinity, seed 221000</title>
+<rect width="1060" height="470" fill="#0b1824"/>
+<text x="30" y="40" font-size="25">One world over 32,768 time units</text>
+<text x="30" y="70" font-size="16">Seed 221000    /    each bar is a census of living individuals</text>
+<rect x="668" y="29" width="14" height="14" fill="#56dbb8"/>
+<text x="690" y="42" font-size="16">B only</text>
+<rect x="788" y="29" width="14" height="14" fill="#a899de"/>
+<text x="810" y="42" font-size="16">Mixed</text>
+<rect x="908" y="29" width="14" height="14" fill="#ffba76"/>
+<text x="930" y="42" font-size="16">A only</text>
+<text x="18" y="395.0" font-size="16">0</text>
+<path d="M56 390.0h965" stroke="#324960"/>
+<text x="18" y="301.6666666666667" font-size="16">40</text>
+<path d="M56 296.6666666666667h965" stroke="#324960"/>
+<text x="18" y="208.33333333333334" font-size="16">80</text>
+<path d="M56 203.33333333333334h965" stroke="#324960"/>
+<text x="18" y="115.0" font-size="16">120</text>
+<path d="M56 110.0h965" stroke="#324960"/>
+<rect x="60" y="275.67" width="12" height="114.33" fill="#56dbb8"><title>49 at 512</title></rect>
+<text x="45" y="418" font-size="14">512</text>
+<rect x="75" y="275.67" width="12" height="114.33" fill="#56dbb8"><title>49 at 1024</title></rect>
+<rect x="75" y="266.33" width="12" height="9.33" fill="#a899de"><title>4 at 1024</title></rect>
+<rect x="75" y="261.67" width="12" height="4.67" fill="#ffba76"><title>2 at 1024</title></rect>
+<rect x="90" y="259.33" width="12" height="130.67" fill="#56dbb8"><title>56 at 1536</title></rect>
+<rect x="90" y="189.33" width="12" height="70.00" fill="#ffba76"><title>30 at 1536</title></rect>
+<rect x="105" y="278.00" width="12" height="112.00" fill="#56dbb8"><title>48 at 2048</title></rect>
+<rect x="105" y="275.67" width="12" height="2.33" fill="#a899de"><title>1 at 2048</title></rect>
+<rect x="105" y="184.67" width="12" height="91.00" fill="#ffba76"><title>39 at 2048</title></rect>
+<rect x="120" y="245.33" width="12" height="144.67" fill="#56dbb8"><title>62 at 2560</title></rect>
+<rect x="120" y="243.00" width="12" height="2.33" fill="#a899de"><title>1 at 2560</title></rect>
+<rect x="120" y="135.67" width="12" height="107.33" fill="#ffba76"><title>46 at 2560</title></rect>
+<rect x="135" y="266.33" width="12" height="123.67" fill="#56dbb8"><title>53 at 3072</title></rect>
+<rect x="135" y="264.00" width="12" height="2.33" fill="#a899de"><title>1 at 3072</title></rect>
+<rect x="135" y="140.33" width="12" height="123.67" fill="#ffba76"><title>53 at 3072</title></rect>
+<rect x="150" y="268.67" width="12" height="121.33" fill="#56dbb8"><title>52 at 3584</title></rect>
+<rect x="150" y="257.00" width="12" height="11.67" fill="#a899de"><title>5 at 3584</title></rect>
+<rect x="150" y="184.67" width="12" height="72.33" fill="#ffba76"><title>31 at 3584</title></rect>
+<rect x="165" y="231.33" width="12" height="158.67" fill="#56dbb8"><title>68 at 4096</title></rect>
+<rect x="165" y="224.33" width="12" height="7.00" fill="#a899de"><title>3 at 4096</title></rect>
+<rect x="165" y="133.33" width="12" height="91.00" fill="#ffba76"><title>39 at 4096</title></rect>
+<text x="150" y="418" font-size="14">4096</text>
+<rect x="180" y="254.67" width="12" height="135.33" fill="#56dbb8"><title>58 at 4608</title></rect>
+<rect x="180" y="135.67" width="12" height="119.00" fill="#ffba76"><title>51 at 4608</title></rect>
+<rect x="195" y="231.33" width="12" height="158.67" fill="#56dbb8"><title>68 at 5120</title></rect>
+<rect x="195" y="135.67" width="12" height="95.67" fill="#ffba76"><title>41 at 5120</title></rect>
+<rect x="210" y="243.00" width="12" height="147.00" fill="#56dbb8"><title>63 at 5632</title></rect>
+<rect x="210" y="240.67" width="12" height="2.33" fill="#a899de"><title>1 at 5632</title></rect>
+<rect x="210" y="142.67" width="12" height="98.00" fill="#ffba76"><title>42 at 5632</title></rect>
+<rect x="225" y="236.00" width="12" height="154.00" fill="#56dbb8"><title>66 at 6144</title></rect>
+<rect x="225" y="233.67" width="12" height="2.33" fill="#a899de"><title>1 at 6144</title></rect>
+<rect x="225" y="131.00" width="12" height="102.67" fill="#ffba76"><title>44 at 6144</title></rect>
+<rect x="240" y="280.33" width="12" height="109.67" fill="#56dbb8"><title>47 at 6656</title></rect>
+<rect x="240" y="194.00" width="12" height="86.33" fill="#ffba76"><title>37 at 6656</title></rect>
+<rect x="255" y="254.67" width="12" height="135.33" fill="#56dbb8"><title>58 at 7168</title></rect>
+<rect x="255" y="131.00" width="12" height="123.67" fill="#ffba76"><title>53 at 7168</title></rect>
+<rect x="270" y="266.33" width="12" height="123.67" fill="#56dbb8"><title>53 at 7680</title></rect>
+<rect x="270" y="264.00" width="12" height="2.33" fill="#a899de"><title>1 at 7680</title></rect>
+<rect x="270" y="161.33" width="12" height="102.67" fill="#ffba76"><title>44 at 7680</title></rect>
+<rect x="285" y="250.00" width="12" height="140.00" fill="#56dbb8"><title>60 at 8192</title></rect>
+<rect x="285" y="168.33" width="12" height="81.67" fill="#ffba76"><title>35 at 8192</title></rect>
+<text x="270" y="418" font-size="14">8192</text>
+<rect x="300" y="245.33" width="12" height="144.67" fill="#56dbb8"><title>62 at 8704</title></rect>
+<rect x="300" y="159.00" width="12" height="86.33" fill="#ffba76"><title>37 at 8704</title></rect>
+<rect x="315" y="292.00" width="12" height="98.00" fill="#56dbb8"><title>42 at 9216</title></rect>
+<rect x="315" y="194.00" width="12" height="98.00" fill="#ffba76"><title>42 at 9216</title></rect>
+<rect x="330" y="259.33" width="12" height="130.67" fill="#56dbb8"><title>56 at 9728</title></rect>
+<rect x="330" y="257.00" width="12" height="2.33" fill="#a899de"><title>1 at 9728</title></rect>
+<rect x="330" y="168.33" width="12" height="88.67" fill="#ffba76"><title>38 at 9728</title></rect>
+<rect x="345" y="282.67" width="12" height="107.33" fill="#56dbb8"><title>46 at 10240</title></rect>
+<rect x="345" y="184.67" width="12" height="98.00" fill="#ffba76"><title>42 at 10240</title></rect>
+<rect x="360" y="236.00" width="12" height="154.00" fill="#56dbb8"><title>66 at 10752</title></rect>
+<rect x="360" y="226.67" width="12" height="9.33" fill="#a899de"><title>4 at 10752</title></rect>
+<rect x="360" y="126.33" width="12" height="100.33" fill="#ffba76"><title>43 at 10752</title></rect>
+<rect x="375" y="238.33" width="12" height="151.67" fill="#56dbb8"><title>65 at 11264</title></rect>
+<rect x="375" y="236.00" width="12" height="2.33" fill="#a899de"><title>1 at 11264</title></rect>
+<rect x="375" y="147.33" width="12" height="88.67" fill="#ffba76"><title>38 at 11264</title></rect>
+<rect x="390" y="254.67" width="12" height="135.33" fill="#56dbb8"><title>58 at 11776</title></rect>
+<rect x="390" y="245.33" width="12" height="9.33" fill="#a899de"><title>4 at 11776</title></rect>
+<rect x="390" y="170.67" width="12" height="74.67" fill="#ffba76"><title>32 at 11776</title></rect>
+<rect x="405" y="250.00" width="12" height="140.00" fill="#56dbb8"><title>60 at 12288</title></rect>
+<rect x="405" y="175.33" width="12" height="74.67" fill="#ffba76"><title>32 at 12288</title></rect>
+<text x="390" y="418" font-size="14">12288</text>
+<rect x="420" y="224.33" width="12" height="165.67" fill="#56dbb8"><title>71 at 12800</title></rect>
+<rect x="420" y="219.67" width="12" height="4.67" fill="#a899de"><title>2 at 12800</title></rect>
+<rect x="420" y="152.00" width="12" height="67.67" fill="#ffba76"><title>29 at 12800</title></rect>
+<rect x="435" y="233.67" width="12" height="156.33" fill="#56dbb8"><title>67 at 13312</title></rect>
+<rect x="435" y="161.33" width="12" height="72.33" fill="#ffba76"><title>31 at 13312</title></rect>
+<rect x="450" y="266.33" width="12" height="123.67" fill="#56dbb8"><title>53 at 13824</title></rect>
+<rect x="450" y="264.00" width="12" height="2.33" fill="#a899de"><title>1 at 13824</title></rect>
+<rect x="450" y="182.33" width="12" height="81.67" fill="#ffba76"><title>35 at 13824</title></rect>
+<rect x="465" y="247.67" width="12" height="142.33" fill="#56dbb8"><title>61 at 14336</title></rect>
+<rect x="465" y="245.33" width="12" height="2.33" fill="#a899de"><title>1 at 14336</title></rect>
+<rect x="465" y="166.00" width="12" height="79.33" fill="#ffba76"><title>34 at 14336</title></rect>
+<rect x="480" y="229.00" width="12" height="161.00" fill="#56dbb8"><title>69 at 14848</title></rect>
+<rect x="480" y="226.67" width="12" height="2.33" fill="#a899de"><title>1 at 14848</title></rect>
+<rect x="480" y="161.33" width="12" height="65.33" fill="#ffba76"><title>28 at 14848</title></rect>
+<rect x="495" y="264.00" width="12" height="126.00" fill="#56dbb8"><title>54 at 15360</title></rect>
+<rect x="495" y="259.33" width="12" height="4.67" fill="#a899de"><title>2 at 15360</title></rect>
+<rect x="495" y="205.67" width="12" height="53.67" fill="#ffba76"><title>23 at 15360</title></rect>
+<rect x="510" y="243.00" width="12" height="147.00" fill="#56dbb8"><title>63 at 15872</title></rect>
+<rect x="510" y="159.00" width="12" height="84.00" fill="#ffba76"><title>36 at 15872</title></rect>
+<rect x="525" y="250.00" width="12" height="140.00" fill="#56dbb8"><title>60 at 16384</title></rect>
+<rect x="525" y="245.33" width="12" height="4.67" fill="#a899de"><title>2 at 16384</title></rect>
+<rect x="525" y="152.00" width="12" height="93.33" fill="#ffba76"><title>40 at 16384</title></rect>
+<text x="510" y="418" font-size="14">16384</text>
+<rect x="540" y="250.00" width="12" height="140.00" fill="#56dbb8"><title>60 at 16896</title></rect>
+<rect x="540" y="245.33" width="12" height="4.67" fill="#a899de"><title>2 at 16896</title></rect>
+<rect x="540" y="140.33" width="12" height="105.00" fill="#ffba76"><title>45 at 16896</title></rect>
+<rect x="555" y="231.33" width="12" height="158.67" fill="#56dbb8"><title>68 at 17408</title></rect>
+<rect x="555" y="229.00" width="12" height="2.33" fill="#a899de"><title>1 at 17408</title></rect>
+<rect x="555" y="152.00" width="12" height="77.00" fill="#ffba76"><title>33 at 17408</title></rect>
+<rect x="570" y="247.67" width="12" height="142.33" fill="#56dbb8"><title>61 at 17920</title></rect>
+<rect x="570" y="240.67" width="12" height="7.00" fill="#a899de"><title>3 at 17920</title></rect>
+<rect x="570" y="156.67" width="12" height="84.00" fill="#ffba76"><title>36 at 17920</title></rect>
+<rect x="585" y="231.33" width="12" height="158.67" fill="#56dbb8"><title>68 at 18432</title></rect>
+<rect x="585" y="147.33" width="12" height="84.00" fill="#ffba76"><title>36 at 18432</title></rect>
+<rect x="600" y="243.00" width="12" height="147.00" fill="#56dbb8"><title>63 at 18944</title></rect>
+<rect x="600" y="236.00" width="12" height="7.00" fill="#a899de"><title>3 at 18944</title></rect>
+<rect x="600" y="147.33" width="12" height="88.67" fill="#ffba76"><title>38 at 18944</title></rect>
+<rect x="615" y="240.67" width="12" height="149.33" fill="#56dbb8"><title>64 at 19456</title></rect>
+<rect x="615" y="238.33" width="12" height="2.33" fill="#a899de"><title>1 at 19456</title></rect>
+<rect x="615" y="159.00" width="12" height="79.33" fill="#ffba76"><title>34 at 19456</title></rect>
+<rect x="630" y="236.00" width="12" height="154.00" fill="#56dbb8"><title>66 at 19968</title></rect>
+<rect x="630" y="229.00" width="12" height="7.00" fill="#a899de"><title>3 at 19968</title></rect>
+<rect x="630" y="156.67" width="12" height="72.33" fill="#ffba76"><title>31 at 19968</title></rect>
+<rect x="645" y="240.67" width="12" height="149.33" fill="#56dbb8"><title>64 at 20480</title></rect>
+<rect x="645" y="238.33" width="12" height="2.33" fill="#a899de"><title>1 at 20480</title></rect>
+<rect x="645" y="163.67" width="12" height="74.67" fill="#ffba76"><title>32 at 20480</title></rect>
+<text x="630" y="418" font-size="14">20480</text>
+<rect x="660" y="240.67" width="12" height="149.33" fill="#56dbb8"><title>64 at 20992</title></rect>
+<rect x="660" y="238.33" width="12" height="2.33" fill="#a899de"><title>1 at 20992</title></rect>
+<rect x="660" y="142.67" width="12" height="95.67" fill="#ffba76"><title>41 at 20992</title></rect>
+<rect x="675" y="254.67" width="12" height="135.33" fill="#56dbb8"><title>58 at 21504</title></rect>
+<rect x="675" y="240.67" width="12" height="14.00" fill="#a899de"><title>6 at 21504</title></rect>
+<rect x="675" y="154.33" width="12" height="86.33" fill="#ffba76"><title>37 at 21504</title></rect>
+<rect x="690" y="226.67" width="12" height="163.33" fill="#56dbb8"><title>70 at 22016</title></rect>
+<rect x="690" y="219.67" width="12" height="7.00" fill="#a899de"><title>3 at 22016</title></rect>
+<rect x="690" y="142.67" width="12" height="77.00" fill="#ffba76"><title>33 at 22016</title></rect>
+<rect x="705" y="264.00" width="12" height="126.00" fill="#56dbb8"><title>54 at 22528</title></rect>
+<rect x="705" y="252.33" width="12" height="11.67" fill="#a899de"><title>5 at 22528</title></rect>
+<rect x="705" y="187.00" width="12" height="65.33" fill="#ffba76"><title>28 at 22528</title></rect>
+<rect x="720" y="254.67" width="12" height="135.33" fill="#56dbb8"><title>58 at 23040</title></rect>
+<rect x="720" y="166.00" width="12" height="88.67" fill="#ffba76"><title>38 at 23040</title></rect>
+<rect x="735" y="231.33" width="12" height="158.67" fill="#56dbb8"><title>68 at 23552</title></rect>
+<rect x="735" y="229.00" width="12" height="2.33" fill="#a899de"><title>1 at 23552</title></rect>
+<rect x="735" y="166.00" width="12" height="63.00" fill="#ffba76"><title>27 at 23552</title></rect>
+<rect x="750" y="233.67" width="12" height="156.33" fill="#56dbb8"><title>67 at 24064</title></rect>
+<rect x="750" y="229.00" width="12" height="4.67" fill="#a899de"><title>2 at 24064</title></rect>
+<rect x="750" y="133.33" width="12" height="95.67" fill="#ffba76"><title>41 at 24064</title></rect>
+<rect x="765" y="217.33" width="12" height="172.67" fill="#56dbb8"><title>74 at 24576</title></rect>
+<rect x="765" y="154.33" width="12" height="63.00" fill="#ffba76"><title>27 at 24576</title></rect>
+<text x="750" y="418" font-size="14">24576</text>
+<rect x="780" y="236.00" width="12" height="154.00" fill="#56dbb8"><title>66 at 25088</title></rect>
+<rect x="780" y="233.67" width="12" height="2.33" fill="#a899de"><title>1 at 25088</title></rect>
+<rect x="780" y="154.33" width="12" height="79.33" fill="#ffba76"><title>34 at 25088</title></rect>
+<rect x="795" y="245.33" width="12" height="144.67" fill="#56dbb8"><title>62 at 25600</title></rect>
+<rect x="795" y="182.33" width="12" height="63.00" fill="#ffba76"><title>27 at 25600</title></rect>
+<rect x="810" y="231.33" width="12" height="158.67" fill="#56dbb8"><title>68 at 26112</title></rect>
+<rect x="810" y="226.67" width="12" height="4.67" fill="#a899de"><title>2 at 26112</title></rect>
+<rect x="810" y="142.67" width="12" height="84.00" fill="#ffba76"><title>36 at 26112</title></rect>
+<rect x="825" y="236.00" width="12" height="154.00" fill="#56dbb8"><title>66 at 26624</title></rect>
+<rect x="825" y="140.33" width="12" height="95.67" fill="#ffba76"><title>41 at 26624</title></rect>
+<rect x="840" y="240.67" width="12" height="149.33" fill="#56dbb8"><title>64 at 27136</title></rect>
+<rect x="840" y="149.67" width="12" height="91.00" fill="#ffba76"><title>39 at 27136</title></rect>
+<rect x="855" y="259.33" width="12" height="130.67" fill="#56dbb8"><title>56 at 27648</title></rect>
+<rect x="855" y="257.00" width="12" height="2.33" fill="#a899de"><title>1 at 27648</title></rect>
+<rect x="855" y="168.33" width="12" height="88.67" fill="#ffba76"><title>38 at 27648</title></rect>
+<rect x="870" y="240.67" width="12" height="149.33" fill="#56dbb8"><title>64 at 28160</title></rect>
+<rect x="870" y="238.33" width="12" height="2.33" fill="#a899de"><title>1 at 28160</title></rect>
+<rect x="870" y="156.67" width="12" height="81.67" fill="#ffba76"><title>35 at 28160</title></rect>
+<rect x="885" y="229.00" width="12" height="161.00" fill="#56dbb8"><title>69 at 28672</title></rect>
+<rect x="885" y="226.67" width="12" height="2.33" fill="#a899de"><title>1 at 28672</title></rect>
+<rect x="885" y="145.00" width="12" height="81.67" fill="#ffba76"><title>35 at 28672</title></rect>
+<text x="870" y="418" font-size="14">28672</text>
+<rect x="900" y="243.00" width="12" height="147.00" fill="#56dbb8"><title>63 at 29184</title></rect>
+<rect x="900" y="240.67" width="12" height="2.33" fill="#a899de"><title>1 at 29184</title></rect>
+<rect x="900" y="152.00" width="12" height="88.67" fill="#ffba76"><title>38 at 29184</title></rect>
+<rect x="915" y="238.33" width="12" height="151.67" fill="#56dbb8"><title>65 at 29696</title></rect>
+<rect x="915" y="224.33" width="12" height="14.00" fill="#a899de"><title>6 at 29696</title></rect>
+<rect x="915" y="156.67" width="12" height="67.67" fill="#ffba76"><title>29 at 29696</title></rect>
+<rect x="930" y="243.00" width="12" height="147.00" fill="#56dbb8"><title>63 at 30208</title></rect>
+<rect x="930" y="233.67" width="12" height="9.33" fill="#a899de"><title>4 at 30208</title></rect>
+<rect x="930" y="149.67" width="12" height="84.00" fill="#ffba76"><title>36 at 30208</title></rect>
+<rect x="945" y="243.00" width="12" height="147.00" fill="#56dbb8"><title>63 at 30720</title></rect>
+<rect x="945" y="236.00" width="12" height="7.00" fill="#a899de"><title>3 at 30720</title></rect>
+<rect x="945" y="152.00" width="12" height="84.00" fill="#ffba76"><title>36 at 30720</title></rect>
+<rect x="960" y="257.00" width="12" height="133.00" fill="#56dbb8"><title>57 at 31232</title></rect>
+<rect x="960" y="173.00" width="12" height="84.00" fill="#ffba76"><title>36 at 31232</title></rect>
+<rect x="975" y="226.67" width="12" height="163.33" fill="#56dbb8"><title>70 at 31744</title></rect>
+<rect x="975" y="222.00" width="12" height="4.67" fill="#a899de"><title>2 at 31744</title></rect>
+<rect x="975" y="154.33" width="12" height="67.67" fill="#ffba76"><title>29 at 31744</title></rect>
+<rect x="990" y="219.67" width="12" height="170.33" fill="#56dbb8"><title>73 at 32256</title></rect>
+<rect x="990" y="203.33" width="12" height="16.33" fill="#a899de"><title>7 at 32256</title></rect>
+<rect x="990" y="114.67" width="12" height="88.67" fill="#ffba76"><title>38 at 32256</title></rect>
+<rect x="1005" y="229.00" width="12" height="161.00" fill="#56dbb8"><title>69 at 32768</title></rect>
+<rect x="1005" y="226.67" width="12" height="2.33" fill="#a899de"><title>1 at 32768</title></rect>
+<rect x="1005" y="142.67" width="12" height="84.00" fill="#ffba76"><title>36 at 32768</title></rect>
+<text x="990" y="418" font-size="14">32768</text>
+<text x="60" y="450" font-size="15">Elapsed time    /    512 units between observations</text>
+</svg>

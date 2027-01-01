@@ -254,3 +254,15 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: bash experiments/landscape_suite.sh
+  lifetimes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash experiments/lifetimes_suite.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lifetime-censuses
+          if-no-files-found: error
+          path: |
+            lifetimes.csv
+            long32.csv

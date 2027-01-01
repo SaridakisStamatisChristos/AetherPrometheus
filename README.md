@@ -1,6 +1,107 @@
-# AetherPrometheus · v31.0 · Inherited ground
+# AetherPrometheus · v32.0 · Overlapping lives
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
+
+## v32.0 · Overlapping lives
+
+**All 48 open worlds sustained populations through time 32,768.**
+The extended runs recorded 4,754,379 births and 4,752,758 deaths.
+At the last census, all living organisms within each world traced back
+to a single founder. Two different feeding strategies persisted inside
+those surviving family trees.
+
+![Population by feeding affinity in the first open world](experiments/lifetimes.svg)
+
+Each bar counts the living population of seed 221000. In every open world
+both exclusive diets each represented at least 10% of the population at
+all 57 observations from time 4,096 through 32,768. These are snapshots.
+A strategy could disappear and return between observations. Mutation can
+recreate either diet. We have no evidence here of reproductive isolation.
+
+### What keeps a population alive?
+
+| Condition at time 4,096 | Worlds alive / 48 | Mean population including extinctions |
+|---|---:|---:|
+| Open | 48 | 94.4 |
+| No reproduction | 0 | 0 |
+| No mutation | 47 | 60.5 |
+| Offspring placed uniformly | 48 | 96.4 |
+| Balanced diet forced | 46 | 58.9 |
+| Cell division disabled | 48 | 96.5 |
+| Movement disabled | 0 | 0 |
+| No food regrowth | 0 | 0 |
+
+Open populations outnumbered their mutation-free counterparts in 47
+of 48 paired worlds. Single-cell populations sustained similar numbers
+to developing bodies. Neither multicellularity nor local placement
+showed a clear population advantage. Population size is a census
+measure, never a selection score.
+
+### Seven changes to the simulation
+
+1. **Overlapping lives.** A priority queue advances directly to the
+   next action. Individuals wait 0.80–1.20 time units between actions
+   on a hundredth-unit grid. Equal times resolve by ascending ID.
+   Weather advances on whole units. Censuses have no effect on events.
+2. **Reproduction.** After feeding and surviving, an inherited four-bit
+   rule reads the body's vote and whether it ate. The strongest cell
+   must hold 448–960 ticks according to a heritable threshold. It
+   transfers 256 ticks to a new one-cell body and pays 64 in overhead.
+3. **Aging and death.** Each cell pays an age-dependent cost in addition
+   to v30 maintenance. A body dies when its cells are gone or an
+   age-dependent mortality draw succeeds. Death removes its pending
+   activity and consumes remaining reserves.
+4. **Local descent.** Offspring start one cardinal step away on the
+   wrapping v31 landscape. Each inherits its parent's genome with a
+   one-in-five chance of a single locus change. There are no tournaments.
+5. **Population dynamics.** Only the initial 64 founders receive free
+   energy. Births and deaths determine population size. No replacement
+   schedule, rescue, or population target operates after initialization.
+6. **Ancestry.** Each birth records its parent, founding family, depth,
+   time, location and genome in trace mode. A separate Python audit
+   reconstructs the first world's four censuses from births and deaths.
+7. **Resource niches.** Two foods grow preferentially in different
+   regions. Visits wear down the ground. Earlier arrivals can deplete
+   a patch before competitors act. Inherited affinity gives weights
+   w and 4−w to the two foods. A body can take up to twice each weight
+   in portions, each yielding eight times that weight in energy ticks.
+   The combined meal rounds down to a multiple of 32 ticks. This
+   deliberately favors concentrated diets on rich matching patches.
+   Evolution determines their prevalence within this designed tradeoff.
+
+### Reproduce the experiments
+
+[Simulator](experiments/lifetimes.cpp) · [Results and paired tests](experiments/lifetimes_results.txt) · [Event audit](experiments/lifetimes_audit.py)
+
+Run from the root with Bash, g++ (C++17), Python 3 and sha256sum.
+
+```bash
+bash experiments/lifetimes_suite.sh
+g++ -std=c++17 -O3 experiments/lifetimes.cpp -o /tmp/life32
+/tmp/life32 run 0 221000 32768
+/tmp/life32 trace 0 221000 4096 > family.csv
+python3 experiments/lifetimes_audit.py family.csv lifetimes.csv
+```
+
+Arms 0–7 follow table order. Seeds 221000–221023 and 222000–222023
+form two panels. Sign tests use paired world sizes, exclude ties and
+are exploratory without multiplicity adjustment. The same seeds share
+founders and weather, while event streams diverge with population history.
+The extended open runs replay those seeds from birth and check agreement
+at both overlapping observations. They are continuations of the same
+experimental histories, not extra replicates.
+
+The suite regenerates 1,536 rows in lifetimes.csv and 3,072 in long32.csv.
+CI saves both as the lifetime-censuses artifact. Columns in order are
+seed, arm, elapsed hundredths, living, peak, births excluding founders,
+deaths, mutated births, surviving founder families, maximum living depth,
+maximum historical depth, oldest and youngest living ages, last action
+time, actions, moves, crowded actions, stored energy, earned energy,
+energy spent or lost, five living affinity counts (0–4), then cumulative
+A and B portions for each affinity. All times use hundredths.
+Trace rows start with time, B or D and individual ID. Deaths add the
+last position. Births add parent, founder, depth, position, parent
+position, affinity, threshold index, gate mask and four v30 genes.
 
 ## v31.0 · Inherited ground
 
