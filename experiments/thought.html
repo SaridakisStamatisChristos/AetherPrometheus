@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prometheus · Thought atlas</title>
+<style>
+*{box-sizing:border-box}body{background:#101b22;color:#eef6ef;font:16px/1.5 system-ui;margin:4vw auto;padding:0 5vw;max-width:950px}
+h1{font:clamp(30px,5vw,54px) Georgia;margin:.25em 0}small,strong{color:#8de5ce}
+select,button{background:#21333d;color:white;border:1px solid #536872;border-radius:4px;padding:.5em;cursor:pointer;font:inherit}
+header,section{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0;align-items:center}
+input{flex:1;min-width:80px;accent-color:#8de5ce}
+main{display:grid;grid-template-columns:3fr 2fr;gap:24px}
+#map{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-self:start}
+#map button{aspect-ratio:1;padding:0;border:0;color:#101b22;font:bold clamp(8px,1.1vw,13px) monospace}
+#map button:focus,#map button:hover,#map .selected{outline:2px solid white}
+article{border-top:1px solid #58737f;padding-top:12px}p{color:#bed1d4}
+@media(max-width:650px){main{grid-template-columns:1fr}}
+</style>
+<body>
+<small>AETHERPROMETHEUS &nbsp; / &nbsp; 40.0 &nbsp; / &nbsp; THOUGHT ATLAS</small>
+<h1>Can they see ahead?</h1>
+<p>Compare each world’s forecasts with the assumption that nothing changes. Each point covers one interval. The first point includes all earlier history.</p>
+<header><label>Seed <select id="seed"></select></label>
+<select id="scenario" aria-label="Treatment"></select></header>
+<section><button id="play">Play</button><input id="time" aria-label="Frame" type="range" min="0" value="0"><strong id="clock"></strong></section>
+<svg viewBox="0 0 760 145" style="width:100%" id="plot" role="img" aria-label="Model and persistence accuracy over time"></svg>
+<div id="stats"></div>
+<hr><small>BOARD ARCHIVE &nbsp; / &nbsp; FIXED SEED 301000 &nbsp; / &nbsp; FULL MODEL</small>
+<h2>What did the message preserve?</h2>
+<p>Select a board for its last audited read through time 4,096. Green marks exact reconstructions, orange marks partial ones. Numbers show sequence length.</p>
+<main><div id="map"></div><article><strong id="detail"></strong><p id="bits"></p></article></main>
+<script>
+const data=WORLD_DATA, boards=BOARD_DATA, $=id=>document.getElementById(id);
+const names=['Full','v39','Persistence','One step','No boards','Scrambled','Atoms only','Passive','Critic','Operators','Both','One-step critic','Learned pairs','Integrated','Fork · control','Fork · erase','Fork · swap','Fork · rotate'];
+let timer;
+for(const s of Object.keys(data)) $('seed').add(new Option(s,s));
+for(const n of names) $('scenario').add(new Option(n,n));
+const rate=(a,b)=>b?(100*a/b).toFixed(2)+'%':'—';
+function draw(){
+ const frames=data[$('seed').value][$('scenario').selectedIndex];
+ $('time').max=frames.length-1;
+ const i=+$('time').value,r=frames[i],delta=frames.map((row,k)=>row.map((v,j)=>v-(k?frames[k-1][j]:0))),d=delta[i];
+ $('clock').textContent='Time '+r[2];
+ const x=k=>10+740*k/(frames.length-1);
+ const y=(row,j)=>row[9]?135-120*(1-row[j]/(8*row[9])):135;
+ let plot='<path stroke="#536872" d="M10 15H750M10 135H750"/>';
+ for(const [j,color] of [[10,'#ffa87e'],[11,'#73d3ba']]){
+   const points=delta.map((row,k)=>x(k)+','+y(row,j)).join(' ');
+   if(r[9])plot+='<polyline stroke="'+color+'" stroke-width="2" fill="none" points="'+points+'"/>';
+ }
+ $('plot').innerHTML=plot+'<path stroke="white" d="M'+x(i)+' 5V140"/>';
+ $('stats').innerHTML='<span style="color:#73d3ba">Forecast '+rate(8*d[9]-d[11],8*d[9])+'</span> &nbsp; <span style="color:#ffa87e">Persistence '+rate(8*d[9]-d[10],8*d[9])+'</span><p>Living '+r[3]+' · Commands changed '+d[33]+' · Messages read '+d[21]+' · Exact '+rate(d[23],d[21])+'</p>';
+}
+const labels=['food A','food B','wear','company','store','goods','post','tool'];
+const scene=x=>labels.filter((_,i)=>x>>i&1).join(', ')||'none';
+function inspect(j){
+ const r=boards[j];
+ $('detail').textContent='Board '+j;
+ $('bits').textContent='';
+ if(!r)return;
+ const [t,a,p,w,when,from,truth,decoded,n,...parts]=r;
+ let lines=['Time '+t/100+' · Reader '+a,'Writer '+w+' at '+when/100,'Source '+from+' · '+scene(truth),'Decoded · '+scene(decoded)];
+ for(let k=0;k<n;k++)lines.push('Sign '+parts[k*3]+' · '+scene(parts[k*3+1])+' · inventor '+parts[k*3+2]);
+ $('bits').innerHTML=lines.join('<br>');
+}
+for(let j=0;j<144;j++){
+ const b=document.createElement('button'),r=boards[j];
+ b.setAttribute('aria-label','Board '+j);
+ b.style.background=r?(r[7]===r[8]?'#73d3ba':'#ffa87e'):'#536872';
+ b.textContent=r?r[9]:'';
+ b.onclick=()=>inspect(j);$('map').append(b)
+}
+inspect(130);
+$('seed').onchange=$('time').oninput=draw;
+$('scenario').onchange=()=>{$('time').value=0;draw()};
+$('play').onclick=()=>{
+ if(timer){clearInterval(timer);timer=null;$('play').textContent='Play';return}
+ $('play').textContent='Pause';
+ timer=setInterval(()=>{$('time').value=(+$('time').value+1)%(+$('time').max+1);draw()},360)
+};
+draw();
+</script></body></html>

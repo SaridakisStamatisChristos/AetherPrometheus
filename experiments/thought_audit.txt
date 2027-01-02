@@ -1,0 +1,13 @@
+Seed 301000 through 4096
+changed 48042
+exact 158180
+exact recombination 1597
+model errors 362601
+persistence errors 334438
+reads 261277
+recombined 2381
+tested 306312
+writer died before reader birth 11043
+Oldest exact multiform read after nonoverlapping lives
+age time reader board writer written source scene forms
+(3200, 352022, 9330, 130, 9263, 348822, 118, 196, (2, 12))

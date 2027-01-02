@@ -392,3 +392,25 @@ jobs:
             experiments/lexicon_results.txt
             experiments/lexicon_audit.txt
             experiments/lexicon_lineage.txt
+  thought:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash experiments/thought_suite.sh
+      - run: python3 experiments/thought_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thought-atlas
+          if-no-files-found: error
+          path: |
+            thought-atlas.html
+            thought.csv
+            challenge40.csv
+            grammar40.csv
+            branches40.csv
+            thoughts40.csv
+            ledger40.csv
+            census40.csv
+            boards40.json
+            experiments/thought_results.txt
+            experiments/thought_audit.txt
