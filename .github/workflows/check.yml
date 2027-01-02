@@ -414,3 +414,25 @@ jobs:
             boards40.json
             experiments/thought_results.txt
             experiments/thought_audit.txt
+  agency:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash experiments/agency_suite.sh
+      - run: python3 experiments/agency_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agency-atlas
+          if-no-files-found: error
+          path: |
+            agency-atlas.html
+            agency.csv
+            branches41.csv
+            horizon41.csv
+            paired41.csv
+            intentions41.csv
+            ledger41.csv
+            census41.csv
+            journeys41.json
+            experiments/agency_results.txt
+            experiments/agency_audit.txt

@@ -1,0 +1,25 @@
+Seed 311000 through 4096
+A 301185
+overrides 126269
+B 10863
+G 121653
+E 121609
+1 114878
+one step 85505
+long 65
+distant 5306
+loss 60580
+via 24530
+below expectation 66582
+joined 2922
+dual 2182
+D 10855
+T 6940
+2 2192
+3 4539
+Longest examples, IDs, start, end, goal, decisions, energy change
+Reached 7266 273285 274460 60 12 -157
+Negative expectation 785 44340 45433 70 11 -537
+Via waypoint 7266 273285 274460 60 12 -157
+Abandoned 6651 250199 251613 37 14 46
+Shared 5862 222027 222871 26 8 -118

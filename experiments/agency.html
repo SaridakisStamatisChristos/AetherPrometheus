@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prometheus · Agency atlas</title>
+<style>
+*{box-sizing:border-box}body{background:#101b22;color:#eef6ef;font:16px/1.5 system-ui;margin:4vw auto;padding:0 5vw;max-width:950px}
+h1{font:clamp(30px,5vw,54px) Georgia;margin:.25em 0}small,strong{color:#8de5ce}
+select,button{max-width:100%;background:#21333d;color:white;border:1px solid #536872;border-radius:4px;padding:.5em;cursor:pointer;font:inherit}
+header,section{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0;align-items:center}
+input{flex:1;min-width:80px;accent-color:#8de5ce}
+main{display:grid;grid-template-columns:3fr 2fr;gap:24px}
+#map{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-self:start}
+#map button{aspect-ratio:1;min-width:0;padding:0;border:0;color:#101b22;font:bold clamp(8px,1.1vw,13px) monospace}
+#map button:focus,#map button:hover,#map .selected{outline:2px solid white}
+article{border-top:1px solid #58737f;padding-top:12px}p{color:#bed1d4}
+@media(max-width:650px){main{grid-template-columns:1fr}}
+</style>
+<body>
+<small>AETHERPROMETHEUS &nbsp; / &nbsp; 41.0 &nbsp; / &nbsp; AGENCY ATLAS</small>
+<h1>Where did they choose to go?</h1>
+<p>Explore goal outcomes through time. Each point covers one interval. The first point includes all earlier history. Pending goals are excluded from completion rates.</p>
+<header><label>Seed <select id="seed"></select></label>
+<select id="scenario" aria-label="Treatment"></select></header>
+<section><button id="play">Play</button><input id="time" aria-label="Frame" type="range" min="0" value="0"><strong id="clock"></strong></section>
+<svg viewBox="0 0 760 145" style="width:100%" id="plot" role="img" aria-label="Percent of closed goals reached or abandoned by sample"></svg>
+<div id="stats"></div>
+<hr><small>JOURNEY REPLAY &nbsp; / &nbsp; FIXED SEED 311000 &nbsp; / &nbsp; ACTIVE</small>
+<h2>Follow a single decision</h2>
+<p>Longest observed examples through time 4,096. The grid wraps at its edges. Select a patch to inspect visits.</p>
+<section><select id="episode" aria-label="Journey"></select><button id="next">Next step</button>
+<input id="step" aria-label="Decision" type="range" min="0" value="0"></section>
+<main><div id="map"></div><article><strong id="detail"></strong><p id="bits"></p><p id="inspect"></p></article></main>
+<p>● organism &nbsp; · &nbsp; G goal &nbsp; · &nbsp; W waypoint &nbsp; · &nbsp; S start &nbsp; · &nbsp; M mirrored destination</p>
+<script>
+const data=WORLD_DATA, routes=BOARD_DATA, $=id=>document.getElementById(id);
+const names=['Active','v40','Passive','Random','No valuation','No novelty','Direct','No self-model','Solo','Persistent','No trials','No recall','Horizon','Familiar','Neutral','Passive horizon','Fork · control','Fork · erase','Fork · invert','Fork · reset'];
+let timer;
+for(const s of Object.keys(data)) $('seed').add(new Option(s,s));
+for(const n of names) $('scenario').add(new Option(n,n));
+for(const n of Object.keys(routes)) $('episode').add(new Option(n,n));
+const rate=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—';
+function draw(){
+ const frames=data[$('seed').value][$('scenario').selectedIndex];
+ $('time').max=frames.length-1;
+ const i=+$('time').value,r=frames[i],delta=frames.map((row,k)=>row.map((v,j)=>v-(k?frames[k-1][j]:0))),d=delta[i];
+ $('clock').textContent='Time '+r[2];
+ const x=k=>10+740*k/(frames.length-1),closed=row=>row[9]+row[10]+row[11];
+ const y=(row,j)=>135-120*row[j]/Math.max(1,closed(row));
+ let plot='<path stroke="#536872" d="M10 15H750M10 135H750"/>';
+ for(const [j,color] of [[10,'#ffa87e'],[9,'#73d3ba']]){
+   const points=delta.map((row,k)=>x(k)+','+y(row,j)).join(' ');
+   if(r[8])plot+='<polyline stroke="'+color+'" stroke-width="2" fill="none" points="'+points+'"/>';
+ }
+ $('plot').innerHTML=plot+'<path stroke="white" d="M'+x(i)+' 5V140"/>';
+ $('stats').innerHTML='<span style="color:#73d3ba">Reached '+rate(d[9],closed(d))+'</span> &nbsp; <span style="color:#ffa87e">Abandoned '+rate(d[10],closed(d))+'</span><p>Living '+r[3]+' · Goals started '+d[8]+' · Deaths during pursuit '+d[11]+' · Both arrived '+d[21]+' · Probe pairs '+d[24]+(d.length>44?' · First visits completed '+d[45]:'')+'</p>';
+}
+function journey(){
+ const g=routes[$('episode').value],n=g.path.length;
+ $('step').max=n;
+ const i=+$('step').value,done=i===n;
+ const [t,p,base,cmd,energy]=done?[g.end,g.final,0,0,g.path[0][4]+g.delta]:g.path[i];
+ const path=g.path.slice(0,i).map(r=>r[1]);
+ $('detail').textContent='Organism '+g.id+' · '+i+'/'+n+' decisions';
+ const dir=c=>c?['north','east','south','west'][(c-1)%4]:'stay';
+ $('bits').innerHTML='Time '+t/100+' · Patch '+p+'<br>Energy '+energy+'<br>Destination '+g.goal+'<br>Prior energy estimate '+g.expected+'<br>'+(done?(g.outcome===1?'Reached':'Abandoned')+' · Δ '+g.delta:'Upstream '+dir(base)+'<br>Proposed '+dir(cmd));
+ $('map').replaceChildren(...Array.from({length:144},(_,j)=>{
+   const b=document.createElement('button');
+   b.setAttribute('aria-label','Patch '+j);
+   b.style.background=j===p?'#f9f4d0':j===g.goal?'#73d3ba':j===g.via?'#ffa87e':path.includes(j)?'#7ea1b2':'#415864';
+   b.textContent=j===p?'●':j===g.goal?'G':j===g.via?'W':j===g.origin?'S':j===g.mirror?'M':'';
+   b.onclick=()=>{$('inspect').textContent='Patch '+j+' · decisions here so far '+path.filter(q=>q===j).length};
+   return b
+ }));
+ $('inspect').textContent='';
+}
+$('step').oninput=journey;
+$('episode').onchange=()=>{$('step').value=0;journey()};
+$('next').onclick=()=>{$('step').value=(+$('step').value+1)%(+$('step').max+1);journey()};
+journey();
+$('seed').onchange=$('time').oninput=draw;
+$('scenario').onchange=()=>{$('time').value=0;draw()};
+$('play').onclick=()=>{
+ if(timer){clearInterval(timer);timer=null;$('play').textContent='Play';return}
+ $('play').textContent='Pause';
+ timer=setInterval(()=>{$('time').value=(+$('time').value+1)%(+$('time').max+1);draw()},360)
+};
+draw();
+</script></body></html>

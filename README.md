@@ -1,8 +1,8 @@
-# AetherPrometheus · v40.0 · [The emergence of thought](experiments/THOUGHT.md)
+# AetherPrometheus · v41.0 · [Agency](experiments/AGENCY.md)
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-[v39 meaning](experiments/LEXICON.md) · [v38 institutions](experiments/POLITY.md) · [v37 settlements](experiments/COMMONS.md)
+[v40](experiments/THOUGHT.md) · [v39](experiments/LEXICON.md) · [v38](experiments/POLITY.md) · [v37](experiments/COMMONS.md)
 
 ## v36.0 · The museum of tools
 
