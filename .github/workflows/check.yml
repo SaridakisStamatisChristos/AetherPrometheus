@@ -373,3 +373,22 @@ jobs:
             ledger38.csv
             experiments/polity_results.txt
             experiments/polity_audit.txt
+  lexicon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash experiments/lexicon_suite.sh
+      - run: python3 experiments/lexicon_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signal-atlas
+          if-no-files-found: error
+          path: |
+            signal-atlas.html
+            lexicon.csv
+            branches39.csv
+            speech39.csv
+            ledger39.csv
+            experiments/lexicon_results.txt
+            experiments/lexicon_audit.txt
+            experiments/lexicon_lineage.txt

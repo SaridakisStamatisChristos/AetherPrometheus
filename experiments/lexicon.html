@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prometheus · Signal atlas</title>
+<style>
+*{box-sizing:border-box}body{background:#101b22;color:#eef6ef;font:16px/1.5 system-ui;margin:4vw auto;padding:0 5vw;max-width:950px}
+h1{font:clamp(30px,5vw,54px) Georgia;margin:.25em 0}small,strong{color:#8de5ce}
+select,button{background:#21333d;color:white;border:1px solid #536872;border-radius:4px;padding:.5em;cursor:pointer;font:inherit}
+header,section{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0;align-items:center}
+input{flex:1;min-width:80px;accent-color:#8de5ce}
+main{display:grid;grid-template-columns:3fr 2fr;gap:24px}
+#map{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;align-self:start}
+#map button{aspect-ratio:1;padding:0;border:0;color:#101b22;font:bold clamp(13px,1.8vw,20px) monospace}
+#map button:focus,#map button:hover,#map .selected{outline:2px solid white}
+article{border-top:1px solid #58737f;padding-top:12px}p{color:#bed1d4}
+@media(max-width:650px){main{grid-template-columns:1fr}}
+</style>
+<body>
+<small>AETHERPROMETHEUS &nbsp; / &nbsp; 39.0 &nbsp; / &nbsp; SIGNAL ATLAS</small>
+<h1>What did they hear?</h1>
+<p>Each pair of glyphs is a possible signal. Colour shows the most frequent state revealed after hearing it in this interval. Select a signal to see its distribution.</p>
+<header><label>Seed <select id="seed"></select></label>
+<select id="scenario" aria-label="History"><option>Full history</option><option>Control</option><option>Forget associations</option><option>Rotate interpretations</option><option>Reset production</option></select>
+<select id="region" aria-label="Region"><option>All regions</option><option>Northwest</option><option>Northeast</option><option>Southwest</option><option>Southeast</option></select></header>
+<section><button id="play">Play</button><input id="time" aria-label="Frame" type="range" min="0" value="0"><strong id="clock"></strong></section>
+<main><div id="map"></div><article><strong id="detail"></strong><p id="bits"></p><div id="stats"></div></article></main>
+<p>Each frame covers the time since the previous sample. The first frame covers all prior history. Prediction statistics span all regions. The glyphs are display labels.</p>
+<script>
+const data=WORLD_DATA, $=id=>document.getElementById(id);
+const colors=['#73d3ba','#ffa87e','#d1abf0','#c1de79'], glyphs='○△□◇';
+const labels=['Declines · empty','Consents · empty','Declines · token','Consents · token'];
+let selected=0,timer;
+for(const s of Object.keys(data)) $('seed').add(new Option(s,s));
+function draw(){
+ const frames=data[$('seed').value][$('scenario').selectedIndex];
+ $('time').max=frames.length-1;
+ const i=+$('time').value,r=frames[i],d=r.map((v,j)=>v-(i?frames[i-1][j]:0));
+ $('clock').textContent='Time '+r[2];
+ const zone=$('region').selectedIndex-1;
+ const grid=Array.from({length:16},(_,w)=>colors.map((_,h)=>{
+   let n=0;
+   for(let z=0;z<4;z++)if(zone<0||zone===z)n+=d[28+64*z+4*w+h];
+   return n
+ }));
+ $('map').replaceChildren(...grid.map((v,j)=>{
+   const b=document.createElement('button');
+   b.setAttribute('aria-label','Signal '+j);
+   const max=Math.max(...v);
+   b.style.background=max?colors[v.indexOf(max)]:'#536872';
+   b.textContent=glyphs[j>>2]+glyphs[j%4];
+   if(j===selected)b.className='selected';
+   b.onclick=()=>{selected=j;draw();$('map').children[j].focus()}; return b
+ }));
+ $('detail').textContent='Signal '+selected+' · '+grid[selected].reduce((a,b)=>a+b,0)+' observations';
+ $('bits').innerHTML=labels.map((s,h)=>'<span style="color:'+colors[h]+'">'+s+' · '+grid[selected][h]+'</span>').join('<br>');
+ const rate=n=>d[10]?(100*n/d[10]).toFixed(1)+'%':'—';
+ $('stats').innerHTML=[['Heard',d[10]],['Context accuracy',rate(d[11])],['With signal',rate(d[12])],['Willingness changes',d[17]],['Corrections',d[15]],['New errors',d[16]],['Relays after origin died',d[22]]].map(([a,b])=>a+' · <strong>'+b+'</strong>').join('<br>');
+}
+$('seed').onchange=$('region').onchange=$('time').oninput=draw;
+$('scenario').onchange=()=>{$('time').value=0;draw()};
+$('play').onclick=()=>{
+ if(timer){clearInterval(timer);timer=null;$('play').textContent='Play';return}
+ $('play').textContent='Pause';
+ timer=setInterval(()=>{$('time').value=(+$('time').value+1)%(+$('time').max+1);draw()},360)
+};
+draw();
+</script></body></html>

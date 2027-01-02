@@ -1,8 +1,8 @@
-# AetherPrometheus · v38.0 · [Institutions](experiments/POLITY.md)
+# AetherPrometheus · v39.0 · [The emergence of meaning](experiments/LEXICON.md)
 
 [![Discovery](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml/badge.svg)](https://github.com/SaridakisStamatisChristos/AetherPrometheus/actions/workflows/check.yml)
 
-[Previous release · v37 settlement atlas](experiments/COMMONS.md)
+[v38 institutions](experiments/POLITY.md) · [v37 settlements](experiments/COMMONS.md)
 
 ## v36.0 · The museum of tools
 

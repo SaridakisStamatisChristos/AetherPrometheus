@@ -140,6 +140,7 @@ struct World38 : Society {
         ++m.writes;
         log38('W',a.id,r.author,p,g.mark,g.rule);
     }
+    virtual bool signal38(int,int,bool,bool fallback) { return fallback; }
     void encounter(lives::Individual& a,int command,int moved) override {
         Society::encounter(a,command,moved);
         if (mode==Reference37) return;
@@ -174,8 +175,9 @@ struct World38 : Society {
             ++m.messages;
             m.falsehoods+=report!=rich;
         }
-        bool willing=vote(g.rule,same,good,report);
         bool consent=vote(f.rule,same,f.previous==id && f.opinion>0,e>=192);
+        report=signal38(id,j,consent,report);
+        bool willing=vote(g.rule,same,good,report);
         m.recall+=known;
         m.reputationEffect+=willing!=vote(g.rule,same,false,report);
         m.reportEffect+=willing!=vote(g.rule,same,good,false);

@@ -1,0 +1,90 @@
+Panel 291000 totals at 4096
+arm living births trades loans shared encounters coined heard context hits requests replies fixed broken flips trained copied reads dead-writer post-origin relayed max-depth predicted first-hits revised
+full 1899 311523 41517 295752 4735 3086268 268624 1563623 647284 869704 620365 82852 5112 2292 79436 1238114 247461 414782 226777 68819 310245 14 1310211 866884 330397
+v38 1949 316890 43262 294426 8983 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+mute 1917 296615 45052 287071 4650 2996292 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+frozen 1917 296615 45052 287071 4650 2996292 282488 1471924 594318 594318 725208 0 0 0 0 1156735 0 0 0 0 0 0 1156735 594318 0
+noise 1951 301622 40340 294466 5853 3015867 261647 1497816 605658 630523 722277 124177 6331 3668 54061 1178503 297738 394104 213061 70953 314760 24 1219941 627860 215335
+single 1910 308892 40341 291187 4823 3006424 250895 1427704 593303 801104 0 0 0 0 75683 1123484 228111 380390 209854 58560 273258 20 1190348 801104 298090
+ephemeral 1890 301060 46656 288389 6377 2963226 270756 1510565 609270 819553 675269 80106 4137 1851 74588 1184680 184727 0 0 41437 261950 11 1247925 817267 290148
+private 1934 314775 42064 295258 7867 2973268 271577 1384321 553540 743980 522751 0 0 0 66920 1084906 0 373167 208128 0 0 0 1146548 743980 280271
+full gain 0.14505 wins 24 losses 0 ties 0 p 1.19e-07
+gain full minus noise 0.12648 wins 24 losses 0 ties 0 p 1.19e-07
+gain full minus single -0.00292 wins 8 losses 16 ties 0 p 0.151589632
+gain full minus ephemeral 0.00551 wins 13 losses 11 ties 0 p 0.838819742
+gain full minus private 0.00619 wins 15 losses 9 ties 0 p 0.307456255
+repair net per world 117.5 wins 24 losses 0 ties 0 p 1.19e-07
+trades full minus mute -147.29167 wins 11 losses 13 ties 0 p 0.838819742
+surviving at 16384 24
+control 2052 heard context hits flips 1448 548 777 88
+control 2064 heard context hits flips 5878 2264 3079 293
+control 2112 heard context hits flips 25229 10122 13554 1288
+control 2176 heard context hits flips 49796 19953 26857 2511
+control 2560 heard context hits flips 204097 83989 112780 10047
+control 4096 heard context hits flips 804153 330374 441853 40367
+erase 2052 heard context hits flips 1456 551 676 39
+erase gain minus control -0.06975 wins 0 losses 21 ties 3 p 9.54e-07
+erase 2064 heard context hits flips 5921 2256 2970 221
+erase 2112 heard context hits flips 24957 9926 13282 1119
+erase 2176 heard context hits flips 50532 20390 27260 2486
+erase 2560 heard context hits flips 207008 86604 115640 10901
+erase 4096 heard context hits flips 876710 372872 496743 46097
+rotate 2052 heard context hits flips 1451 556 671 68
+rotate gain minus control -0.07294 wins 2 losses 20 ties 2 p 0.000121117
+rotate 2064 heard context hits flips 5983 2280 3000 302
+rotate 2112 heard context hits flips 25417 9958 13384 1320
+rotate 2176 heard context hits flips 50876 19992 27181 2725
+rotate 2560 heard context hits flips 198401 77617 106780 10561
+rotate 4096 heard context hits flips 820845 322900 443813 45946
+reset 2052 heard context hits flips 1463 558 685 65
+reset gain minus control -0.07093 wins 1 losses 22 ties 1 p 5.722e-06
+reset 2064 heard context hits flips 6002 2342 3039 268
+reset 2112 heard context hits flips 25048 10135 13414 1179
+reset 2176 heard context hits flips 50486 20384 27250 2410
+reset 2560 heard context hits flips 205795 85326 113289 9907
+reset 4096 heard context hits flips 823624 333594 447354 44721
+Panel 292000 totals at 4096
+arm living births trades loans shared encounters coined heard context hits requests replies fixed broken flips trained copied reads dead-writer post-origin relayed max-depth predicted first-hits revised
+full 1934 301150 42706 287872 7741 3016023 273776 1588751 654003 879811 635245 98595 6205 2859 89450 1256592 275235 407969 217569 74725 350311 13 1332079 876465 339160
+v38 1798 311167 42169 283515 4277 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+mute 1887 301135 43232 281498 5179 2962231 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+frozen 1887 301135 43232 281498 5179 2962231 277427 1434670 581824 581824 842086 0 0 0 0 1128035 0 0 0 0 0 0 1128035 581824 0
+noise 1827 296541 43741 286326 5388 2980946 262121 1500822 603724 628984 686508 115657 5894 3560 57545 1182897 309019 396583 216276 78355 326598 21 1225187 626650 220069
+single 1913 304520 43097 278571 7157 2944495 260747 1481874 619962 844236 0 0 0 0 80989 1169917 224889 387028 211060 56624 277959 14 1238974 844236 314129
+ephemeral 1913 301404 42696 287085 6240 2998124 278743 1569730 658822 880425 604065 71109 4030 1519 71849 1235464 189008 0 0 47493 277803 10 1301818 877914 300955
+private 1806 301820 44539 282420 15752 2965375 296731 1564129 651691 870231 613820 0 0 0 81611 1234176 0 398005 213093 0 0 0 1304679 870231 323340
+full gain 0.14335 wins 24 losses 0 ties 0 p 1.19e-07
+gain full minus noise 0.12556 wins 24 losses 0 ties 0 p 1.19e-07
+gain full minus single -0.0088 wins 10 losses 14 ties 0 p 0.541256189
+gain full minus ephemeral -0.00059 wins 13 losses 11 ties 0 p 0.838819742
+gain full minus private 0.00472 wins 15 losses 9 ties 0 p 0.307456255
+repair net per world 139.41667 wins 24 losses 0 ties 0 p 1.19e-07
+trades full minus mute -21.91667 wins 13 losses 11 ties 0 p 0.838819742
+surviving at 16384 24
+control 2052 heard context hits flips 1642 669 868 86
+control 2064 heard context hits flips 6228 2442 3204 364
+control 2112 heard context hits flips 24221 9906 12999 1309
+control 2176 heard context hits flips 47165 18695 24907 2653
+control 2560 heard context hits flips 205180 83639 111333 12185
+control 4096 heard context hits flips 845267 340843 455050 49170
+erase 2052 heard context hits flips 1655 670 794 39
+erase gain minus control -0.05327 wins 1 losses 20 ties 3 p 2.0981e-05
+erase 2064 heard context hits flips 6271 2513 3173 240
+erase 2112 heard context hits flips 24564 9757 12929 1240
+erase 2176 heard context hits flips 48843 19514 26024 2649
+erase 2560 heard context hits flips 205893 84382 111892 11341
+erase 4096 heard context hits flips 807840 328161 437625 42978
+rotate 2052 heard context hits flips 1668 682 772 73
+rotate gain minus control -0.0697 wins 1 losses 20 ties 3 p 2.0981e-05
+rotate 2064 heard context hits flips 6286 2508 3156 338
+rotate 2112 heard context hits flips 24618 9849 13009 1391
+rotate 2176 heard context hits flips 48862 19695 26160 2836
+rotate 2560 heard context hits flips 211000 88149 116200 12382
+rotate 4096 heard context hits flips 812191 336411 448054 43940
+reset 2052 heard context hits flips 1664 677 794 78
+reset gain minus control -0.05285 wins 3 losses 17 ties 4 p 0.002576828
+reset 2064 heard context hits flips 6293 2504 3159 321
+reset 2112 heard context hits flips 24770 10006 13224 1309
+reset 2176 heard context hits flips 49604 20326 26944 2632
+reset 2560 heard context hits flips 203776 85656 114302 10413
+reset 4096 heard context hits flips 804976 336206 454645 40859
